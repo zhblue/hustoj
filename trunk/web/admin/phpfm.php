@@ -4625,14 +4625,14 @@ function edit_file_form(){
     global $current_dir,$filename,$file_data,$save_file,$path_info,$OJ_AI_API_URL,$pid,$fm_root_real;
     if ($save_file) fm_require_csrf('POST');
     $filename=basename($filename);
-    if (!fm_name($filename)) { http_response_code(400); exit('Invalid filename'); }
+    if (!fm_name($filename)) { http_response_code(400); exit('文件名无效'); }
    // echo "[$filename]";
     $relative_dir = fm_relative($current_dir);
     $relative_file = fm_join_relative($current_dir, $filename);
     $file = $relative_file === false ? false : fm_path($fm_root_real, $relative_file, !$save_file);
-    if ($file === false) { http_response_code(400); exit('Invalid file'); }
+    if ($file === false) { http_response_code(400); exit('文件访问失败'); }
     if ($save_file){
-		if (strlen($file_data) > 5 * 1024 * 1024) { http_response_code(413); exit('File too large'); }
+		if (strlen($file_data) > 5 * 1024 * 1024) { http_response_code(413); exit('文件太大，不适合直接编辑'); }
         $fh=fopen($file,"wb");
 	$file_data=preg_replace("(\r\n)","\n",$file_data);
         fputs($fh,$file_data,strlen($file_data));
@@ -4641,7 +4641,7 @@ function edit_file_form(){
         $safe_file = fm_path($fm_root_real, $relative_file, true);
         if ($safe_file === false || !is_file($safe_file) || filesize($safe_file) > 5 * 1024 * 1024) {
             http_response_code(400);
-            exit('Invalid file');
+            exit('文件太大，不适合直接编辑');
         }
         $file = $safe_file;
         $file_data=file_get_contents($file);
