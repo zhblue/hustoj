@@ -9,10 +9,7 @@ if (isset($OJ_LANG)) {
 }
 require_once ("../include/const.inc.php");
 require_once ("../include/my_func.inc.php");
-require_once("../include/check_post_key.php");
-?>
 
-<?php
 function get_extension($file) {
     $info = pathinfo($file);
     return $info['extension'];
@@ -99,6 +96,7 @@ function import_user($filename) {
 }
 
 if (isset($_FILES["fps"])) {
+	require_once("../include/check_post_key.php");
     if ($_FILES["fps"]["error"] > 0) {
         echo "&nbsp;&nbsp;- Error: " . $_FILES["fps"]["error"] . "File size is too big, change in PHP.ini<br />";
     } else {
