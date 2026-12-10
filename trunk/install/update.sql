@@ -55,6 +55,10 @@ delimiter //
 
 DROP TRIGGER IF EXISTS firstAC//
 
+UPDATE solution s JOIN (SELECT user_id,problem_id, MIN(solution_id) AS first_solution_id FROM solution WHERE result = 4 GROUP BY user_id, problem_id ) t ON s.solution_id = t.first_solution_id SET s.first_time = 1 //
+UPDATE users SET coin_earned = COALESCE((SELECT SUM(coin) FROM problem WHERE problem_id IN (SELECT DISTINCT problem_id FROM solution WHERE user_id=users.user_id AND result=4 AND first_time=1 AND problem_id>0)), 0) //
+
+  
 CREATE TRIGGER firstAC
 BEFORE UPDATE ON solution
 FOR EACH ROW
