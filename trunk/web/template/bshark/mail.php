@@ -112,7 +112,7 @@ a:hover {
                                 }
                             ?>
                             <div style="width:100%;line-height:center;height:36px;background-color:#2185d0;display:inline-block"><p style="color:#fff;font-size:20px;margin: 0;line-height: 36px;" align=center><span><?php 
-                            if ($friend) echo $friend;
+                            if ($friend) echo htmlentities($friend, ENT_QUOTES, "UTF-8");
                             else echo "暂无联系人";
                             ?></span></p></div>
                             <div style="width:100%;height:500px;">
