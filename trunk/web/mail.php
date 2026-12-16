@@ -106,11 +106,20 @@ $result = pdo_query($sql, $_SESSION[$OJ_NAME . '_' . 'user_id'], $_SESSION[$OJ_N
 $view_mail = array();
 $i = 0;
 foreach ($result as $row) {
-    $view_mail[$i][0] = $row['mail_id'];
+    $view_mail[$i][0] = intval($row['mail_id']);
     if ($row['new_mail']) $view_mail[$i][0] .= "<span class=red>New</span>";
-    $view_mail[$i][1] = "<a href='mail.php?vid=" . $row['mail_id'] . "'>" .
-        $row['from_user'] . ":" . $row['title'] . "</a>";
-    $view_mail[$i][2] = $row['in_date'];
+    // GHSA-46p7-9rgh-rgjp (CWE-79 存储型 XSS)：
+    //   title 在入库前只经过 RemoveXSS() 黑名单过滤，该黑名单漏掉了 onbegin /
+    //   ontoggle / onpointerover 等现代事件处理器，也不移除 < > 本身，
+    //   因此 <svg><animate onbegin=...> 之类的 payload 可原样入库。
+    //   而所有模板都是 `echo $table_cell` 原样输出本单元格，
+    //   管理员打开邮件列表即触发执行（学生可向管理员发信）。
+    //   这里改为输出时统一转义：入库内容保持原样（正文/标题里的 < 仍能正常显示），
+    //   渲染时不再被当作 HTML 解析。
+    $view_mail[$i][1] = "<a href='mail.php?vid=" . intval($row['mail_id']) . "'>" .
+        htmlentities($row['from_user'], ENT_QUOTES, "UTF-8") . ":" .
+        htmlentities($row['title'], ENT_QUOTES, "UTF-8") . "</a>";
+    $view_mail[$i][2] = htmlentities($row['in_date'], ENT_QUOTES, "UTF-8");
     $i++;
 }
 
