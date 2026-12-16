@@ -24,17 +24,488 @@ if (isset($OJ_LANG) && file_exists("../lang/$OJ_LANG.php")) {
 
 $config_file = dirname(dirname(__FILE__)) . "/include/db_info.inc.php";
 
-function get_config_value($file, $var) {
-    $pattern = '/\$' . preg_quote($var, '/') . '\s*=\s*([^;]+);/';
-    if (preg_match($pattern, file_get_contents($file), $m)) {
-        $val = trim($m[1]);
-        if ((strpos($val, '"') === 0 && strrpos($val, '"') === strlen($val) - 1) ||
-            (strpos($val, "'") === 0 && strrpos($val, "'") === strlen($val) - 1)) {
+// ---------------------------------------------------------------------------
+// 配置读写：基于 PHP 词法分析器（token_get_all），不再使用正则解析源码。
+//
+// 背景（GHSA-rr43-5rcf-v7f7 / CWE-94）：
+//   旧实现用 `[^;]+;` 这类正则去定位 `static $VAR = ...;` 的赋值语句。
+//   正则把引号字符串内部的 `;` 当作语句结束符，而 PHP 解析器知道那只是
+//   字符串里的一个普通字符。两者对 `;` 的理解不一致，导致：
+//     1) 先写入含 `;` 的值（var_export 后仍是合法字符串字面量，暂不执行）；
+//     2) 再次保存该变量时，正则只匹配到字符串里第一个 `;`，把后面的内容
+//        作为"残余代码"留在配置文件里，成为真正可执行的 PHP 语句；
+//     3) db_info.inc.php 被全站 require_once，任意访客访问首页即可触发执行。
+//   同类问题也存在于 preg_replace 的 replacement 参数：其中的 `$1`、`\1`
+//   会被解释为反向引用。
+//
+// 修复原则：
+//   a) 定位/替换一律以词法分析器给出的 token 边界为准，与 PHP 解析器语义一致；
+//   b) 写入的值统一经 var_export 生成字面量，绝不拼接裸代码；
+//   c) 写入前后做"危险 token 计数签名"比对，任何新增的可执行结构一律拒绝落盘；
+//   d) 写入前备份，校验不通过则回滚。
+// ---------------------------------------------------------------------------
+
+/**
+ * 在配置内容中定位某个变量的赋值语句。
+ *
+ * @param string $content 配置文件全文
+ * @param string $var     变量名（不含 $）
+ * @return array|false    array('start'=>int,'end'=>int,'value'=>string) 或 false
+ *                        start/end 为整条语句（含可选 static 与结尾分号）的字节偏移
+ */
+function cfg_find_assignment($content, $var) {
+    $tokens = @token_get_all($content);
+    if (!is_array($tokens) || count($tokens) === 0) return false;
+
+    $n = count($tokens);
+    $offsets = array();
+    $pos = 0;
+    for ($i = 0; $i < $n; $i++) {
+        $offsets[$i] = $pos;
+        $t = $tokens[$i];
+        $pos += strlen(is_array($t) ? $t[1] : $t);
+    }
+
+    $target = '$' . $var;
+    $skip = array(T_WHITESPACE, T_COMMENT, T_DOC_COMMENT);
+
+    for ($i = 0; $i < $n; $i++) {
+        $t = $tokens[$i];
+        if (!is_array($t) || $t[0] !== T_VARIABLE || $t[1] !== $target) continue;
+
+        // 向前找语句起点：允许 (缩进/注释) + 可选 static
+        $stmt_idx = $i;
+        $j = $i - 1;
+        while ($j >= 0) {
+            $p = $tokens[$j];
+            if (is_array($p) && in_array($p[0], $skip, true)) { $j--; continue; }
+            break;
+        }
+        if ($j < 0) {
+            $stmt_idx = $i;                       // 文件开头
+        } elseif (is_array($tokens[$j])) {
+            $pt = $tokens[$j][0];
+            if ($pt === T_STATIC) {
+                $stmt_idx = $j;                   // static $VAR = ...
+            } elseif ($pt === T_OPEN_TAG || $pt === T_OPEN_TAG_WITH_ECHO
+                   || $pt === T_CLOSE_TAG || $pt === T_INLINE_HTML) {
+                $stmt_idx = $i;                   // 紧跟 PHP 开标签 / 闭标签的首条语句
+            } else {
+                continue;                         // 不是顶层语句起点，不处理
+            }
+        } elseif (in_array($tokens[$j], array(';', '{', '}'), true)) {
+            $stmt_idx = $i;                       // 上一条语句结束
+        } else {
+            // 例如 if (...) $VAR=1;  —— 不是独立语句，不处理
+            continue;
+        }
+
+        // 向后找赋值号 '='
+        $k = $i + 1;
+        while ($k < $n) {
+            $q = $tokens[$k];
+            if (is_array($q) && in_array($q[0], $skip, true)) { $k++; continue; }
+            break;
+        }
+        if ($k >= $n || is_array($tokens[$k]) || $tokens[$k] !== '=') continue;
+
+        // 从值起点向后扫描到语句结束的分号（括号深度为 0）
+        // 字符串/注释/heredoc 都是整体 token，其内部的 ';' 不会被拆出来
+        $value_idx = $k + 1;
+        $depth = 0;
+        $end_idx = -1;
+        for ($m = $value_idx; $m < $n; $m++) {
+            $r = $tokens[$m];
+            if (is_array($r)) continue;
+            if ($r === '(' || $r === '[' || $r === '{') { $depth++; continue; }
+            if ($r === ')' || $r === ']' || $r === '}') { if ($depth > 0) $depth--; continue; }
+            if ($r === ';' && $depth === 0) { $end_idx = $m; break; }
+        }
+        if ($end_idx < 0) continue;
+
+        return array(
+            'start' => $offsets[$stmt_idx],
+            'end'   => $offsets[$end_idx] + 1,
+            'value' => substr($content, $offsets[$value_idx], $offsets[$end_idx] - $offsets[$value_idx]),
+        );
+    }
+    return false;
+}
+
+/**
+ * 从内容中读取某个变量的当前值（去掉外层引号的字符串）。
+ */
+function cfg_read_value_from_content($content, $var) {
+    $loc = cfg_find_assignment($content, $var);
+    if ($loc === false) return '';
+    $val = trim($loc['value']);
+    if (strlen($val) >= 2) {
+        $first = substr($val, 0, 1);
+        $last = substr($val, -1);
+        if (($first === '"' && $last === '"') || ($first === "'" && $last === "'")) {
             $val = substr($val, 1, -1);
         }
+    }
+    return $val;
+}
+
+/**
+ * 读取配置文件中某个变量的当前值（保留原有返回格式：去掉外层引号的字符串）。
+ */
+function get_config_value($file, $var) {
+    $content = @file_get_contents($file);
+    if ($content === false) return '';
+    return cfg_read_value_from_content($content, $var);
+}
+
+/**
+ * 完整性检查：扫描整份配置，找出"赋值语句结束后同一行还残留其它代码"的位置。
+ *
+ * 正常配置形如 `static $VAR='xxx';  // 注释` —— 分号之后只允许空白和注释。
+ * 如果分号之后还有可执行代码，说明该文件已经被注入过（或是手工写入的畸形内容），
+ * 此时不应再由本页面自动改写，应交由管理员手工修复。
+ *
+ * @return array 命中的行号数组（空数组表示干净）
+ */
+function cfg_detect_injection($content) {
+    $tokens = @token_get_all($content);
+    if (!is_array($tokens) || count($tokens) === 0) return array();
+
+    $n = count($tokens);
+    $offsets = array();
+    $pos = 0;
+    for ($i = 0; $i < $n; $i++) {
+        $offsets[$i] = $pos;
+        $t = $tokens[$i];
+        $pos += strlen(is_array($t) ? $t[1] : $t);
+    }
+
+    $skip = array(T_WHITESPACE, T_COMMENT, T_DOC_COMMENT);
+    $hits = array();
+
+    for ($i = 0; $i < $n; $i++) {
+        $t = $tokens[$i];
+        if (!is_array($t) || $t[0] !== T_VARIABLE) continue;
+
+        // 找后面的 '='
+        $k = $i + 1;
+        while ($k < $n) {
+            $q = $tokens[$k];
+            if (is_array($q) && in_array($q[0], $skip, true)) { $k++; continue; }
+            break;
+        }
+        if ($k >= $n || is_array($tokens[$k]) || $tokens[$k] !== '=') continue;
+
+        // 找该语句的结束分号
+        $depth = 0;
+        $end_idx = -1;
+        for ($m = $k + 1; $m < $n; $m++) {
+            $r = $tokens[$m];
+            if (is_array($r)) continue;
+            if ($r === '(' || $r === '[' || $r === '{') { $depth++; continue; }
+            if ($r === ')' || $r === ']' || $r === '}') { if ($depth > 0) $depth--; continue; }
+            if ($r === ';' && $depth === 0) { $end_idx = $m; break; }
+        }
+        if ($end_idx < 0) continue;
+
+        // 分号之后到行尾，只允许空白与注释
+        $after_off = $offsets[$end_idx] + 1;
+        $nl = strpos($content, "\n", $after_off);
+        $tail = ($nl === false) ? substr($content, $after_off) : substr($content, $after_off, $nl - $after_off);
+        $tail_clean = trim($tail);
+        if ($tail_clean === '') continue;
+        if (substr($tail_clean, 0, 2) === '//') continue;
+        if (substr($tail_clean, 0, 1) === '#') continue;
+        if (substr($tail_clean, 0, 2) === '/*' && substr($tail_clean, -2) === '*/'
+            && strpos($tail_clean, '*/') === strlen($tail_clean) - 2) continue;
+
+        $line = is_array($t) ? $t[2] : 0;
+        $hits[] = $line;
+    }
+    return $hits;
+}
+
+/**
+ * 校验内容是语法合法的 PHP（用真正的解析器，而非词法扫描）。
+ *
+ * token_get_all 传入 TOKEN_PARSE 后会走完整语法分析，遇到语法错误会抛出
+ * ParseError。配置文件一旦语法错误会导致全站打不开，因此写入前必须过这一关。
+ *
+ * @return array array($ok, $message)
+ */
+function cfg_is_valid_php($content) {
+    if (!defined('TOKEN_PARSE')) {
+        // PHP < 7.0 没有 TOKEN_PARSE，退化为词法扫描（至少保证不炸）
+        $tokens = @token_get_all($content);
+        if (!is_array($tokens) || count($tokens) === 0) {
+            return array(false, '配置内容无法通过词法分析。');
+        }
+        return array(true, 'ok');
+    }
+    $prev = error_reporting(0);
+    try {
+        $tokens = token_get_all($content, TOKEN_PARSE);
+    } catch (ParseError $e) {
+        error_reporting($prev);
+        return array(false, '配置内容语法校验失败：' . $e->getMessage());
+    } catch (Throwable $e) {
+        error_reporting($prev);
+        return array(false, '配置内容语法校验失败：' . $e->getMessage());
+    }
+    error_reporting($prev);
+    if (!is_array($tokens) || count($tokens) === 0) {
+        return array(false, '配置内容无法通过词法分析。');
+    }
+    return array(true, 'ok');
+}
+
+/**
+ * 统计内容中"可执行结构"的数量，用于保存前后对比。
+ *
+ * 本页面只允许修改字面量，不应新增任何可执行结构。若保存后的计数高于保存前，
+ * 说明本次写入引入了新的代码（例如函数调用、require、属性访问等），立即拒绝。
+ *
+ * @return array|false
+ */
+function cfg_exec_structure_count($content) {
+    $tokens = @token_get_all($content);
+    if (!is_array($tokens) || count($tokens) === 0) return false;
+
+    $danger_types = array(
+        T_EVAL, T_INCLUDE, T_INCLUDE_ONCE, T_REQUIRE, T_REQUIRE_ONCE,
+        T_FUNCTION, T_NEW, T_OBJECT_OPERATOR, T_DOUBLE_COLON, T_DOUBLE_ARROW,
+        T_ISSET, T_UNSET, T_EMPTY, T_PRINT, T_EXIT, T_GLOBAL,
+        T_STRING,                       // 函数名 / 常量名调用
+        T_INLINE_HTML,                  // 内容逃出 <?php 标签
+        T_OPEN_TAG_WITH_ECHO,
+        T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES,
+        T_ENCAPSED_AND_WHITESPACE,      // 双引号内的变量插值
+        T_CLASS, T_INTERFACE, T_TRAIT, T_CLONE, T_THROW, T_YIELD,
+        T_AND_EQUAL, T_CONCAT_EQUAL, T_INC, T_DEC,
+    );
+    $sig = array();
+    foreach ($danger_types as $tt) { $sig['t' . $tt] = 0; }
+    foreach (array('(', ')', '[', ']', '{', '}', '.', ',', '`') as $ch) { $sig['c_' . $ch] = 0; }
+
+    foreach ($tokens as $t) {
+        if (is_array($t)) {
+            // true / false / null 是 T_STRING，但它们是纯字面量，不算可执行结构
+            if ($t[0] === T_STRING) {
+                $lower = strtolower($t[1]);
+                if ($lower === 'true' || $lower === 'false' || $lower === 'null') continue;
+            }
+            if (isset($sig['t' . $t[0]])) $sig['t' . $t[0]]++;
+        } else {
+            $key = 'c_' . $t;
+            if (isset($sig[$key])) $sig[$key]++;
+        }
+    }
+    return $sig;
+}
+
+/**
+ * 构造要写入配置的字面量。永远只产出"字面量"，绝不产出表达式。
+ */
+function cfg_build_literal($val) {
+    if ($val === 'true' || $val === 'false') return $val;
+    // 只接受规范十进制数字：排除前导零（PHP 会当八进制）、科学计数法、十六进制
+    if ($val !== '' && strlen($val) <= 20
+        && preg_match('/^(0|-?[1-9]\d*)(\.\d+)?$/', $val)) {
         return $val;
     }
-    return '';
+    return var_export($val, true);
+}
+
+/**
+ * 校验一条待写入的赋值语句本身是安全的：
+ * 只能是 `static $VAR = <字面量>;` 形态，值部分必须是单个字面量 token。
+ *
+ * @return bool
+ */
+function cfg_statement_is_safe($stmt, $var) {
+    $tokens = @token_get_all("<?php\n" . $stmt . "\n");
+    if (!is_array($tokens)) return false;
+
+    $seq = array();
+    foreach ($tokens as $t) {
+        if (is_array($t)) {
+            if ($t[0] === T_WHITESPACE || $t[0] === T_COMMENT || $t[0] === T_DOC_COMMENT
+                || $t[0] === T_OPEN_TAG) continue;
+            $seq[] = array('type' => $t[0], 'text' => $t[1]);
+        } else {
+            $seq[] = array('type' => 'CHAR', 'text' => $t);
+        }
+    }
+
+    // 期望：T_STATIC, T_VARIABLE($VAR), '=', <字面量>, ';'
+    if (count($seq) !== 5) return false;
+    if ($seq[0]['type'] !== T_STATIC) return false;
+    if ($seq[1]['type'] !== T_VARIABLE || $seq[1]['text'] !== '$' . $var) return false;
+    if ($seq[2]['type'] !== 'CHAR' || $seq[2]['text'] !== '=') return false;
+    if ($seq[4]['type'] !== 'CHAR' || $seq[4]['text'] !== ';') return false;
+
+    $lit = $seq[3];
+    // 允许的"纯数据"字面量
+    $allowed_types = array(T_CONSTANT_ENCAPSED_STRING, T_LNUMBER, T_DNUMBER, T_STRING);
+    if (!in_array($lit['type'], $allowed_types, true)) return false;
+    // T_STRING 只允许 true/false/null，防止写成函数调用名
+    if ($lit['type'] === T_STRING) {
+        $lower = strtolower($lit['text']);
+        if ($lower !== 'true' && $lower !== 'false' && $lower !== 'null') return false;
+    }
+    return true;
+}
+
+/**
+ * 校验某个变量"当前的赋值语句"是否仍是纯字面量形式。
+ *
+ * 配置里个别变量允许写成表达式（例如 $OJ_BG 用 .date('H') 拼接壁纸地址）。
+ * 本页面只能安全地改写纯字面量；若现值是表达式，直接整条替换会把表达式
+ * 悄悄改成静态值，造成配置语义变化。因此这种情况下拒绝自动改写。
+ *
+ * @return bool
+ */
+function cfg_current_value_is_literal($content, $var) {
+    $loc = cfg_find_assignment($content, $var);
+    if ($loc === false) return true;   // 变量不存在，走追加逻辑
+
+    $tokens = @token_get_all("<?php\n" . trim($loc['value']) . ";\n");
+    if (!is_array($tokens)) return false;
+
+    $seq = array();
+    foreach ($tokens as $t) {
+        if (is_array($t)) {
+            if ($t[0] === T_WHITESPACE || $t[0] === T_COMMENT || $t[0] === T_DOC_COMMENT
+                || $t[0] === T_OPEN_TAG) continue;
+            $seq[] = array('type' => $t[0], 'text' => $t[1]);
+        } else {
+            $seq[] = array('type' => 'CHAR', 'text' => $t);
+        }
+    }
+    // 期望：<字面量>, ';'
+    if (count($seq) !== 2) return false;
+    if ($seq[1]['type'] !== 'CHAR' || $seq[1]['text'] !== ';') return false;
+
+    $lit = $seq[0];
+    $allowed_types = array(T_CONSTANT_ENCAPSED_STRING, T_LNUMBER, T_DNUMBER, T_STRING);
+    if (!in_array($lit['type'], $allowed_types, true)) return false;
+    if ($lit['type'] === T_STRING) {
+        $lower = strtolower($lit['text']);
+        if ($lower !== 'true' && $lower !== 'false' && $lower !== 'null') return false;
+    }
+    return true;
+}
+
+/**
+ * 在内容中把某个变量设置为给定字面量。
+ *
+ * @return array array($newContent, $replaced) —— 语句本身不安全时返回 array(null, false)
+ */
+function cfg_set_value($content, $var, $literal) {
+    $stmt = 'static $' . $var . '=' . $literal . ';';
+
+    // 写入前的语句级白名单校验：必须是 `static $VAR = <单字面量>;`
+    if (!cfg_statement_is_safe($stmt, $var)) {
+        return array(null, false);
+    }
+
+    // 现值若不是纯字面量（表达式），拒绝整条替换，避免悄悄改变配置语义
+    if (!cfg_current_value_is_literal($content, $var)) {
+        return array(null, false);
+    }
+
+    $loc = cfg_find_assignment($content, $var);
+    if ($loc === false) {
+        // 变量不存在：追加。追加点必须落在 PHP 代码段内，不能落到闭标签之后的 HTML 里。
+        // 用词法分析器找最后一个"仍在 PHP 模式内"的位置，避免字符串中的闭标签字面量造成误判。
+        $tokens = @token_get_all($content);
+        $pos = 0;
+        $last_php_end = strlen($content);
+        if (is_array($tokens)) {
+            foreach ($tokens as $t) {
+                $text = is_array($t) ? $t[1] : $t;
+                $pos += strlen($text);
+                if (is_array($t)) {
+                    if ($t[0] === T_CLOSE_TAG) {
+                        // 闭标签之后是 HTML/内联文本，追加点应停在闭标签之前
+                        $last_php_end = $pos - strlen($text);
+                    } elseif ($t[0] === T_INLINE_HTML) {
+                        // 遇到内联 HTML 时，之前的追加点仍然有效
+                        continue;
+                    } elseif ($t[0] === T_OPEN_TAG || $t[0] === T_OPEN_TAG_WITH_ECHO) {
+                        $last_php_end = $pos;
+                    }
+                }
+            }
+        }
+        $body = substr($content, 0, $last_php_end);
+        $tail = substr($content, $last_php_end);
+        return array(rtrim($body, "\r\n") . "\n" . $stmt . "\n" . $tail, true);
+    }
+
+    // 用词法分析器给出的精确边界做整条语句替换（不再用正则）
+    $new = substr_replace($content, $stmt, $loc['start'], $loc['end'] - $loc['start']);
+    return array($new, true);
+}
+
+/**
+ * 把新内容安全落盘：备份 -> 语法校验 -> 可执行结构计数校验 -> 写入 -> 读回复核 -> 失败回滚。
+ *
+ * @return array array($ok, $message)
+ */
+function cfg_write_config($config_file, $old_content, $new_content) {
+    // 1) 语法校验：配置文件语法错误会导致全站打不开，必须先拦
+    list($ok_syntax, $msg_syntax) = cfg_is_valid_php($new_content);
+    if (!$ok_syntax) {
+        return array(false, $msg_syntax . '已拒绝写入。');
+    }
+
+    // 2) 可执行结构计数：只允许改字面量，不允许新增任何可执行结构
+    $sig_old = cfg_exec_structure_count($old_content);
+    $sig_new = cfg_exec_structure_count($new_content);
+    if ($sig_old === false || $sig_new === false) {
+        return array(false, '配置内容无法通过词法分析，已拒绝写入。');
+    }
+    foreach ($sig_new as $key => $cnt) {
+        $before = isset($sig_old[$key]) ? $sig_old[$key] : 0;
+        if ($cnt > $before) {
+            return array(false, '检测到本次写入会引入新的可执行结构（' . $key . '），已拒绝写入。');
+        }
+    }
+
+    // 3) 备份后写入
+    $bak = $config_file . '.bak';
+    if (!@copy($config_file, $bak)) {
+        return array(false, '无法创建配置文件备份，已拒绝写入。');
+    }
+    if (@file_put_contents($config_file, $new_content, LOCK_EX) === false) {
+        return array(false, '配置文件写入失败，请检查文件权限。');
+    }
+
+    // 4) 读回复核，不一致或校验不过则回滚
+    $back = @file_get_contents($config_file);
+    if ($back === false || $back !== $new_content) {
+        @copy($bak, $config_file);
+        return array(false, '写入结果复核失败，已从备份恢复。');
+    }
+    list($ok_back, $msg_back) = cfg_is_valid_php($back);
+    if (!$ok_back) {
+        @copy($bak, $config_file);
+        return array(false, '写入后语法复核失败，已从备份恢复。');
+    }
+    $sig_back = cfg_exec_structure_count($back);
+    if ($sig_back === false) {
+        @copy($bak, $config_file);
+        return array(false, '写入后安全复核失败，已从备份恢复。');
+    }
+    foreach ($sig_back as $key => $cnt) {
+        $before = isset($sig_old[$key]) ? $sig_old[$key] : 0;
+        if ($cnt > $before) {
+            @copy($bak, $config_file);
+            return array(false, '写入后检测到新增可执行结构，已从备份恢复。');
+        }
+    }
+    return array(true, 'ok');
 }
 
 function cfg($var, $default = '') {
@@ -94,7 +565,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $saved = 0;
     $errors = [];
-    $content = file_get_contents($config_file);
+    $original_content = file_get_contents($config_file);
+    $content = $original_content;
     $bool_vars = [
         'OJ_REGISTER','OJ_REG_NEED_CONFIRM','OJ_EMAIL_CONFIRM',
         'OJ_ACE_EDITOR','OJ_AUTO_SHOW_OFF','OJ_MATHJAX','OJ_MENU_NEWS','OJ_MENU_DROPDOWN',
@@ -118,77 +590,96 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         unset($_POST['cfg_SMTP_PASS']);
     }
 
+    // 完整性检查：配置文件若已被注入（赋值语句后残留可执行代码），拒绝自动改写
+    $blocked = false;
+    $injected_lines = cfg_detect_injection($original_content);
+    if (count($injected_lines) > 0) {
+        $save_msg = '<div class="alert alert-danger">检测到配置文件存在可疑内容（行：'
+            . htmlentities(implode(', ', $injected_lines), ENT_QUOTES, 'UTF-8')
+            . '），可能是此前被注入的代码。为安全起见本页面不会自动改写，'
+            . '请通过 SSH 打开 <code>include/db_info.inc.php</code> 手工检查修复。</div>';
+        $blocked = true;
+    }
+
     // 也处理未提交的 checkbox（默认设为 false）
-    foreach ($bool_vars as $var) {
-        // Only flip-to-false for vars that are in the whitelist (defense in depth).
-        if (!in_array($var, $writable)) continue;
-        $key = 'cfg_' . $var;
-        if (!isset($_POST[$key])) {
-            $count = 0;
-            $pat = '/^(\s*)(static\s+)?' . '\\' . "\$" . $var . '\s*=[^;]+;/m';
-            $content = preg_replace($pat, '$1static $' . $var . '=false;', $content, 1, $count);
-            $saved += $count;
+    if (!$blocked) {
+        foreach ($bool_vars as $var) {
+            // Only flip-to-false for vars that are in the whitelist (defense in depth).
+            if (!in_array($var, $writable)) continue;
+            $key = 'cfg_' . $var;
+            if (!isset($_POST[$key])) {
+                // 只对文件中已存在的变量做置 false，不凭空追加
+                if (cfg_find_assignment($content, $var) === false) continue;
+                $orig_val = cfg_read_value_from_content($content, $var);
+                if ($orig_val === 'false') continue;
+                list($content, $ok) = cfg_set_value($content, $var, 'false');
+                if ($ok) $saved++;
+            }
         }
     }
 
-    foreach ($_POST as $key => $raw_val) {
-        if (strpos($key, 'cfg_') !== 0) continue;
-        $var = substr($key, 4);
-        if (!in_array($var, $writable)) {
-            $errors[] = "变量 \${$var} 不在允许列表中，无法通过此页面修改。";
-            continue;
-        }
-        $orig_val = get_config_value($config_file, $var);
-        $val = trim($raw_val);
+    if (!$blocked) {
+        foreach ($_POST as $key => $raw_val) {
+            if (strpos($key, 'cfg_') !== 0) continue;
+            $var = substr($key, 4);
+            if (!in_array($var, $writable)) {
+                $errors[] = "变量 \${$var} 不在允许列表中，无法通过此页面修改。";
+                continue;
+            }
+            // 只接受标量，防止数组型输入绕过
+            if (is_array($raw_val) || is_object($raw_val)) {
+                $errors[] = "变量 \${$var} 的取值类型不合法。";
+                continue;
+            }
+            $orig_val = cfg_read_value_from_content($content, $var);
+            $val = trim((string)$raw_val);
 
-        // 构建实际写入的新行内容
-        if (in_array($var, $bool_vars)) {
-            $new_line = "static \${$var}=true;";
-        } elseif ($val === '') {
-            $new_line = "static \${$var}=false;";
-        } elseif (in_array($val, ['true','false'])) {
-            $new_line = "static \${$var}={$val};";
-        } elseif (is_numeric($val) && !preg_match('/[a-zA-Z]/', $val)) {
-            $new_line = "static \${$var}={$val};";
-        } else {
-            $exported = var_export($val, true);
-            $new_line = "static \${$var}={$exported};";
-        }
+            // 构建用于比较的 new_val（去掉引号，与读取格式一致）
+            if (in_array($var, $bool_vars)) {
+                $cmp_val = 'true';
+            } elseif ($val === '') {
+                $cmp_val = 'false';
+            } elseif ($val === 'true' || $val === 'false') {
+                $cmp_val = $val;
+            } else {
+                $cmp_val = $val;
+            }
 
-        // 构建用于比较的 new_val（去掉引号，与 get_config_value 格式一致）
-        if (in_array($var, $bool_vars)) {
-            $cmp_val = 'true';
-        } elseif ($val === '') {
-            $cmp_val = 'false';
-        } elseif (in_array($val, ['true','false'])) {
-            $cmp_val = $val;
-        } elseif (is_numeric($val) && !preg_match('/[a-zA-Z]/', $val)) {
-            $cmp_val = $val;
-        } else {
-            $cmp_val = trim($val);
-        }
+            if ($orig_val === $cmp_val) {
+                continue;
+            }
 
-        if ($orig_val === $cmp_val) {
-            continue;
-        }
+            // 生成字面量并做语句级白名单校验
+            if (in_array($var, $bool_vars)) {
+                $literal = 'true';
+            } elseif ($val === '') {
+                $literal = 'false';
+            } else {
+                $literal = cfg_build_literal($val);
+            }
 
-        $count = 0;
-        $pat2 = '/^(\s*)(static\s+)?' . '\\' . "\$" . $var . '\s*=[^;]+;/m';
-        $content = preg_replace($pat2, '$1' . $new_line, $content, 1, $count);
-        if ($count > 0) {
-            $saved++;
-        } else {
-            // 变量在文件中不存在，追加到末尾
-            $content .= "\n" . $new_line;
+            list($new_content, $ok) = cfg_set_value($content, $var, $literal);
+            if (!$ok) {
+                $errors[] = "变量 \${$var} 的取值未通过安全校验，已跳过。";
+                continue;
+            }
+            $content = $new_content;
             $saved++;
         }
     }
 
-    if (count($errors) > 0) {
+    if ($blocked) {
+        // $save_msg 已在完整性检查中设置
+    } elseif (count($errors) > 0) {
         $save_msg = '<div class="alert alert-warning">' . implode('<br>', $errors) . '</div>';
     } elseif ($saved > 0) {
-        file_put_contents($config_file, $content);
-        $save_msg = '<div class="alert alert-success">保存成功！' . $saved . ' 个配置项已更新。刷新页面后生效。</div>';
+        list($ok_write, $msg_write) = cfg_write_config($config_file, $original_content, $content);
+        if ($ok_write) {
+            $save_msg = '<div class="alert alert-success">保存成功！' . $saved . ' 个配置项已更新。刷新页面后生效。</div>';
+        } else {
+            $save_msg = '<div class="alert alert-danger">保存失败：'
+                . htmlentities($msg_write, ENT_QUOTES, 'UTF-8') . '</div>';
+        }
     } else {
         $save_msg = '<div class="alert alert-info">没有需要保存的更改。</div>';
     }
