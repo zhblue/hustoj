@@ -17,20 +17,28 @@ function rdo_query($sql){
     $DB_RO_USER=$DB_RO_USER??$DB_USER;
     $DB_RO_PASS=$DB_RO_PASS??$DB_PASS;
     try{
-	    if(!$db_ro_h||stripos($sql,"create") === 0||stripos($sql,"drop") === 0|| stripos($sql,"grant") === 0){
-				
-				
-	    		if(stripos($sql,"create") === 0||stripos($sql,"drop") === 0|| stripos($sql,"grant") === 0){
-					$db_ro_h=new PDO("mysql:host=".$DB_RO_HOST, $DB_RO_USER, $DB_RO_PASS,array(OJ_MYSQL_ATTR_INIT_COMMAND => "set names utf8mb4;"));
-	//					echo "General SQL";
-					$sql="use $DB_NAME; ".$sql;
-			}else{
-				$db_ro_h=new PDO("mysql:host=".$DB_RO_HOST.';dbname='.$DB_RO_NAME, $DB_RO_USER, $DB_RO_PASS,array(PDO::ATTR_PERSISTENT=>true,OJ_MYSQL_ATTR_INIT_COMMAND => "set names utf8mb4",PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC));
-//					echo "$DB_NAME SQL";
-			}
-			
-			
-	    }
+$pdoOptionsRo = array(
+    PDO::ATTR_EMULATE_PREPARES => false,
+    OJ_MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4",
+);
+
+		if (!$db_ro_h || stripos($sql, "create") === 0 || stripos($sql, "drop") === 0 || stripos($sql, "grant") === 0) {
+		
+		    if (stripos($sql, "create") === 0 || stripos($sql, "drop") === 0|| stripos($sql, "update") === 0 || stripos($sql, "grant") === 0|| stripos($sql, "insert") === 0) {
+		        return -1; // readonly
+		    } else {
+		        $db_ro_h = new PDO(
+		            "mysql:host=" . $DB_RO_HOST . ";dbname=" . $DB_RO_NAME . ";charset=utf8mb4",
+		            $DB_RO_USER,
+		            $DB_RO_PASS,
+		            array_merge($pdoOptionsRo, array(
+		                PDO::ATTR_PERSISTENT => true,
+		                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+		            ))
+		        );
+		        // echo "$DB_NAME SQL";
+		    }
+		}
 	    $db_ro_h->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION );
 	    $sth = $db_ro_h->prepare($sql);
 	    $sth->execute($args);
@@ -79,20 +87,32 @@ function pdo_query($sql){
     if(isset($args[0])&&is_array($args[0])) $args=$args[0]; 
     global $DB_HOST,$DB_NAME,$DB_USER,$DB_PASS,$dbh,$OJ_TEMPLATE;
     try{
-	    if(!$dbh||stripos($sql,"create") === 0||stripos($sql,"drop") === 0|| stripos($sql,"grant") === 0){
-				
-				
-	    		if(stripos($sql,"create") === 0||stripos($sql,"drop") === 0|| stripos($sql,"grant") === 0){
-					$dbh=new PDO("mysql:host=".$DB_HOST, $DB_USER, $DB_PASS,array(OJ_MYSQL_ATTR_INIT_COMMAND => "set names utf8mb4;"));
-	//					echo "General SQL";
-					$sql="use $DB_NAME; ".$sql;
-				}else{
-					$dbh=new PDO("mysql:host=".$DB_HOST.';dbname='.$DB_NAME, $DB_USER, $DB_PASS,array(PDO::ATTR_PERSISTENT=>true,OJ_MYSQL_ATTR_INIT_COMMAND => "set names utf8mb4"));
-//					echo "$DB_NAME SQL";
-				}
-			
-			
-	    }
+		$pdoOptions = array(
+		    PDO::ATTR_EMULATE_PREPARES => false,
+		    OJ_MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4",
+		);
+
+		if (!$dbh || stripos($sql, "create") === 0 || stripos($sql, "drop") === 0 || stripos($sql, "grant") === 0) {
+		
+		    if (stripos($sql, "create") === 0 || stripos($sql, "drop") === 0 || stripos($sql, "grant") === 0) {
+		        $dbh = new PDO(
+		            "mysql:host=" . $DB_HOST . ";charset=utf8mb4",
+		            $DB_USER,
+		            $DB_PASS,
+		            $pdoOptions
+		        );
+		        // echo "General SQL";
+		        $sql = "use $DB_NAME; " . $sql;
+		    } else {
+		        $dbh = new PDO(
+		            "mysql:host=" . $DB_HOST . ";dbname=" . $DB_NAME . ";charset=utf8mb4",
+		            $DB_USER,
+		            $DB_PASS,
+		            array_merge($pdoOptions, array(PDO::ATTR_PERSISTENT => true))
+		        );
+		        // echo "$DB_NAME SQL";
+		    }
+		}
 	    $dbh->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 	    $sth = $dbh->prepare($sql);
 	    $sth->execute($args);
