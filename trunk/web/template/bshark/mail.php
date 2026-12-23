@@ -183,7 +183,7 @@ a:hover {
                                                     <?php // } ?><!--br-->
                                                     <div style="width:100%;float:none;display:block">
                                                     <a href="userinfo.php?user=<?php echo $this_u;?>"><img src="<?php echo $logopng;?>" width=32 height=32 style="border:1px solid #000;border-radius:50%;float:<?php if ($say==0) echo 'left';else echo 'right';?>"></a>
-                                                    <div class="item-<?php if ($say==0) echo 'left';else echo 'right';?>"><p style="margin:6px"><?php echo $chat_r['content'];?></p></div>
+                                                    <div class="item-<?php if ($say==0) echo 'left';else echo 'right';?>"><p style="margin:6px"><?php echo htmlentities($chat_r['content']);?></p></div>
                                                     </div>
                                                     
 <div style="clear:both;"></div> 
