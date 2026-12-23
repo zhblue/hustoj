@@ -140,13 +140,13 @@ a:hover {
                                                 if ($kkk[strtolower($this_f)]=='666') continue;
                                                 else $kkk[strtolower($this_f)]='666';
                                                 ?>
-                                                <a href="?friend=<?php echo $this_f;?>" class="<?php if ($this_f==$friend) echo 'active';?>"><div style="position:relative;width:42px;height:42px;display:inline;"><img src="<?php $logopng = 'http://q.qlogo.cn/headimg_dl?dst_uin=1440169768&spec=160';echo $logopng;?>" width=42 height=42 style="border:1px solid #222;display:inline;border-radius:50%;float:left;">
+                                                <a href="?friend=<?php echo htmlentities($this_f);?>" class="<?php if ($this_f==$friend) echo 'active';?>"><div style="position:relative;width:42px;height:42px;display:inline;"><img src="<?php $logopng = 'http://q.qlogo.cn/headimg_dl?dst_uin=1440169768&spec=160';echo $logopng;?>" width=42 height=42 style="border:1px solid #222;display:inline;border-radius:50%;float:left;">
                                                 <?php 
                                                 if (count(pdo_query('select * from `mail` where `from_user`=? and `to_user`=? and `new_mail`=1',$this_f, $user_id))>0) {?>
                                                 <span class="info-tip"></span><?php
                                                 }?>
                                                 </div><?php
-                                                echo '<div style="margin-left:55px"><b>'.$this_f.'</b><span style="float:right">'.''.'</span><br />';
+                                                echo '<div style="margin-left:55px"><b>'.htmlentities($this_f).'</b><span style="float:right">'.''.'</span><br />';
                                                 $this_info=pdo_query('SELECT * FROM `mail` WHERE (`from_user`=? AND `to_user`=?) OR (`to_user`=? AND `from_user`=?) ORDER BY unix_timestamp(in_date) DESC LIMIT 1',$user_id,$this_f,$user_id,$this_f)[0];
                                                 $this_info['content'] =preg_replace('/\<img[\s\S]*\>/i','[图片]',$this_info['content']);
                                                 $this_info['content'] =preg_replace('/\<pre[\s\S]*\>[\s\S]*\<\/pre\>/i','[代码]',$this_info['content']);
@@ -198,7 +198,7 @@ a:hover {
                                     <div style="bottom:0px;right:0;position:absolute;width:100%;height:190px">
                                     <?php if ($friend && $is_friend) {
                                       ?><form action="" method="post" style="width:100%"><div id="editor" style="width:100%;height:100%;position:absolute;width:auto;right:0;bottom:0;left:0"></div><button class="btn btn-info btn-sm" style="position:absolute;width:auto;right:10px;bottom:10px" onclick='aa.value=editor.txt.html();' type=submit>发送</button>
-                                      <input id="aa" name="content" type=hidden><input name="friend" type=hidden value="<?php echo $friend;?>"></form><?php  
+                                      <input id="aa" name="content" type=hidden><input name="friend" type=hidden value="<?php echo htmlentities($friend);?>"></form><?php  
                                     }
                                     ?>
                                     </div>
