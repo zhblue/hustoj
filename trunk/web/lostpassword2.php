@@ -15,10 +15,6 @@ if ($lost_user_id == $_SESSION[$OJ_NAME . '_' . 'lost_user_id'] && ($vcode != $_
     echo "</script>";
     exit(0);
 }
-if (false) {
-    $lost_user_id = stripslashes($lost_user_id);
-    $lost_key = stripslashes($lost_key);
-}
 $sql = " update `users` set password=? WHERE `user_id`=?";
 if (
 
