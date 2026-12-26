@@ -22,8 +22,8 @@ if (false) {
 $sql = " update `users` set password=? WHERE `user_id`=?";
 if (
 
-    $_SESSION[$OJ_NAME . '_' . 'lost_user_id'] == $lost_user_id &&
-    $_SESSION[$OJ_NAME . '_' . 'lost_key'] == $lost_key
+    $_SESSION[$OJ_NAME . '_' . 'lost_user_id'] === $lost_user_id &&
+    $_SESSION[$OJ_NAME . '_' . 'lost_key'] === $lost_key
 ) {
     $result = pdo_query($sql, pwGen($lost_key), $lost_user_id);
     $view_errors = "Password Reseted to the key you've just inputed.Click <a href=index.php>Here</a> to login!";
