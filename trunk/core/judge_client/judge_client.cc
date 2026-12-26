@@ -3091,7 +3091,7 @@ void run_solution(int &lang, char *work_dir, double &time_lmt, int &usedtime,
 	}
 	// trace me
 	// Refuse to run untrusted code if the private network namespace could not
-	// be created falling through would leave the child
+	// be created (GHSA-95r5-9f5x-r3vq); falling through would leave the child
 	// in the host network namespace.
 	if (unshare(CLONE_NEWNET) != 0) {
 		fprintf(stderr, "unshare(CLONE_NEWNET) failed: %s\n", strerror(errno));
