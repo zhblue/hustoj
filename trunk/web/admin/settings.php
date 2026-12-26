@@ -474,7 +474,7 @@ function cfg_write_config($config_file, $old_content, $new_content) {
     }
 
     // 3) 备份后写入
-    $bak = $config_file . '.bak';
+    $bak = $config_file . '.bak.php';
     if (!@copy($config_file, $bak)) {
         return array(false, '无法创建配置文件备份，已拒绝写入。');
     }
