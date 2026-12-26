@@ -474,6 +474,10 @@ function cfg_write_config($config_file, $old_content, $new_content) {
     }
 
     // 3) 备份后写入
+    //    备份文件名必须仍以 .php 结尾：include/ 目录没有任何 .htaccess 保护，
+    //    若命名为 db_info.inc.php.bak，Apache 会把它当静态文本直接下载，
+    //    等于把 DB_USER / DB_PASS 明文暴露给任何人。
+    //    用 .bak.php 结尾则请求会被 PHP 解释执行（只声明静态变量、无输出），不会泄露。
     $bak = $config_file . '.bak.php';
     if (!@copy($config_file, $bak)) {
         return array(false, '无法创建配置文件备份，已拒绝写入。');

@@ -17,7 +17,7 @@ if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME
 		 $admins=array();
 	    $adminq=pdo_query("select distinct user_id from privilege where rightstr in('administrator','contest_creator','problem_editor','source_browser','user_adder','password_setter','http_judge','printer','balloon','problem_verifiter')");
 	    foreach($adminq as $row){
-	    	if(!empty($row['user_id'])) array_push($admins,$row['user_id']);
+	    	if(!empty($row['user_id'])) array_push($admins,strtolower($row['user_id']));
 	    }
 		echo "<table border=1>";
 		echo "<tr><td colspan=3>Copy these accounts to distribute</td></tr>";
@@ -54,7 +54,7 @@ if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME
 					pdo_query($longer);
 				}
 			}
-			if(in_array($user_id,$admins)){
+			if(in_array(strtolower($user_id),$admins,true)){
 			    echo "Skip ".htmlentities($user_id);
 			    continue;
 		    }
