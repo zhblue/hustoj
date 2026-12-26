@@ -3090,7 +3090,14 @@ void run_solution(int &lang, char *work_dir, double &time_lmt, int &usedtime,
 		stderr=freopen("error.out", "a+", stderr);
 	}
 	// trace me
-	unshare(CLONE_NEWNET);
+	// Refuse to run untrusted code if the private network namespace could not
+	// be created (GHSA-95r5-9f5x-r3vq); falling through would leave the child
+	// in the host network namespace.
+	if (unshare(CLONE_NEWNET) != 0) {
+		fprintf(stderr, "unshare(CLONE_NEWNET) failed: %s\n", strerror(errno));
+		fflush(stderr);
+		_exit(1);
+	}
 	if(spj!=3 && use_ptrace) ptrace(PTRACE_TRACEME, 0, NULL, NULL);
 	// run me
 	if (   
@@ -4666,7 +4673,11 @@ int make_out(int solution_id,int p_id,int lang,char * work_dir,double time_lmt,i
 			printf("fail to chdir %s",work_dir);
 		       	exit(-3);
 		}
-		unshare(CLONE_NEWNET);
+		if (unshare(CLONE_NEWNET) != 0) {
+			fprintf(stderr, "unshare(CLONE_NEWNET) failed: %s\n", strerror(errno));
+			fflush(stderr);
+			_exit(1);
+		}
 		ptrace(PTRACE_TRACEME, 0, NULL, NULL);
 		while (setgid(www_uid) != 0)
 			sleep(1);
