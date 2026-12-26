@@ -940,13 +940,13 @@ int main(int argc, char** argv) {
 		printf("%s already has one judged on it!\n",oj_home);
 		return 1;
 	}
-	if(!DEBUG){
-		// Block both IPv4 and IPv6 egress from the judge uid, so a sandboxed
-		// submission cannot reach loopback-only services (e.g. Redis sessions).
-		// -C first keeps repeated judged restarts from piling up duplicate rules.
-		system("/sbin/iptables -C OUTPUT -m owner --uid-owner judge -j DROP 2>/dev/null || /sbin/iptables -A OUTPUT -m owner --uid-owner judge -j DROP");
-		system("/sbin/ip6tables -C OUTPUT -m owner --uid-owner judge -j DROP 2>/dev/null || /sbin/ip6tables -A OUTPUT -m owner --uid-owner judge -j DROP");
-	}
+
+	// Block both IPv4 and IPv6 egress from the judge uid, so a sandboxed
+	// submission cannot reach loopback-only services (e.g. Redis sessions).
+	// -C first keeps repeated judged restarts from piling up duplicate rules.
+	system("/sbin/iptables -C OUTPUT -m owner --uid-owner judge -j DROP 2>/dev/null || /sbin/iptables -A OUTPUT -m owner --uid-owner judge -j DROP");
+	system("/sbin/ip6tables -C OUTPUT -m owner --uid-owner judge -j DROP 2>/dev/null || /sbin/ip6tables -A OUTPUT -m owner --uid-owner judge -j DROP");
+
 //	struct timespec final_sleep;
 //	final_sleep.tv_sec=0;
 //	final_sleep.tv_nsec=500000000;
