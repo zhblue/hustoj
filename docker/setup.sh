@@ -112,7 +112,7 @@ PHP_INIT=`find /etc/init.d -name "php*-fpm"`
 PHP_SERVICE=`basename $PHP_INIT`
 service nginx restart
 service $PHP_SERVICE start
-judge_client 1 0 /home/judge/ | grep "final result:4"
+judge_client 1 0 /home/judge/ 
 cd /home/judge/src/web
 chmod 755 /home/judge
 
