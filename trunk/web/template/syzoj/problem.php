@@ -455,19 +455,56 @@ $(document).ready(function() {
 <script src="<?php echo $OJ_CDN_URL.$path_fix."template/$OJ_TEMPLATE/js/"?>highlight.min.js"></script>
 <script src="<?php echo $OJ_CDN_URL.$path_fix."template/$OJ_TEMPLATE/js/"?>marked.umd.js"></script>
 <script src="<?php echo $OJ_CDN_URL.$path_fix."template/$OJ_TEMPLATE/js/"?>marked-highlight.umd.js"></script>
-<script> 
- const { Marked } = globalThis.marked;
- const { markedHighlight } = globalThis.markedHighlight;
+<script>
+const { Marked } = globalThis.marked;
+const { markedHighlight } = globalThis.markedHighlight;
+
+// HTML 实体反向解码：&amp; 必须最后处理，避免二次解码
+// 只处理基本实体，不动 &nbsp; &#x...; 这类
+function htmlDecode(str) {
+  if (typeof str !== 'string') return str;
+  return str
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
+// 标准 HTML 转义，供行内代码渲染器使用
+function escapeHtml(str) {
+  if (typeof str !== 'string') return str;
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 const marked = new Marked(
   markedHighlight({
-	emptyLangClass: 'hljs',
+    emptyLangClass: 'hljs',
     langPrefix: 'hljs language-',
     highlight(code, lang, info) {
+      // 关键修复：先反向解码，让 hljs 拿到原始 `<<` `>>`
+      // hljs 内部会再做一次规范转义，输出 `<span>&lt;&lt;</span>` 等安全片段
+      const decoded = htmlDecode(code);
       const language = hljs.getLanguage(lang) ? lang : 'plaintext';
-      return hljs.highlight(code, { language }).value;
+      return hljs.highlight(decoded, { language }).value;
     }
   })
 );
+
+// 行内代码（单反引号）：marked 默认会 escape，也需要先 decode 再 escape
+// 否则行内 `<<` 会变成 &amp;lt;&amp;lt;
+marked.use({
+  renderer: {
+    codespan(token) {
+      return `<code>${escapeHtml(htmlDecode(token.text))}</code>`;
+    }
+  }
+});
 </script>
   <script>
 function phpfm(pid){
