@@ -3096,7 +3096,7 @@ void run_solution(int &lang, char *work_dir, double &time_lmt, int &usedtime,
 	if (unshare(CLONE_NEWNET) != 0) {
 		fprintf(stderr, "unshare(CLONE_NEWNET) failed: %s\n", strerror(errno));
 		fflush(stderr);
-		_exit(1);
+		//_exit(1);
 	}
 	if(spj!=3 && use_ptrace) ptrace(PTRACE_TRACEME, 0, NULL, NULL);
 	// run me
