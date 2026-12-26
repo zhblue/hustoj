@@ -469,8 +469,11 @@ void run_client(int runid, int clientid) {
 		sprintf(argv[i++],"--rm");
 		sprintf(argv[i++],"--cap-add");
 		sprintf(argv[i++],"SYS_PTRACE");
-//		sprintf(argv[i++],"--cap-add");
-//		sprintf(argv[i++],"CAP_SYS_ADMIN");
+		// judge_client calls unshare(CLONE_NEWNET) in the sandboxed child.
+		// Without CAP_SYS_ADMIN inside the container that call fails with EPERM
+		// and the submission runs in the host network namespace (GHSA-95r5-9f5x-r3vq).
+		sprintf(argv[i++],"--cap-add");
+		sprintf(argv[i++],"SYS_ADMIN");
 		sprintf(argv[i++],"--net=host");
 		sprintf(log_v,"%s/log:/home/judge/log",oj_home);
 		sprintf(argv[i++],"-v");
@@ -937,8 +940,13 @@ int main(int argc, char** argv) {
 		printf("%s already has one judged on it!\n",oj_home);
 		return 1;
 	}
-	if(!DEBUG)
-		system("/sbin/iptables -A OUTPUT -m owner --uid-owner judge -j DROP");
+	if(!DEBUG){
+		// Block both IPv4 and IPv6 egress from the judge uid, so a sandboxed
+		// submission cannot reach loopback-only services (e.g. Redis sessions).
+		// -C first keeps repeated judged restarts from piling up duplicate rules.
+		system("/sbin/iptables -C OUTPUT -m owner --uid-owner judge -j DROP 2>/dev/null || /sbin/iptables -A OUTPUT -m owner --uid-owner judge -j DROP");
+		system("/sbin/ip6tables -C OUTPUT -m owner --uid-owner judge -j DROP 2>/dev/null || /sbin/ip6tables -A OUTPUT -m owner --uid-owner judge -j DROP");
+	}
 //	struct timespec final_sleep;
 //	final_sleep.tv_sec=0;
 //	final_sleep.tv_nsec=500000000;
