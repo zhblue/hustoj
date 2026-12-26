@@ -22,7 +22,7 @@ function import_user($filename) {
     $admins=array();
     $adminq=pdo_query("select distinct user_id from privilege where rightstr in('administrator','contest_creator','problem_editor','source_browser','user_adder','password_setter','http_judge','printer','balloon','problem_verifiter')");
     foreach($adminq as $row){
-    	if(!empty($row['user_id'])) array_push($admins,$row['admin']);
+    	if(!empty($row['user_id'])) array_push($admins,$row['user_id']);
     }
     if (($h = fopen("{$filename}", "r")) !== FALSE) {
         // 文件中的每一行数据都被转换为我们调用的单个数组$data
