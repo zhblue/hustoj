@@ -14,7 +14,11 @@ if(isset($_POST['idlist']) && isset($_POST['pwdlist']) && isset($_POST['nicklist
 	$nickPieces = explode("\n", trim($_POST['nicklist']));
 
 	$teamnumber=count($idPieces);
-
+     $admins=array();
+    $adminq=pdo_query("select distinct user_id from privilege where rightstr in('administrator','contest_creator','problem_editor','source_browser','user_adder','password_setter','http_judge','printer','balloon','problem_verifiter')");
+    foreach($adminq as $row){
+    	if(!empty($row['user_id'])) array_push($admins,$row['admin']);
+    }
 	if($teamnumber==count($pwdPieces) && $teamnumber==count($nickPieces))
 	{
 		$ok=true;
@@ -56,7 +60,10 @@ if(isset($_POST['idlist']) && isset($_POST['pwdlist']) && isset($_POST['nicklist
 			for($i=0;$i<$teamnumber;$i++){
 				$user_id=$idPieces[$i];
 				$nick=$nickPieces[$i];
-
+                if(in_array($user_id,$admins)){
+				    echo "Skip ".htmlentities($user_id);
+				    continue;
+		    	}
 				echo "<tr><td>$nick<td>$user_id</td><td>$pwdPieces[$i]</td></tr>";
 
 				$password=pwGen($pwdPieces[$i]);
