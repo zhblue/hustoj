@@ -17,7 +17,7 @@ if(isset($_POST['idlist']) && isset($_POST['pwdlist']) && isset($_POST['nicklist
      $admins=array();
     $adminq=pdo_query("select distinct user_id from privilege where rightstr in('administrator','contest_creator','problem_editor','source_browser','user_adder','password_setter','http_judge','printer','balloon','problem_verifiter')");
     foreach($adminq as $row){
-    	if(!empty($row['user_id'])) array_push($admins,$row['admin']);
+    	if(!empty($row['user_id'])) array_push($admins,$row['user_id']);
     }
 	if($teamnumber==count($pwdPieces) && $teamnumber==count($nickPieces))
 	{
