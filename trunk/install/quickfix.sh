@@ -10,6 +10,7 @@ apt-get update
 apt-get upgrade
 
 PHP_FPM=$(service --status-all|grep php|awk '{print $4}')
+INSTALL_DIR="$(cd "$(dirname "$0")" && pwd)"
 apt-get install redis-server php-redis
 for PHP_INI in `find /etc/php/ -name "php.ini"` 
 do 
@@ -17,8 +18,9 @@ do
     echo "fixing ... $PHP_INI"
     sed -i 's|session.use_strict_mode = 0|session.use_strict_mode = 1|'  $PHP_INI
     sed -i 's|;session.upload_progress.enabled = On|session.upload_progress.enabled = Off|'  $PHP_INI
-    sed -i 's|session.save_handler *= *files|session.save_handler = redis\nsession.save_path="tcp://127.0.0.1:6379"|'  $PHP_INI
 done 
+# 会话 Redis 启用密码认证并仅监听 IPv4 本机（GHSA-95r5-9f5x-r3vq）
+bash "$INSTALL_DIR/secure-redis.sh"
 wget -O judged http://dl.hustoj.com/judged
 wget -O judge_client http://dl.hustoj.com/judge_client
 pkill -9 judged 
