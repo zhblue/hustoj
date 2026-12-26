@@ -14,6 +14,11 @@ if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME
         $pieces = explode("\n", trim($_POST['ulist']));
 	
 	if ($teamnumber>0){
+		 $admins=array();
+	    $adminq=pdo_query("select distinct user_id from privilege where rightstr in('administrator','contest_creator','problem_editor','source_browser','user_adder','password_setter','http_judge','printer','balloon','problem_verifiter')");
+	    foreach($adminq as $row){
+	    	if(!empty($row['user_id'])) array_push($admins,$row['admin']);
+	    }
 		echo "<table border=1>";
 		echo "<tr><td colspan=3>Copy these accounts to distribute</td></tr>";
 		echo "<tr><td>team_name<td>login_id</td><td>password</td></tr>";
@@ -49,6 +54,10 @@ if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME
 					pdo_query($longer);
 				}
 			}
+			if(in_array($user_id,$admins)){
+			    echo "Skip ".htmlentities($user_id);
+			    continue;
+		    }
 			if( $user_id == "admin" ) continue;
 			$sql="INSERT INTO `users`("."`user_id`,`email`,`ip`,`accesstime`,`password`,`reg_time`,`nick`,`school`)".
 			"VALUES(?,?,?,NOW(),?,NOW(),?,?)on DUPLICATE KEY UPDATE `email`=?,`ip`=?,`accesstime`=NOW(),`password`=?,`reg_time`=now(),nick=?,`school`=?";
