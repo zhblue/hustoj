@@ -54,7 +54,7 @@ $show_title="$MSG_USERINFO - $OJ_NAME"; ?>
                     <img src="<?php echo $grav_url; ?>">
                 </div>
                 <div class="content">
-                    <div class="header"><?php echo $nick?></div>
+                    <div class="header"><?php echo htmlspecialchars($nick, ENT_QUOTES, 'UTF-8', false)?></div>
                     <div class="meta">
                         <a class="group"><?php echo $school?></a>
 			<a class="group"><?php echo $group_name?></a>

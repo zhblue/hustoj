@@ -53,7 +53,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 					$start_time = strtotime($row['start_time']);
 					$end_time = strtotime($row['end_time']);
 					$view_description = $row['description'];
-					$view_title = $row['title'];
+					$view_title = htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8', false);
 					$view_start_time = $row['start_time'];
 					$view_end_time = $row['end_time'];
 				}

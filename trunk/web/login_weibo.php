@@ -50,7 +50,7 @@ if (isset($_GET['code'])) {
 #        exit(0);
         // register this user and login it
         $uname = "weibo_" . $uid;
-        $nick = "@" . $user->screen_name;
+        $nick = htmlentities("@" . $user->screen_name, ENT_QUOTES, "UTF-8");
         $password = $OJ_OPENID_PWD;
         $email = $user->screen_name . "@weibo.com";
         $school = "";

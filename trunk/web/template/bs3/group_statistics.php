@@ -67,7 +67,7 @@ if(!empty($result)){
       echo "<th>$MSG_NICK</th>";
       echo "<th>$MSG_AC</th>";
   	foreach($pida as $pid){
-      		echo "<th class='pid' value='$pid'><a href='problem.php?id=$pid' target=_blank >".$ptitle[$pid]."</a>";
+      		echo "<th class='pid' value='$pid'><a href='problem.php?id=$pid' target=_blank >".htmlspecialchars($ptitle[$pid], ENT_QUOTES, 'UTF-8', false)."</a>";
       		echo "</th>";
 	}
  // var_dump($result);
@@ -79,7 +79,7 @@ if(!empty($result)){
     foreach($result as $row){
       echo "<tr>";
       echo "<td>".$row['user_id']."</td>";
-      echo "<td>".$row['nick']."</td>";
+      echo "<td>".htmlspecialchars($row['nick'], ENT_QUOTES, 'UTF-8', false)."</td>";
         $ac=0;
   	foreach($pida as $pid){
       		if($row["P$pid"]==4) $ac++;

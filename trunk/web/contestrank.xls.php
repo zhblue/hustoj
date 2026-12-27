@@ -174,7 +174,7 @@ $end_time = 0;
 if ($rows_cnt > 0) {
     $row = $result[0];
     $start_time = strtotime($row[0]);
-    $title = $row[1];
+    $title = htmlspecialchars($row[1], ENT_QUOTES, 'UTF-8', false);
     $end_time = strtotime($row[2]);
     $ftitle = mb_substr($title, 0, 32);
     $ftitle = rawurlencode(preg_replace('/\.|\\\|\\/|\:|\*|\?|\"|\<|\>|\|/', '', str_replace(' ', '', "C$cid-" . $ftitle)) . ".xls");

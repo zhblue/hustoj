@@ -66,10 +66,10 @@ include_once("kindeditor.php") ;
 <form method=POST action=problem_add.php>
 <input type=hidden name=problem_id value=New Problem>
 <p align=left>Problem Id:&nbsp;&nbsp;New Problem from acm.hdu.edu.cn</p>
-HDU<input type=text name=remote_id value="<?php echo $remote_id?>" >
-<p align=left>Title:<input type=text name=title size=71 value="<?php echo $title?>">
-Time Limit:<input type=text name=time_limit class='input input-mini' size=2 value="<?php echo $tlimit?>">S
-Memory Limit:<input type=text name=memory_limit class='input input-mini' size=2 value="<?php echo $mlimit?>">MByte
+HDU<input type=text name=remote_id value="<?php echo htmlspecialchars($remote_id, ENT_QUOTES, 'UTF-8')?>" >
+<p align=left>Title:<input type=text name=title size=71 value="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8')?>"
+Time Limit:<input type=text name=time_limit class='input input-mini' size=2 value="<?php echo htmlspecialchars($tlimit, ENT_QUOTES, 'UTF-8')?>"S
+Memory Limit:<input type=text name=memory_limit class='input input-mini' size=2 value="<?php echo htmlspecialchars($mlimit, ENT_QUOTES, 'UTF-8')?>"MByte
 <input type=submit value=Submit name=submit></p>
 <p align=left>Description:<br>
 <textarea class="kindeditor" rows=13 name=description cols=80><?php echo $descriptionHTML;?></textarea>

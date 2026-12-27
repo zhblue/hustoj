@@ -39,14 +39,14 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
   <center>
       <?php if($readOnly) {?>
           <br>
-          <span class="label label-primary">author:</span> <a href="userinfo.php?user=<?php echo $author ?>"><?php echo $author ?></a>
-          <span class="label label-primary">language:</span> <?php echo  $language ?>
-          <span class="label label-primary">time:</span> <?php echo $share_time ?>
+          <span class="label label-primary">author:</span> <a href="userinfo.php?user=<?php echo htmlentities($author, ENT_QUOTES, 'UTF-8') ?>"><?php echo htmlentities($author, ENT_QUOTES, 'UTF-8') ?></a>
+          <span class="label label-primary">language:</span> <?php echo htmlentities($language, ENT_QUOTES, 'UTF-8') ?>
+          <span class="label label-primary">time:</span> <?php echo htmlentities($share_time, ENT_QUOTES, 'UTF-8') ?>
           <br>
       <?php } ?>
 
 <?php if(!$readOnly){?>
-<div><label for="#title">Title</label><input type="text" id="title" value="<?php echo $title?>"></div>
+<div><label for="#title">Title</label><input type="text" id="title" value="<?php echo htmlentities($title, ENT_QUOTES, 'UTF-8')?>"></div>
 <span id="language_span">Language:
 <select id="language" name="language" >
     <option value="c_cpp">C/C++</option>
@@ -153,8 +153,8 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
         <?php }?>
         <?php if($isOwner){?>
         <?php //如果是作者本人浏览代码，会显示选择语言的selector 这个时候就要初始化一下selector了 ?>
-        editor.session.setMode("ace/mode/<?php echo $language?>");
-        $("#language").val("<?php echo $language?>");
+        editor.session.setMode("ace/mode/<?php echo htmlentities($language, ENT_QUOTES, 'UTF-8')?>");
+        $("#language").val("<?php echo htmlentities($language, ENT_QUOTES, 'UTF-8')?>");
         function deleteCode(sid) {
             if(isNaN(sid)){
                 return;

@@ -152,7 +152,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 									$label_theme = $color_theme[$hash_num % count($color_theme)];
 									if ($label_theme == "")
 										$label_theme = "default";
-									$view_category .= "<a class='badge badge-$label_theme' href='problemset.php?search=" . urlencode(htmlentities($cat, ENT_QUOTES, 'UTF-8')) . "'>" . $cat . "</a>&nbsp;";
+									$view_category .= "<a class='badge badge-$label_theme' href='problemset.php?search=" . urlencode(htmlentities($cat, ENT_QUOTES, 'UTF-8')) . "'>" . htmlentities($cat, ENT_QUOTES, 'UTF-8') . "</a>&nbsp;";
 								}
 							}
 							echo $view_category;

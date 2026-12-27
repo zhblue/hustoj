@@ -113,7 +113,7 @@ if ($rows_cnt > 0) {
 
     $start_time = strtotime($row['start_time']);
     $end_time = strtotime($row['end_time']);
-    $title = $row['title'];
+    $title = htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8', false);
     $view_title = $title;
     if (isset($_GET['down'])) {
         header("Content-type:   application/excel");

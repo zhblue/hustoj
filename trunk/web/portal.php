@@ -54,7 +54,7 @@ foreach ($result as $row) {
         array_push($category, trim($cat));
     }
     $view_problemset[$i][1] = "<div fd='problem_id' class='center'>" . $row['problem_id'] . "</div>";
-    $view_problemset[$i][2] = "<div class='left'><a href='problem.php?id=" . $row['problem_id'] . "'>" . $row['title'] . "</a></div>";;
+    $view_problemset[$i][2] = "<div class='left'><a href='problem.php?id=" . $row['problem_id'] . "'>" . htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8', false) . "</a></div>";;
     $view_problemset[$i][3] = "<div pid='" . $row['problem_id'] . "' fd='source' class='center'>";
 
     foreach ($category as $cat) {
@@ -64,7 +64,7 @@ foreach ($result as $row) {
         $label_theme = $color_theme[$hash_num % count($color_theme)];   //$color_theme 在 const.inc.php 里
         if ($label_theme == "")
             $label_theme = "default";
-        $view_problemset[$i][3] .= "<a title='" . htmlentities($cat, ENT_QUOTES, 'UTF-8') . "' class='label label-$label_theme' style='display: inline-block;' href='problemset.php?search=" . htmlentities(urlencode($cat), ENT_QUOTES, 'UTF-8') . "'>" . mb_substr($cat, 0, 10, 'utf8') . "</a>&nbsp;";
+        $view_problemset[$i][3] .= "<a title='" . htmlentities($cat, ENT_QUOTES, 'UTF-8') . "' class='label label-$label_theme' style='display: inline-block;' href='problemset.php?search=" . htmlentities(urlencode($cat), ENT_QUOTES, 'UTF-8') . "'>" . htmlentities(mb_substr($cat, 0, 10, 'utf8'), ENT_QUOTES, 'UTF-8') . "</a>&nbsp;";
     }
 
     $view_problemset[$i][3] .= "</div >";
@@ -126,7 +126,7 @@ foreach ($result as $row) {
     $view_contest[$i][0] = $row['contest_id'];
     if (trim($row['title']) == "")
         $row['title'] = $MSG_CONTEST . $row['contest_id'];
-    $view_contest[$i][1] = "<a href='contest.php?cid=" . $row['contest_id'] . "'>" . $row['title'] . "</a>";
+    $view_contest[$i][1] = "<a href='contest.php?cid=" . $row['contest_id'] . "'>" . htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8', false) . "</a>";
     $start_time = strtotime($row['start_time']);
     $end_time = strtotime($row['end_time']);
     $now = time();

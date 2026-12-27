@@ -46,7 +46,7 @@ if(!empty($result)){
       echo "<th>$MSG_NICK</th>";
       echo "<th>$MSG_AC</th>";
   	foreach($pida as $pid){
-      		echo "<th class='pid' value='$pid'><a href='problem.php?id=$pid' target=_blank >".$ptitle[$pid]."</a>";
+      		echo "<th class='pid' value='$pid'><a href='problem.php?id=$pid' target=_blank >".htmlspecialchars($ptitle[$pid], ENT_QUOTES, 'UTF-8', false)."</a>";
       		echo "</th>";
 	}
  // var_dump($result);
@@ -58,7 +58,7 @@ if(!empty($result)){
     foreach($result as $row){
       echo "<tr>";
       echo "<td><a href='userinfo.php?user=".htmlentities($row['user_id'])."'>".$row['user_id']."</a></td>";
-      echo "<td><a href='userinfo.php?user=".htmlentities($row['user_id'])."' target='_blank'>".$row['nick']."</a></td>";
+      echo "<td><a href='userinfo.php?user=".htmlentities($row['user_id'])."' target='_blank'>".htmlspecialchars($row['nick'], ENT_QUOTES, 'UTF-8', false)."</a></td>";
         $ac=0;
   	foreach($pida as $pid){
       		if($row["P$pid"]==4) $ac++;

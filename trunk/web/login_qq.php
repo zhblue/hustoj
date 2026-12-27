@@ -1,5 +1,5 @@
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
 <?php
+header("Content-Type: text/html; charset=utf-8");
 require_once("./include/db_info.inc.php");
 require_once("./include/my_func.inc.php");
 //Step1£º»ñÈ¡Authorization Code
@@ -14,7 +14,7 @@ if (empty($code)) {
 }
 
 //get Access Token
-if ($_REQUEST['state'] == $_SESSION[$OJ_NAME . '_' . 'state']) {
+if (!empty($_REQUEST['state']) && !empty($_SESSION[$OJ_NAME . '_' . 'state']) && hash_equals($_SESSION[$OJ_NAME . '_' . 'state'], (string)$_REQUEST['state'])) {
     $token_url = "https://graph.qq.com/oauth2.0/token?grant_type=authorization_code&"
             . "client_id=" . $OJ_QQ_AKEY . "&redirect_uri=" . urlencode($OJ_QQ_CBURL)
             . "&client_secret=" . $OJ_QQ_ASEC . "&code=" . $code;
@@ -58,7 +58,7 @@ if ($_REQUEST['state'] == $_SESSION[$OJ_NAME . '_' . 'state']) {
     $userInfo = json_decode($str);
 
     $user_id = "qq_" . $user->openid;
-    $nick = $userInfo->nickname;
+    $nick = htmlentities($userInfo->nickname, ENT_QUOTES, "UTF-8");
     $password = $OJ_OPENID_PWD;;
     $email = "xx";
     $school = "xx";
@@ -81,6 +81,7 @@ if ($_REQUEST['state'] == $_SESSION[$OJ_NAME . '_' . 'state']) {
         pdo_query($sql, $user_id, $email, $ip, $password, $nick, $school);
     }
     //login it
+    session_regenerate_id(true);
     $_SESSION[$OJ_NAME . '_' . 'user_id'] = $user_id;
     // redirect it
     header("Location: ./");

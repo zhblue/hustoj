@@ -146,7 +146,8 @@ if (count($result) != 1) {
     }
 } else {
     $row = $result[0];
-    $view_title = $row['title'];
+    $view_title = htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8', false);
+    $row['title'] = $view_title;
 }
 $flag = false;
 if (isset($OJ_NOIP_KEYWORD) && $OJ_NOIP_KEYWORD) {

@@ -44,6 +44,7 @@ if ($row)
     $view_source = $row['source'];
 
 if ($ok == true) {
+    header("Content-Type: text/plain; charset=utf-8");
     $brush = strtolower($language_name[$slanguage]);
     if ($brush == 'pascal') $brush = 'delphi';
     if ($brush == 'obj-c') $brush = 'c';

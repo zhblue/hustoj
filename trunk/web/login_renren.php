@@ -32,7 +32,7 @@ if (isset($_GET['code'])) {
     if (isset($data['user'])) {
         // register this user and login it
         $uname = "renren_" . $data->user->id;
-        $nick = "Renren_" . $data->user->name;
+        $nick = htmlentities("Renren_" . $data->user->name, ENT_QUOTES, "UTF-8");
         $password = $OJ_OPENID_PWD;
         $email = "";
         $school = "";
@@ -54,6 +54,7 @@ if (isset($_GET['code'])) {
             pdo_query($sql, $uname, $email, $ip, $password, $nick, $school);
         }
         // login it
+        session_regenerate_id(true);
         $_SESSION[$OJ_NAME . '_' . 'user_id'] = $uname;
         // redirect it
         header("Location: ./");

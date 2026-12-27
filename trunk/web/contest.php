@@ -91,7 +91,7 @@ if (isset($_GET['cid'])) {
 
         if ($now < $end_time) { //竞赛进行中
             $view_problemset[$cnt][1] = "<a href='problem.php?cid=$cid&pid=$cnt'>" . $PID[$cnt] . "</a>";
-            $view_problemset[$cnt][2] = "<a href='problem.php?cid=$cid&pid=$cnt'>" . $row['title'] . "</a>";
+            $view_problemset[$cnt][2] = "<a href='problem.php?cid=$cid&pid=$cnt'>" . htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8', false) . "</a>";
             $view_problemset[$cnt][2] .= intval($row['coin']) > 0 ? str_repeat('<span style=\'color:orange\'>✦</span>', min(intval($row['coin']), 5)) : '';
         } else {               //竞赛结束
             //检查问题是否会在其他竞赛中使用
@@ -111,9 +111,9 @@ if (isset($_GET['cid'])) {
             } else {
                 $view_problemset[$cnt][1] = "<a href='problem.php?id=" . $row['problem_id'] . "'>" . $PID[$cnt] . "</a>";
                 if ($contest_ok)
-                    $view_problemset[$cnt][2] = "<a href='problem.php?cid=$cid&pid=$cnt'>" . $row['title'] . "</a>";
+                    $view_problemset[$cnt][2] = "<a href='problem.php?cid=$cid&pid=$cnt'>" . htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8', false) . "</a>";
                 else
-                    $view_problemset[$cnt][2] = $row['title'];
+                    $view_problemset[$cnt][2] = htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8', false);
             }
         }
 
@@ -242,7 +242,7 @@ if (isset($_GET['cid'])) {
         if (trim($row['title']) == "")
             $row['title'] = $MSG_CONTEST . $row['contest_id'];
 
-        $view_contest[$i][1] = "<a href='contest.php?cid=" . $row['contest_id'] . "'>" . $row['title'] . "</a>";
+        $view_contest[$i][1] = "<a href='contest.php?cid=" . $row['contest_id'] . "'>" . htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8', false) . "</a>";
         $start_time = strtotime($row['start_time']);
         $end_time = strtotime($row['end_time']);
         $now = time();

@@ -153,7 +153,7 @@ a:hover {
                                                 $this_info['content'] =preg_replace('/\<a[\s\S]*\>[\s\S]*\<\/a\>/i','[链接]',$this_info['content']);
                                                 $this_info['content'] =preg_replace('/\<table[\s\S]*\>[\s\S]*\<\/table\>/i','[表格]',$this_info['content']);
                                                 $this_info['content'] = strip_tags($this_info['content']);  
-                                                echo substr($this_info['content'],0,18).'...</div>';
+                                                echo htmlentities(substr($this_info['content'],0,18), ENT_QUOTES, 'UTF-8').'...</div>';
                                                 ?></a>
                                             </li>
                                             <?php 

@@ -19,7 +19,7 @@ function get_menu_news()
   {
     foreach($sql_news_menu_result as $row)
     {
-      $result .= '<li><a class="item" href="/viewnews.php?id='.$row['news_id'].'">'."<span class='glyphicon glyphicon-star' aria-hidden='true'>".$row['title'].'</a></li>';
+      $result .= '<li><a class="item" href="/viewnews.php?id='.$row['news_id'].'">'."<span class='glyphicon glyphicon-star' aria-hidden='true'>". htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8', false) .'</a></li>';
     }
   }
   return $result;

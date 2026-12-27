@@ -25,7 +25,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                 <div class="card">
                     <div class="card-body">
                         <h2>
-                            <?php echo $MSG_NEWS; ?> - <?php echo $news_title; ?>
+                            <?php echo $MSG_NEWS; ?> - <?php echo htmlentities($news_title, ENT_QUOTES, 'UTF-8'); ?>
                         </h2>
                         <div class="ui divider"></div>
                         <?php echo bbcode_to_html($news_content); ?>

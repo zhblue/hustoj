@@ -58,9 +58,9 @@ include_once("kindeditor.php") ;
 <p align=center><font size=4 color=#333399>Add a Problem</font></p>
 <input type=hidden name=problem_id value=New Problem>
 <p align=left>Problem Id:&nbsp;&nbsp;New Problem</p>
-<p align=left>Title:<input type=text name=title size=71 value="<?php echo $title?>"></p>
-<p align=left>Time Limit:<input type=text name=time_limit size=20 value="<?php echo $tlimit?>">S</p>
-<p align=left>Memory Limit:<input type=text name=memory_limit size=20 value="<?php echo $mlimit?>">MByte</p>
+<p align=left>Title:<input type=text name=title size=71 value="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8')?>"</p>
+<p align=left>Time Limit:<input type=text name=time_limit size=20 value="<?php echo htmlspecialchars($tlimit, ENT_QUOTES, 'UTF-8')?>"S</p>
+<p align=left>Memory Limit:<input type=text name=memory_limit size=20 value="<?php echo htmlspecialchars($mlimit, ENT_QUOTES, 'UTF-8')?>"MByte</p>
 <p align=left>Description:<br>
 <textarea class="kindeditor" rows=13 name=description cols=80><?php echo $descriptionHTML;?></textarea>
 </p>

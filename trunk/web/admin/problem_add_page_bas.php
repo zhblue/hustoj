@@ -65,9 +65,9 @@ include_once("kindeditor.php") ;
 ?>
 <form method=POST action=problem_add.php >
 <input type=hidden name=problem_id value=New Problem>
-<p align=left>Title:<input type=text name=title size=71 value="<?php echo $title?>"></p>
-<p align=left>Time Limit:<input type=text name=time_limit size=20 value="<?php echo $time_limit?>">S
-Memory Limit:<input type=text name=memory_limit size=20 value="<?php echo $memory_limit?>">MByte</p>
+<p align=left>Title:<input type=text name=title size=71 value="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8')?>"</p>
+<p align=left>Time Limit:<input type=text name=time_limit size=20 value="<?php echo htmlspecialchars($time_limit, ENT_QUOTES, 'UTF-8')?>"S
+Memory Limit:<input type=text name=memory_limit size=20 value="<?php echo htmlspecialchars($memory_limit, ENT_QUOTES, 'UTF-8')?>"MByte</p>
 <p align=left>Description:<br>
 <textarea class="kindeditor" rows=13 name=description cols=80><?php echo $descriptionHTML;?></textarea>
 </p>
@@ -102,7 +102,7 @@ if (count($result)==0){
 <div align=center>
 <?php require_once("../include/set_post_key.php");?>
 <input type=hidden name=remote_oj value="bas" >
-	<input type=text name=remote_id value="<?php echo $remote_id?>" >
+	<input type=text name=remote_id value="<?php echo htmlspecialchars($remote_id, ENT_QUOTES, 'UTF-8')?>" >
 <input type=submit value=Submit name=submit>
 </div></form>
 <p>

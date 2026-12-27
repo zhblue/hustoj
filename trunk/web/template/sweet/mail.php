@@ -38,7 +38,7 @@ if($view_content)
 echo "<center>
 <table>
 <tr>
-<td class=blue>$to_user:".htmlentities(str_replace("\n\r","\n",$view_title),ENT_QUOTES,"UTF-8")." </td>
+<td class=blue>".htmlentities($to_user, ENT_QUOTES, "UTF-8").":".htmlentities(str_replace("\n\r","\n",$view_title),ENT_QUOTES,"UTF-8")." </td>
 </tr>
 <tr><td><pre>". htmlentities(str_replace("\n\r","\n",$view_content),ENT_QUOTES,"UTF-8")."</pre>
 </td></tr>
@@ -46,8 +46,8 @@ echo "<center>
 ?>
 <table><form method=post action=mail.php>
 <tr>
-<td> To:<input name=to_user size=10 value="<?php echo $to_user?>">
-Title:<input name=title size=20 value="<?php echo $title?>">
+<td> To:<input name=to_user size=10 value="<?php echo htmlentities($to_user, ENT_QUOTES, "UTF-8")?>">
+Title:<input name=title size=20 value="<?php echo htmlentities($title, ENT_QUOTES, "UTF-8")?>">
 <input type=submit value=<?php echo $MSG_SUBMIT?>></td>
 </tr>
 <tr><td>

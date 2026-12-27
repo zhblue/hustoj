@@ -85,7 +85,7 @@ if(isset($_GET['keyword']) && $_GET['keyword']!=""){
       echo "<tr>";
         echo "<td><a href='../userinfo.php?user=".htmlentities(urlencode($row['user_id']))."'>".$row['user_id']."</a></td>";
         if($row['nick']=="") $row['nick']="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
-        echo "<td><span fd='nick' user_id='".$row['user_id']."'>".$row['nick']."</span></td>";
+        echo "<td><span fd='nick' user_id='".$row['user_id']."'>".htmlspecialchars($row['nick'], ENT_QUOTES, 'UTF-8', false)."</span></td>";
         echo "<td><a href='user_list.php?keyword=".htmlentities(urlencode($row['ip']))."' >".$row['ip']."</td>";
         if($OJ_SaaS_ENABLE && $domain == $DOMAIN){
                 echo "<td><a href='http://".$row['user_id'].".$DOMAIN' target=_blank >".$row['email']."&nbsp;</a></td>";
@@ -95,7 +95,7 @@ if(isset($_GET['keyword']) && $_GET['keyword']!=""){
         if($row['school']=="") $row['school']="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
         echo "<td fd='school' user_id='".$row['user_id']."'>".$row['school']."</td>";
         if($row['group_name']=="") $row['group_name']="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
-        echo "<td fd='group_name' user_id='".$row['user_id']."'>".$row['group_name']."</td>";
+        echo "<td fd='group_name' user_id='".$row['user_id']."'>".htmlspecialchars($row['group_name'], ENT_QUOTES, 'UTF-8')."</td>";
         if($row['parent_phone']=="") $row['parent_phone']="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
         echo "<td fd='parent_phone' user_id='".$row['user_id']."'>".$row['parent_phone']."</td>";
         echo "<td>".$row['accesstime']."</td>";

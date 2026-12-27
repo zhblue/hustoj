@@ -47,7 +47,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 				<?php $l = $location->getlocation($u['ip']);
                                 echo $u['ip'].'<br />';
                                 if(!empty($l)) echo $l;  ?>
-				</td><td><?php echo $u->uri?></td><td><?php echo $u['refer']?></td>
+				</td><td><?php echo htmlentities($u->uri, ENT_QUOTES, 'UTF-8')?></td><td><?php echo $u['refer']?></td>
 				<td class="time"><?php echo sprintf("%dmin %dsec",($u['lastmove']-$u['firsttime'])/60,($u['lastmove']-$u['firsttime']) % 60)?></td><td><?php echo $u['ua']?></td></tr>
 				<?php 
 				}

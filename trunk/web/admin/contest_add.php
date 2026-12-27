@@ -184,7 +184,7 @@ else{
     <form method=POST>
     <p align=left>
       <?php echo "<h3>".$MSG_CONTEST."-".$MSG_TITLE."</h3>"?>
-      <input class="input input-xxlarge" style="width:100%;" type=text name=title value="<?php echo isset($title)?$title:""?>"><br><br>
+      <input class="input input-xxlarge" style="width:100%;" type=text name=title value="<?php echo htmlspecialchars(isset($title)?$title:"", ENT_QUOTES, 'UTF-8', false)?>"><br><br>
     </p>
     <p align=left>
       <?php echo $MSG_CONTEST.$MSG_Start?>:
@@ -202,7 +202,7 @@ else{
     <p align=left>
       <?php echo $MSG_CONTEST."-".$MSG_PROBLEM_ID?>
       <?php echo "( Add problemIDs with coma , )"?><br>
-      <input id="plist" onchange="showTitles()" class=input-xxlarge placeholder="Example:1000,1001,1002" type=text style="width:100%" name=cproblem value="<?php echo isset($plist)?$plist:""?>">
+      <input id="plist" onchange="showTitles()" class=input-xxlarge placeholder="Example:1000,1001,1002" type=text style="width:100%" name=cproblem value="<?php echo htmlspecialchars(isset($plist)?$plist:"", ENT_QUOTES, 'UTF-8')?>">
       <div id="ptitles"></div>
     </p>
     <br><?php echo $MSG_SUBNET ?>
@@ -280,7 +280,7 @@ else{
                                 if(!empty($contests)){
 
                                         foreach( $contests as $contest ){
-                                            echo "<option value='".$contest['contest_id']."'>".$contest['title']."</option>";
+                                            echo "<option value='".$contest['contest_id']."'>".htmlspecialchars($contest['title'], ENT_QUOTES, 'UTF-8', false)."</option>";
                                         }
 
                                 }
