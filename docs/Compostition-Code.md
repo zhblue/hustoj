@@ -1,5 +1,6 @@
 # 代码解读
 
+> **注意**：本文是早期社区作者对旧版 `core` 源码的逐行解读（原文写于 2014 年前后），部分函数名、参数与判题流程已随版本演进发生变化。阅读时请以仓库当前源码为准；各模块的现行行为请优先参考 [Core 解析](/Composition-Core)、[Core 与 Web 的连接方式](/Composition-Client)、[Special Judge 与交互/通信题](/SpecialJudge) 与 [判题队列与调度](/JudgeQueue)。
 
 原文地址：<http://blog.csdn.net/legan/article/details/40746829> <http://blog.csdn.net/legan/article/details/40789939>
 

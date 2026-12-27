@@ -4,224 +4,346 @@
 
 ![](images/db.jpg)
 
-### 数据库表分析
+### 概览
 
-序号  |         表名        |         作用            |  备注
-----  |  -----------------  |  --------------------  |  --------------------
-1     |  `compileinfo`      |  记录编译错误的记录      |
-2     |  `contest`          |  竞赛表                 | 
-3     |  `contest_problem`  |  竞赛题目               |
-4     |  `loginlog`         |  登入日志               |  记录正确与错误的登入日志 
-5     |  `mail`             |  消息列表              | 
-6     |  `news`             |  新闻表                | 
-7     |  `online`           |  用户在线数据统计       | 
-8     |  `privilege`        |  权限授予               |
-9     |  `problem`          |  题目表                |
-10    |  `reply`            |  论坛（帖子及回复）表    |
-11    |  `runtimeinfo`      |  运行错误信息           |
-12    |  `sim`              |  相似度检测表            |  用于防作弊
-13    |  `solution`         |  程序运行结果记录        | 
-14    |  `source_code`      |  提交的源码             |
-15    |  `topic`            |  论坛帖子表             |
-16    |  `users`            |  用户信息               |
-17    |  `custominput`      |  用于在线IDE            |
+- 默认库名 `jol`，字符集 `utf8mb4`，默认引擎 `MyISAM`，`online` 表为 `MEMORY`。
+- 定义文件：`trunk/install/db.sql`（含 23 张表、2 个触发器、1 个存储过程及 2 条初始公告）。
+- 升级脚本：`trunk/install/update.sql`（历史升级脚本见 `update.old.sql`）。
+
+| 序号 | 表名 | 作用 | 备注 |
+|---|---|---|---|
+| 1 | `compileinfo` | 编译错误信息 | 与 `solution` 一对一 |
+| 2 | `contest` | 比赛/作业 | 自增起点 1000 |
+| 3 | `contest_problem` | 比赛题目 | `num` 为场内序号 |
+| 4 | `loginlog` | 登录日志 | 记录成功与失败尝试 |
+| 5 | `mail` | 站内信 | |
+| 6 | `news` | 公告/新闻 | `menu` 控制菜单显示 |
+| 7 | `privilege` | 权限授予 | `c<cid>`、`s<pid>` 等 |
+| 8 | `problem` | 题目 | 自增起点 1000 |
+| 9 | `reply` | 讨论区回复 | |
+| 10 | `sim` | 相似度检测结果 | 防作弊 |
+| 11 | `solution` | 提交与判题结果 | 自增起点 1001 |
+| 12 | `source_code` | 用户提交源码 | |
+| 13 | `source_code_user` | 用户提交源码（结构同 `source_code`） | 用于区分原始源码 |
+| 14 | `topic` | 讨论区主题 | |
+| 15 | `users` | 用户 | |
+| 16 | `online` | 在线用户会话 | `MEMORY` 引擎 |
+| 17 | `runtimeinfo` | 运行错误信息 | |
+| 18 | `custominput` | 自测输入数据 | |
+| 19 | `printer` | 打印任务 | |
+| 20 | `balloon` | 气球任务 | |
+| 21 | `share_code` | 代码分享 | 自增起点 1000 |
+| 22 | `solution_ai_answer` | AI 生成的题解/答疑结果 | 与 `solution` 一对一 |
+| 23 | `openai_task_queue` | AI 异步任务队列 | 状态 0/1/2/3 |
 
 ### 数据库表详解
 
-**`compileinfo` - 记录编译错误的提交号（`id`）及原因**
+**`compileinfo` - 编译错误记录**
 
-字段名         |  类型  |  长度  |  是否允许为空  |  备注
-------------- | ------ | --     | ------------- | ------------
-`solution_id` | `int`  | 11     | N             | 主键（提交id，即RunID）
-`error`       | `text` | -      | Y             | 编译错误原因
+| 字段名 | 类型 | 空 | 备注 |
+|---|---|---|---|
+| `solution_id` | `int(11)` | N | 主键，提交 ID |
+| `error` | `text` | Y | 编译错误原因 |
 
-**`contest` - 竞赛表**
+**`contest` - 比赛表**
 
-字段名         | 类型       | 长度 | 是否允许为空 | 备注
-------------- | ---------- | ---- | ----------- | ---
-`contest_id`  | `int`      | 11   | N           | 竞赛id（主键）
-`title`       | `varchar`  | 255  | Y           | 竞赛标题
-`start_time`  | `datetime` | -    | Y           | 开始时间(年月日时分)
-`end_time`    | `datatime` | -    | Y           | 结束时间(年月日时分)
-`defunct`     | `char`     | 1    | N           | 是否屏蔽（Y/N）
-`description` | `text`     | -    | Y           | 描述（在此版本中未用）
-`private`     | `tinyint`  | 4    | -           | 公开/内部（0/1）
-`langmask`    | `int`      | 11   | -           | 语言
+| 字段名 | 类型 | 默认 | 备注 |
+|---|---|---|---|
+| `contest_id` | `int(11)` | 自增 | 主键，比赛 ID |
+| `title` | `varchar(255)` | NULL | 比赛标题 |
+| `start_time` | `datetime` | NULL | 开始时间 |
+| `end_time` | `datetime` | NULL | 结束时间 |
+| `defunct` | `char(1)` | `'N'` | 是否停用（N=正常 Y=停用） |
+| `description` | `text` | NULL | 比赛说明 |
+| `private` | `tinyint(4)` | `0` | 0=公开，1=私有，3=可注册 |
+| `langmask` | `int` | `0` | 本场允许语言的掩码（位为 1 禁用） |
+| `password` | `char(16)` | `''` | 进入密码 |
+| `contest_type` | `smallint unsigned` | `0` | 比赛类型/锁定标志位（见 [权限与比赛锁定标志](/Permissions)） |
+| `subnet` | `varchar(255)` | `''` | 允许参赛的 IP 段 |
+| `user_id` | `varchar(48)` | `'admin'` | 创建者账号 |
 
-**`contest_problem` - 竞赛题目**
+**`contest_problem` - 比赛题目**
 
-字段名       |  类型   |  长度 | 是否允许为空 | 备注
------------- | ------ | ----- | ----------  | ---
-`problem_id` | `int`  | 11    | N           | 题目id
-`contest_id` | `int`  | 11    | Y           | 竞赛id
-`title`      | `char` | 200   | N           | 标题
-`num`        | `int`  | 11    | N           | 竞赛题目编号
+| 字段名 | 类型 | 默认 | 备注 |
+|---|---|---|---|
+| `problem_id` | `int(11)` | `0` | 题号 |
+| `contest_id` | `int(11)` | NULL | 所属比赛 ID（普通索引） |
+| `title` | `char(200)` | `''` | 比赛内显示的题目标题 |
+| `num` | `int(11)` | `0` | 比赛内编号（A/B/C... 对应 0/1/2...） |
+| `c_accepted` | `int(11)` | `0` | 比赛内通过次数 |
+| `c_submit` | `int(11)` | `0` | 比赛内提交次数 |
 
-**`loginlog` - 登入日志（不管是否登入成功都记录）**
+**`loginlog` - 登录日志（无论成功失败都记录）**
 
-字段名     | 类型        | 长度 | 是否允许为空 | 备注
----------  | ---------- | ---- | ----------- | ---
-`user_id`  | `varchar`  | 20   | N           | 用户id
-`password` | `varchar`  | 40   | Y           | 密码（不一定正确）
-`ip`       | `varcahr`  | 100  | Y           | 登录的ip
-`time`     | `datetime` | -    | Y           | 登入时间
+| 字段名 | 类型 | 备注 |
+|---|---|---|
+| `log_id` | `int` | 主键，自增 |
+| `user_id` | `varchar(48)` | 用户名 |
+| `password` | `varchar(40)` | 登录尝试密码（明文，用于审计/个人限时标记） |
+| `ip` | `varchar(46)` | 登录 IP |
+| `time` | `datetime` | 登录时间 |
 
-**`mail` - 站内消息系统**
+索引：`user_log_index(user_id,time)`、`user_time_index(user_id,time)`。
 
-字段名      | 类型        | 长度 | 是否允许为空 | 备注
------------ | ---------- | ---- | ----------- | ---
-`mail_id`   | `int`      | 11   | N           | 消息编号 
-`to_user`   | `archar`   | 20   | N           | 接收者
-`from_user` | `varchar`  | 20   | N           | 发送者
-`title`     | `varchar`  | 200  | N           | 标题
-`content`   | `text`     | -    | Y           | 内容
-`new_mail`  | `tinyint`  | 1    | N           | 新消息（1/0）
-`reply`     | `tinyint`  | 4    | Y           | 回复
-`in_date`   | `datetime` | -    | Y           | 时间
-`defunct`   | `char`     | 1    | N           | 是否屏蔽（Y/N）
+**`mail` - 站内信**
 
-**news - 新闻（首页显示）**
+| 字段名 | 类型 | 默认 | 备注 |
+|---|---|---|---|
+| `mail_id` | `int(11)` | 自增 | 主键 |
+| `to_user` | `varchar(48)` | `''` | 收件人（索引 `uid`） |
+| `from_user` | `varchar(48)` | `''` | 发件人 |
+| `title` | `varchar(200)` | `''` | 标题 |
+| `content` | `text` | NULL | 正文 |
+| `new_mail` | `tinyint(1)` | `1` | 未读标记（1=未读 0=已读） |
+| `reply` | `tinyint(4)` | `0` | 回复指向的邮件 ID |
+| `in_date` | `datetime` | NULL | 发送时间 |
+| `defunct` | `char(1)` | `'N'` | 已删除标记 |
 
-字段名        | 类型       | 长度 | 是否允许为空 | 备注
------------- | ---------- | --- | ----------- | -----
-`news_id`    | `int`      | 11  | N           | 新闻编号（主键）
-`user_id`    | `varchar`  | 20  | N           | 用户账号
-`title`      | `varchar`  | 200 | N           | 新闻标题
-`content`    | `text`     | -   | N           | 内容
-`time`       | `datetime` | -   | N           | 更新时间
-`importance` | `tinyint`  | 4   | N           | 关键字
-`defunct`    | `char`     | 1   | N           | 是否屏蔽（Y/N）
+**`news` - 公告/新闻**
 
-**`online`**
+| 字段名 | 类型 | 默认 | 备注 |
+|---|---|---|---|
+| `news_id` | `int(11)` | 自增 | 主键 |
+| `user_id` | `varchar(48)` | `''` | 发布者 |
+| `title` | `varchar(200)` | `''` | 标题 |
+| `content` | `mediumtext` | - | 正文 |
+| `time` | `datetime` | `'2016-05-13 19:24:00'` | 发布时间 |
+| `importance` | `tinyint(4)` | `0` | 重要级别（越大越重要） |
+| `menu` | `int(11)` | `0` | 菜单显示标记 |
+| `defunct` | `char(1)` | `'N'` | 停用标记（Y=隐藏） |
 
-字段名       | 类型      | 长度 | 是否允许为空 | 备注
------------ | --------- | ---- | ----------- | ------------
-`hash`      | `varchar` | 32   | N           | 主键
-`ip`        | `varchar` | 20   | N           | IP 地址
-`ua`        | `varchar` | 255  | N           | 浏览器发出的浏览器相关的标识字符串
-`refer`     | `varchar` | 255  | Y           |浏览器发出的一个表示访问的上个页面的网址。
-`lastmove`  | `int`     | 10   | N           | 最后一次修改时间
-`firsttime` | `int`     | 10   | Y           | 第一次访问时间
-`uri`       | `varchar` | 255  | Y           | 统一资源指示器，包括URL（统一资源定位符） 和URN（统一资源名称）两种
+初始数据包含两条公告：`HelloWorld!` 与 `题单模板`（演示 `[plist=...]...[/plist]` 题单语法）。
 
-**`privilege` - 用户分组**
+**`privilege` - 权限**
 
-字段名      | 类型   | 长度 | 是否允许为空 | 备注
----------- | ------ | ---- | ----------- | -----------
-`user_id`  | `char` | 20   | N           | 用户帐号
-`rightstr` | `char` | 30   | N           | 分组
-`defunct`  | `char` | 1    | N           | 是否屏蔽（Y/N）
+| 字段名 | 类型 | 默认 | 备注 |
+|---|---|---|---|
+| `user_id` | `char(48)` | `''` | 用户名（索引） |
+| `rightstr` | `char(30)` | `''` | 权限标识（`administrator`、`source_browser`、`c1000` 等） |
+| `valuestr` | `char(11)` | `'true'` | 权限值（`problem_start/end` 用于存题号） |
+| `defunct` | `char(1)` | `'N'` | 停用标记 |
 
-**`problem` - 题目表**
+**`problem` - 题目**
 
-字段名          | 类型        | 长度 | 是否允许为空 | 备注
---------------- | ---------- | ---- | ----------- | ---------------
-`problem_id`    | `int`      | 11   | N           | 题目编号，主键
-`title`         | `varchar`  | 200  | N           | 标题
-`description`   | `text`     | -    | Y           | 题目描述
-`inupt`         | `text`     | -    | Y           | 输入说明
-`output`        | `text`     | -    | Y           | 输出说明
-`sample_input`  | `text`     | -    | Y           | 输入参照
-`sample_output` | `text`     | -    | Y           | 输出参照
-`spj`           | `char`     | 1    | N           | 是否为特别题目
-`hint`          | `text`     | -    | Y           | 提示
-`source`        | `varchar`  | 100  | Y           | 来源
-`in_date`       | `datetime` | -    | Y           | 加入时间
-`time_limit`    | `int`      | 11   | N           | 限时（秒）
-`memory_limit`  | `int`      | 11   | N           | 空间限制（MByte）
-`defunct`       | `char`     | 1    | N           | 是否屏蔽（Y/N）
-`accepted`      | `int`      | 11   | Y           | 总ac 次数
-`submit`        | `int`      | 11   | Y           | 总提交次数
-`solved`        | `int`      | 11   | Y           | 解答（未用）
+| 字段名 | 类型 | 默认 | 备注 |
+|---|---|---|---|
+| `problem_id` | `int(11)` | 自增 | 主键，题号（起点 1000） |
+| `title` | `varchar(200)` | `''` | 标题 |
+| `description` | `mediumtext` | NULL | 题目描述 |
+| `input` | `mediumtext` | NULL | 输入说明 |
+| `output` | `mediumtext` | NULL | 输出说明 |
+| `sample_input` | `text` | NULL | 样例输入 |
+| `sample_output` | `text` | NULL | 样例输出 |
+| `spj` | `char(1)` | `'0'` | 判题方式：0 普通、1 特判、2 文本/填空、3 交互、4 通信（multi-pass） |
+| `hint` | `mediumtext` | NULL | 提示 |
+| `source` | `varchar(100)` | NULL | 来源 |
+| `in_date` | `datetime` | NULL | 添加时间 |
+| `time_limit` | `decimal(10,3)` | `0` | 时间限制（秒，可带小数） |
+| `memory_limit` | `int(11)` | `0` | 内存限制（**MiB**；判题器按 `memory_limit * 1024 * 1024` 字节使用） |
+| `defunct` | `char(1)` | `'N'` | 隐藏标记（Y=隐藏） |
+| `accepted` | `int(11)` | `0` | 通过次数 |
+| `submit` | `int(11)` | `0` | 提交次数 |
+| `solved` | `int(11)` | `0` | 通过人数 |
+| `coin` | `int(11)` | `1` | 题目积分分值 |
+| `remote_oj` | `varchar(16)` | NULL | 远端 OJ 名称 |
+| `remote_id` | `varchar(32)` | NULL | 远端 OJ 原始题号 |
 
-**`reply` - 论坛（帖子及回复）**
+**`reply` - 讨论区回复**
 
-字段名       | 类型       | 长度 | 是否允许为空 | 备注
------------ | ---------- | ---- | ----------- | -----------
-`rid`       | `int`      | 11   | N           | 帖子序号（ 主键）
-`author_id` | `varchar`  | 20   | N           | 作者帐号
-`time`      | `datetime` | -    | N           | 发布时间
-`content`   | `text`     | -    | N           | 帖子内容
-`topic_id`  | `int`      | 11   | N           | 帖子分组
-`status`    | `int`      | 2    | N           | 状态（0：正常，1：锁定，2：删除）
-`ip`        | `varchar`  | 30   | N           | 发帖子者ip
+| 字段名 | 类型 | 默认 | 备注 |
+|---|---|---|---|
+| `rid` | `int(11)` | 自增 | 主键 |
+| `author_id` | `varchar(48)` | - | 作者（索引） |
+| `time` | `datetime` | `'2016-05-13 19:24:00'` | 回复时间 |
+| `content` | `text` | - | 内容 |
+| `topic_id` | `int(11)` | - | 所属主题 ID |
+| `status` | `int(2)` | `0` | 状态（0=可见） |
+| `ip` | `varchar(46)` | - | 作者 IP |
 
-**`runtimeinfo` - 运行错误信息**
+**`sim` - 相似度检测**
 
-字段名         | 类型   | 长度 | 是否允许为空 | 备注
-------------- | ------ | ---- | ----------- | -----------
-`solution_id` | `int`  | 11   | N           | 运行id（主键）
-`error`       | `text` | -    | Y           | 错误记录
+| 字段名 | 类型 | 备注 |
+|---|---|---|
+| `s_id` | `int(11)` | 主键，被比对提交 ID |
+| `sim_s_id` | `int(11)` | 疑似相似的提交 ID |
+| `sim` | `int(11)` | 相似度（0-100） |
 
-**`sim` 相似度检测**
+**`solution` - 提交与判题结果**
 
-字段名         | 类型   | 长度 | 是否允许为空 | 备注
-------------- | ------ | ---- | ----------- | -----------
-`s_id`        | `int`  | 11   | N           | 提交号 `soltiotn_id`（主键）
-`sim_s_id`    | `int`  | 11   | Y           | 与 `s_id` 相似的`soltion_id`
-`sim`         | `int`  | 11   | Y           | 相似度（50-100）
+| 字段名 | 类型 | 默认 | 备注 |
+|---|---|---|---|
+| `solution_id` | `int(11) unsigned` | 自增 | 主键，提交 ID（起点 1001） |
+| `problem_id` | `int(11)` | `0` | 题号 |
+| `user_id` | `char(48)` | - | 提交者 |
+| `nick` | `char(20)` | `''` | 提交者昵称快照 |
+| `time` | `int(11)` | `0` | 耗时（毫秒） |
+| `memory` | `int(11)` | `0` | 占用内存（KB） |
+| `in_date` | `datetime` | `'2016-05-13 19:24:00'` | 提交时间 |
+| `result` | `smallint(6)` | `0` | 结果码（见 [用户指南](/UserGuide)，4=AC） |
+| `language` | `int unsigned` | `0` | 语言编号（见 `const.inc.php`） |
+| `ip` | `char(46)` | - | 提交 IP |
+| `contest_id` | `int(11)` | `0` | 所属比赛 ID（0=非比赛） |
+| `valid` | `tinyint(4)` | `1` | 有效提交标记 |
+| `num` | `tinyint(4)` | `-1` | 比赛内提交序号 |
+| `code_length` | `int(11)` | `0` | 代码长度（字节） |
+| `judgetime` | `timestamp` | `CURRENT_TIMESTAMP` | 判题完成时间 |
+| `pass_rate` | `decimal(4,3) unsigned` | `0` | 通过率（0.000-1.000） |
+| `first_time` | `tinyint(1)` | `0` | 该用户该题首次 AC 标记（由 `firstAC` 触发器维护） |
+| `lint_error` | `int unsigned` | `0` | 静态检查错误数 |
+| `judger` | `char(16)` | `'LOCAL'` | 判题机标识 |
+| `remote_oj` | `char(16)` | `''` | 远端 OJ 名称（跨 OJ 提交时记录） |
+| `remote_id` | `char(32)` | `''` | 远端提交 ID |
 
-**`solution` 程序运行结果记录**
+索引：`uid(user_id)`、`pid(problem_id)`、`res(result)`、`cid(contest_id)`、`idx_uid_pid`、`idx_uid_pid_res`、`idx_contest_result`、`idx_contest_num`、`idx_contest_user_id`、`idx_cid_result_num_sid`、`fst(first_time)`、`idx_solution_in_date`。
 
-字段名         | 类型       | 长度 | 是否允许为空 | 备注
-------------- | ---------- | ---- | ----------- | -----------
-`solution_id` | `int`      | 11   | N           | 运行id（主键）
-`problem_id`  | `int`      | 11   | N           | 问题id
-`user_id`     | `char`     | 20   | N           | 用户id
-`time`        | `int`      | 11   | N           | 用时（秒）
-`memory`      | `int`      | 11   | N           | 所用空间
-`in_date`     | `datetime` | -    | N           | 加入时间
-`result`      | `smallint` | 6    | N           | 结果（4：AC）
-`language`    | `tinyint`  | 4    | N           | 语言
-`ip`          | `char`     | 15   | N           | 用户ip
-`contest_id`  | `int`      | 11   | Y           | 所属于竞赛组
-`valid`       | `tinyint`  | 4    | N           | 是否有效
-`num`         | `tinyint`  | 4    | N           | 题目在竞赛中的顺序号
-`code_lenght` | `int`      | 11   | N           | 代码长度
-`judgetime`   | `datetime` | -    | Y           | 判题时间
-`pass_rate`   | `decimal`  | 2    | N           | 通过百分比（OI模式下可用）
+**`source_code` / `source_code_user` - 源码**
 
-**`source_code` - 源代码**
+| 字段名 | 类型 | 备注 |
+|---|---|---|
+| `solution_id` | `int(11)` | 主键，提交 ID |
+| `source` | `text` | 源代码 |
 
-字段名         | 类型   | 长度 | 是否允许为空 | 备注
-------------- | ------ | ---- | ----------- | -----------
-`solution_id` | `int`  | 11   | N           | 运行id（主键）
-`source`      | `text` | -    | N           | 源代码
+`source_code_user` 通过 `LIKE source_code` 创建，结构完全一致。
 
-**`topic` - 论坛帖子主题**
+**`topic` - 讨论区主题**
 
-字段名       | 类型        | 长度  | 是否允许为空 | 备注
------------ | ----------- | ----- | ----------- | -----------
-`tid`       | `int`       | 11    | N           | 帖子编号（ 主键）
-`title`     | `varbinary` | 60    | N           | 标题
-`status`    | `int`       | 2     | N           | 状态（0：未锁定，1：锁定）
-`top_level` | `int`       | 2     | N           | 置顶等级（0，1：题目置顶，2：分区置顶，3：总置顶）
-`cid`       | `int`       | 11    | Y           | 竞赛编号
-`pid`       | `int`       | 11    | N           | 竞赛中题目编号
-`author_id` | `varchar`   | 20    | N           | 作者id
+| 字段名 | 类型 | 默认 | 备注 |
+|---|---|---|---|
+| `tid` | `int(11)` | 自增 | 主键 |
+| `title` | `varbinary(60)` | - | 标题 |
+| `status` | `int(2)` | `0` | 状态（0=可见 1=隐藏等） |
+| `top_level` | `int(2)` | `0` | 置顶级别 |
+| `cid` | `int(11)` | NULL | 所属比赛 ID |
+| `pid` | `int(11)` | - | 所属题目 ID |
+| `author_id` | `varchar(48)` | - | 作者 |
+
+索引：`cid(cid,pid)`。
 
 **`users` - 用户**
 
-字段名         | 类型       | 长度 | 是否允许为空 | 备注
-------------- | ---------- | ---- | ----------- | -----------
-`user_id`     | `varchar`  | 20   | N           | 用户id（主键）
-`email`       | `varchar`  | 100  | Y           | 用户E-mail
-`submit`      | `int`      | 11   | Y           | 用户提交次数
-`solved`      | `int`      | 11   | Y           | 成功次数
-`defunct`     | `char`     | 1    | N           | 是否屏蔽（Y/N）
-`ip`          | `varchar`  | 20   | N           | 用户注册ip
-`accesstime`  | `datetime` | -    | Y           | 用户注册时间
-`volume`      | `int`      | 11   | N           | 页码（表示用户上次看到第几页）
-`language`    | `int`      | 11   | N           | 语言
-`password`    | `varchar`  | 32   | Y           | 密码（加密）
-`reg_time`    | `datetime` | -    | Y           | 用户注册时间
-`nick`        | `varchar`  | 100  | N           | 昵称
-`school`      | `varchar`  | 100  | N           | 用户所在学校
+| 字段名 | 类型 | 默认 | 备注 |
+|---|---|---|---|
+| `user_id` | `varchar(48)` | `''` | 主键，用户名 |
+| `email` | `varchar(100)` | NULL | 邮箱 |
+| `submit` | `int(11)` | `0` | 提交总数 |
+| `solved` | `int(11)` | `0` | 通过总数 |
+| `defunct` | `char(1)` | `'N'` | 封禁标记（Y=封禁） |
+| `ip` | `varchar(46)` | `''` | 注册 IP |
+| `accesstime` | `datetime` | NULL | 最后访问时间 |
+| `volume` | `int(11)` | `1` | 默认题册/页码 |
+| `language` | `int(11)` | `1` | 默认语言 |
+| `password` | `varchar(32)` | NULL | 密码哈希（MD5） |
+| `reg_time` | `datetime` | NULL | 注册时间 |
+| `expiry_date` | `date` | `'2099-01-01'` | 账号到期日 |
+| `nick` | `varchar(20)` | `''` | 昵称 |
+| `school` | `varchar(20)` | `''` | 学校 |
+| `parent_phone` | `varchar(20)` | `''` | 家长手机号 |
+| `group_name` | `varchar(16)` | `''` | 班级 |
+| `activecode` | `varchar(16)` | `''` | 邮箱激活码 |
+| `starred` | `int(11)` | `0` | 收藏/Star 标记（给项目点 Star 可获 `coin_bonus`） |
+| `coin_earned` | `int(11)` | `0` | 做题累计积分 |
+| `coin_bonus` | `int(11)` | `0` | 奖励累计积分 |
+| `coin_spent` | `int(11)` | `0` | 已消耗积分 |
 
-**`custominput` - IDE**
+> 可用积分 = `coin_earned + coin_bonus - coin_spent`，计算与发分规则见 [积分系统](/Coin)。
 
-字段名         | 类型   | 长度 | 是否允许为空 | 备注
-------------- | ------ | ---- | ----------- | -----------
-`solution_id` | `int`  | 11   | N           | 用户id（主键）
-`Input_text`  | `text` | -    | -           | 输入测试数据
+**`online` - 在线用户（MEMORY 引擎）**
 
+| 字段名 | 类型 | 默认 | 备注 |
+|---|---|---|---|
+| `hash` | `varchar(32)` | - | 主键/唯一键，会话哈希 |
+| `ip` | `varchar(46)` | `''` | 访客 IP |
+| `ua` | `varchar(255)` | `''` | User-Agent |
+| `refer` | `varchar(4096)` | NULL | 来源 URL |
+| `lastmove` | `int(10)` | - | 最近活动时间（Unix 秒） |
+| `firsttime` | `int(10)` | NULL | 首次访问时间（Unix 秒） |
+| `uri` | `varchar(255)` | NULL | 请求 URI |
+
+**`runtimeinfo` - 运行错误信息**
+
+| 字段名 | 类型 | 备注 |
+|---|---|---|
+| `solution_id` | `int(11)` | 主键，提交 ID |
+| `error` | `text` | 运行时错误信息 |
+
+**`custominput` - 自测输入**
+
+| 字段名 | 类型 | 备注 |
+|---|---|---|
+| `solution_id` | `int(11)` | 主键，提交 ID |
+| `input_text` | `text` | 自定义输入数据 |
+
+**`printer` - 打印任务**
+
+| 字段名 | 类型 | 默认 | 备注 |
+|---|---|---|---|
+| `printer_id` | `int(11)` | 自增 | 主键 |
+| `user_id` | `char(48)` | - | 申请人 |
+| `in_date` | `datetime` | `'2018-03-13 19:38:00'` | 申请时间 |
+| `status` | `smallint(6)` | `0` | 状态 |
+| `worktime` | `timestamp` | `CURRENT_TIMESTAMP` | 完成时间 |
+| `printer` | `char(16)` | `'LOCAL'` | 打印机名称 |
+| `content` | `text` | - | 打印内容 |
+
+**`balloon` - 气球任务**
+
+| 字段名 | 类型 | 默认 | 备注 |
+|---|---|---|---|
+| `balloon_id` | `int(11)` | 自增 | 主键 |
+| `user_id` | `char(48)` | - | 收气球的用户 |
+| `sid` | `int(11)` | - | 提交 ID |
+| `cid` | `int(11)` | - | 比赛 ID |
+| `pid` | `int(11)` | - | 题号 |
+| `status` | `smallint(6)` | `0` | 状态（0=待发 1=已发等） |
+
+**`share_code` - 代码分享**
+
+| 字段名 | 类型 | 默认 | 备注 |
+|---|---|---|---|
+| `share_id` | `int(11)` | 自增 | 主键（起点 1000） |
+| `user_id` | `varchar(48)` | NULL | 分享者 |
+| `title` | `varchar(32)` | NULL | 分享标题 |
+| `share_code` | `text` | NULL | 分享的代码 |
+| `language` | `varchar(32)` | NULL | 代码语言 |
+| `share_time` | `datetime` | NULL | 分享时间 |
+
+**`solution_ai_answer` - AI 题解/答疑结果**
+
+| 字段名 | 类型 | 备注 |
+|---|---|---|
+| `solution_id` | `int` | 主键，关联提交 ID |
+| `answer` | `mediumtext` | AI 生成内容（题解等） |
+
+**`openai_task_queue` - AI 异步任务队列**
+
+| 字段名 | 类型 | 默认 | 备注 |
+|---|---|---|---|
+| `id` | `bigint unsigned` | 自增 | 主键 |
+| `user_id` | `varchar(40)` | `''` | 提交任务的用户 |
+| `task_type` | `varchar(24)` | `''` | 任务类型（`reinfo.php`、`ceinfo.php`、`problem.php` 等） |
+| `solution_id` | `bigint` | `0` | 关联提交 ID |
+| `problem_id` | `bigint` | `0` | 关联题号 |
+| `request_body` | `mediumtext` | - | 请求参数（JSON，OpenAI messages 结构） |
+| `status` | `tinyint` | `0` | 0 待处理、1 处理中、2 已完成、3 失败 |
+| `response_body` | `mediumtext` | NULL | 返回结果 |
+| `error_message` | `text` | NULL | 错误信息 |
+| `create_date` | `datetime` | - | 创建时间 |
+| `update_date` | `datetime` | - | 最后更新时间 |
+
+索引：`idx_status_create(status,create_date)`、`idx_user_status(user_id,status)`。任务处理见 [AI 辅助功能](/AI)。
+
+### 触发器与存储过程
+
+**`firstAC`（`BEFORE UPDATE ON solution`）**
+
+- 当 `NEW.result = 4`（AC）时：
+  - 若该用户该题此前没有 `first_time = 1` 的 AC 记录，且该提交不属于**尚未结束的 NOIP 类比赛**（`contest.end_time > NOW()` 且 `contest_type & 20 > 0`），则置 `NEW.first_time = 1`；若 `OLD.first_time = 0`，同时给 `users.coin_earned` 加上 `problem.coin`（缺省 1）。
+  - NOIP 类比赛进行期间产生的 AC 不标记、不发分，比赛结束后由批量更新脚本补发。
+
+**`simfilter`（`BEFORE INSERT ON sim`）**
+
+- 若 `sim.s_id` 与 `sim.sim_s_id` 属于同一用户，则把 `NEW.s_id` 置 0，避免记录“自己抄自己”。
+
+**存储过程 `DEFAULT_ADMINISTRATOR(user_name VARCHAR(48))`**
+
+- 若 `privilege` 表为空，则为 `user_name` 插入一条 `administrator` 权限记录（首次初始化管理员账号时使用）。

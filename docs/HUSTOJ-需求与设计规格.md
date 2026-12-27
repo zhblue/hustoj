@@ -1,7 +1,9 @@
 # HUSTOJ 净室工程需求与设计规格说明书
 
 > **Cleanroom Engineering Specification for HUSTOJ**
-> 版本：1.0　基准日期：2026-09-21　文档状态：基线（Baseline）
+> 版本：1.1　基准日期：2026-09-21（2026-12 依当前源码校订）　文档状态：基线（Baseline）
+>
+> 校订说明：本版主要修正与当前源码不一致的基线数据——模板共 15 套、Web 端 PHP 文件 1000+ 个、`install/db.sql` 共 371 行 23 张表、`problem.spj` 增加 4=通信题（multi-pass）；其余行为规格保持 v1.0。更细的现行配置与功能说明见 [Web 配置项](/ConfigWeb)、[判题配置项](/ConfigJudge)、[数据库解析](/Composition-Database)、[Special Judge](/SpecialJudge)。
 
 ---
 
@@ -24,7 +26,7 @@
 | 文件与目录布局（判题侧） | 必须 | `$OJ_DATA/<pid>/` 下的文件命名与语义 |
 | 用户可见文案 | 建议 | 语言包 `$MSG_*` 键集合应保持一致 |
 | 编程语言 / 框架 / 模板 | 不要求 | PHP 可用 Go/Java/Python 替代 |
-| HTML/CSS 外观 | 不要求 | 六套模板（bs3/mdui/sweet/syzoj/sidebar/bshark）皆为可替换视图层 |
+| HTML/CSS 外观 | 不要求 | 15 套模板（backrooms/bilibili/bs3/bshark/halloween/hellokity/luogu/matrix/mdui/minecraft/sidebar/stickman/sweet/syzoj/xmas）皆为可替换视图层 |
 | 内部函数划分 | 不要求 | 本文档给出的是行为，不是实现 |
 
 ### 0.2 参考实现基线（Baseline）
@@ -32,11 +34,11 @@
 | 项 | 值 |
 |---|---|
 | 源码树 | `hustoj-new/src/`（`web/` + `core/` + `install/`） |
-| Web 层 | PHP 7/8 + PDO，页面约 530 个，模板目录 `web/template/<模板名>/` |
+| Web 层 | PHP 7/8 + PDO，`web/` 下 1000+ 个 PHP 文件（含 `admin/`、`include/`、`aiapi/` 等），模板目录 `web/template/<模板名>/` |
 | 判题调度 | `core/judged/judged.cc`（C++，直连 MySQL 或走 HTTP） |
 | 判题执行 | `core/judge_client/judge_client.cc`（C++，Linux 沙箱） |
 | 数据库 | MySQL/MariaDB，库名 `jol`，默认引擎 MyISAM，`online` 表为 MEMORY |
-| 数据库定义 | `install/db.sql`（332 行，含 2 个触发器 + 1 个存储过程） |
+| 数据库定义 | `install/db.sql`（371 行，23 张表，含 2 个触发器 + 1 个存储过程） |
 | 判题配置 | `/home/judge/etc/judge.conf`（`install/judge.conf` 为模板） |
 | Web 配置 | `web/include/db_info.inc.php`（`static $OJ_*` 变量） |
 | 判题根 | `oj_home = /home/judge`（`judged` 以 `argv[1]` 覆盖） |
@@ -63,7 +65,7 @@
 | **solution** | 一次提交记录，`solution` 表一行；`solution_id` 自增起点 1001 |
 | **判题机 / judger** | 执行判题的进程或主机，由 `judged` 调度 |
 | **测试数据** | 一组 `*.in` / `*.out` 文件，位于 `$OJ_DATA/<problem_id>/` |
-| **spj** | Special Judge，特判程序；`problem.spj`：0=普通，1=特判，2=文本/填空判，3=交互判 |
+| **spj** | Special Judge，特判程序；`problem.spj`：0=普通，1=特判，2=文本/填空判，3=交互判，4=通信题（multi-pass） |
 | **langmask** | 语言掩码，**位为 1 表示该语言被禁用** |
 | **封榜（lock/freeze）** | 比赛末段隐藏榜单真实结果 |
 | **一血（first blood）** | 某题在本场比赛中第一个 AC 的提交 |
@@ -370,7 +372,7 @@ contest ──1:N──► contest_problem（num 为场内序号）
 | `output` | mediumtext NULL | — | 输出说明 |
 | `sample_input` | text NULL | — | 样例输入 |
 | `sample_output` | text NULL | — | 样例输出 |
-| `spj` | char(1) | '0' | 0=普通 1=特判 2=文本/填空判 3=交互判 |
+| `spj` | char(1) | '0' | 0=普通 1=特判 2=文本/填空判 3=交互判 4=通信题（multi-pass） |
 | `hint` | mediumtext NULL | — | 提示 |
 | `source` | varchar(100) NULL | — | 来源；同时被当作**分类标签**（空格分隔多标签） |
 | `in_date` | datetime NULL | — | 添加时间 |

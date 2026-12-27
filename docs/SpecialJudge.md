@@ -1,181 +1,203 @@
-# Special Judge 
+# Special Judge
 
 ### 说明
 
-通常的 ACM 题目包括以下几项内容：题目描述(Description)、输入描述(Input)、输出描述(Output)、样例输入(Sample Input)、样例输出(Sample Out)，在后台则包括测试输入(Input Data)和测试输出(Output Data)两项。在评测用户提交的程序正确与否时，系统会将样例输入和测试输入重定向作为程序的标准输入，通过判断程序对应的输出是否与期待的输出完全相同，来判断解答是否正确。
+普通题目将用户输出与标准输出逐字节/逐 token 比较；某些题目答案不唯一或允许误差，需要自行判定。HUSTOJ 通过 `problem.spj` 字段区分多种评测方式：
 
-对于同一道题目，用户可能使用各种不同的方法来解答，所以对于某些特殊的题目，其结果可能不唯一，但都符合题目要求。此类题目就需要进行特判(Special Judge)。HUSTOJ 便提供了特判功能。
+| `problem.spj` | 名称 | 说明 |
+|---|---|---|
+| `0` | 普通判题 | 标准比较 |
+| `1` | 传统 Special Judge | 编译好的可执行程序 `spj`（或 `tpj`、`upj`）对每个测试点做判定 |
+| `2` | 文本裁判（RawTextJudge / RTJ） | 选择填空题，按 `data.in`/`data.out` 答案给分 |
+| `3` | 交互题（Interactive） | 用户程序与 `interactor` 实时交互 |
+| `4` | 通信题（Multi-pass / Communication） | 多轮调用用户程序与输出校验器（ICPC 题目包 / Kattis / DOMjudge 导入格式） |
 
-这些题目主要有：
+在后台添加/编辑题目页面选择对应评测方式；导入 FPS 时根据 `<spj>`/`<tpj>`/`<interactor>` 标签自动设置。
 
-1、答案不唯一。见下例一。
+---
 
-2、控制精度。题目要求输出精度在某 `eps` 之内。见下例二。
+## 1. 传统 Special Judge（spj=1）
 
-3、其他。
+### 特判程序的查找顺序
 
-`spj` 的文件可以是 `c` 或 `cpp` 编写的程序，编译为 `spj` 文件，并设执行权限。
+判题器在题目数据目录 `$OJ_DATA/<pid>/` 下按以下顺序查找可执行文件：
 
-`spj.c` 或 `spj.cc`，需编译为 `spj` ，执行 `spj` 时传 3 个文件名参数：输入，参考输出，用户输出。
+1. **`upj`**（UPC 风格，百分制评分）：参数 `infile outfile userfile`，返回值 0-100 作为得分；返回 100 视为 AC，否则为 WA，同时 `spj_mark = 返回值 / 100.0`（可配合部分分/通过率）。
+2. **`tpj`**（testlib 风格）：参数为 `infile outfile userfile`（注意：相对 HUSTOJ 风格，第 2、3 个参数分别为 `outfile`、`userfile`）。
+3. **`spj`**（HUSTOJ 风格）：参数依次为 **测试输入、参考输出、用户输出** 三个文件名。
 
-`spj.c` 或 `spj.cc` 应放置于对应题目测试数据目录下，导出题目时将自动导出。执行判定是自动的。
+特判程序以 `www-data`（Web 用户）身份运行，并有时间和资源限制。
 
-`spj` 的退出值决定判断结果，成功退出 `0` 表示 `AC` ，其余表示 `WA` 。
+### 返回值约定
 
-把 `spj` 本身看做一道题目，输入是前述三个文件，输出是程序退出时的返回值，返回值是 `0` 表示 `AC` ，非零表示 `WA`。
+| 退出码 | 结果 |
+|---|---|
+| `0` | Accepted |
+| `1` | Wrong Answer |
+| `2` | Presentation Error |
+| `3` | Runtime Error（特判程序自身异常也会落到此） |
+| 其它 | Wrong Answer；若为 `7` 且 `spj != 2`，会尝试从 `diff.out` 最后一行读取 `points <浮点>` 作为部分分（testlib 风格） |
 
-可以到 `freepeoblemset` 找到标有 `spj` 的题目下载。
+### 使用步骤
 
-### Special Judge 在 HUSTOJ 中的使用
-
-1．在题目后台编辑页面启用该选项
-
-![](images/spj.jpg)
-
-2．编制 `data.in` 、`data.out`、`spj.cc`（或 `spj.c`）。
-
-3．编译出spj，设执行权限，连同2 中的三个文件一起上传至服务器。
-
-### 例子
-
-**1．A+B spj.c**
-
-```c
-#include<stdio.h>
-int main(int argc, char *args[]) {
-    FILE * f_in   = fopen(args[1],"r");
-    FILE * f_out  = fopen(args[2],"r");
-    FILE * f_user = fopen(args[3],"r");
-    if(f_user==NULL||f_out==NULL||f_in==NULL) return 1;  //文件打开出错，直接判错。
-    int ret = 0;
-    int a, b, c;
-    while(fscanf(f_in,"%d %d",&a, &b) != EOF) {
-        fscanf(f_user, "%d", &c);
-        if(a + b != c) {
-            ret = 1; 
-            break;
-        }
-    }
-    fclose(f_in);
-    fclose(f_out);
-    fclose(f_user);
-    return ret;
-}
-```
-
-**2．给出一个不小于 12 的正整数n，请你输出两个合数，使他们的和等于n。**
-
-分析题意，可以得出系统判断用户输出是否正确的两个条件是：输出的两个数是否均为合数；输出的两个数之和是否为n。
-
-首先分别制定data.in（测试输入）、data.out（测试输出）如下：
-
-filename: data.in
-```
-1
-2
-3
-4
-3
-12
-15
-1000
-```
-
-filename: data.out
-```
-1
-2
-3
-8 4
-9 6
-500 500
-```
-
-然后编写 `spj.cc` （特判程序）。HUSTOJ 中的 `spj.cc` 需要有 3 个文件名参数传入：测试输入、测试输出、用户输出。`spj` 的返回值决定着判断结果，成功返回 `0` 表示 `AC` ，其他非零值表示 `WA` 。
-
-下面给出一个本题 `spj.cc` 的示例代码。
-
-```c
-#include <stdio.h>
-bool is_prime(int x) {
-    for(int i = 2; i <= n / 2; i++) {
-        if(n % i == 0) {                   //符合该条件不是素数
-            return true;
-        }
-    }
-}
-int main(int argc, char *args[]) {
-    FILE * f_in   = fopen(args[1], "r");    //测试输入
-    FILE * f_out  = fopen(args[2], "r");    //测试输出
-    FILE * f_user = fopen(args[3], "r");    //用户输出
-    if(f_user==NULL||f_out==NULL||f_in==NULL) return 1;  //文件打开出错，直接判错。
-    int ret = 0;                            //返回值
-    int T, n, a, b;
-    fscanf(f_in, "%d", &T);                 //从输入中读取数据组数T
-    while(T--) {
-        fscanf(f_in  , "%d"  , &n    );
-        fscanf(f_user, "%d%d", &a, &b);
-        if(a + b != n || is_prime(a) || is_prime(b))
-        ret = 1;                            //Wrong Answer
-    }
-    fclose(f_in);
-    fclose(f_out);
-    fclose(f_user);
-    return ret;
-}
-```
-
-编制完 `spj.cc` 后，将这些文件上传至服务器。
-
-登录服务器以后进入 `/home/judge/data/[题号]` 文件夹，执行以下操作，以 `/home/judge/data/1000` 为例：
+1. 在后台题目编辑页面把评测方式设为“Special Judge”，或通过 FPS 导入时在 `<item>` 中放入 `<spj language="C++">` / `<spj language="C">`。
+2. 编写 `spj.cc` 或 `spj.c`，放到 `/home/judge/data/<题号>/`，自行编译为可执行文件并设执行权限：
 
 ```bash
-sudo vim spj.cc #Edit the file spj.cc
-sudo g++ -o spj spj.cc # gcc -o spj spj.c
+cd /home/judge/data/1000
+sudo g++ -O2 -o spj spj.cc
 sudo chmod +x spj
 ```
 
-测试：
+3. 数据目录中正常放置 `1.in`、`1.out` 等测试数据。
+4. 本地可手动测试：
 
 ```bash
-acm@acm:/home/judge/data/1000$ ./spj data.in data.out data.out
-acm@acm:/home/judge/data/1000$ echo $?
-0 #Accepted
-acm@acm:/home/judge/data/1000$ ./spj data.in data.out data.in
-acm@acm:/home/judge/data/1000$ echo $?
-1 #Wrong Answer
+./spj 1.in 1.out 1.out && echo AC
+./spj 1.in 1.out 1.in  && echo "exit=$?"
 ```
 
-在本地 HUSTOJ 测试，通过网页提交，通过。
+> 通过 FPS 导入 `<spj>` 源码时，导入脚本只会写出 `spj.c`/`spj.cc` 并提示你手工编译；若同目录已存在可执行的 `spj` 可直接判题。
 
-**3．经过一定复杂计算后输出一个实数结果，精度要求控制在10−4 内。**
-
-分析题意，可知 `spj` 需要判断测试输出 `a` 与用户输出 `x` 之差是否在 `eps` 之内。
-
-代码如下：
+### 例子一：A+B
 
 ```c
 #include <stdio.h>
-const double eps = 1e-4;
-int main(int argc,char *args[]) {
-    FILE * f_in   = fopen(args[1], "r");    //测试输入
-    FILE * f_out  = fopen(args[2], "r");    //测试输出
-    FILE * f_user = fopen(args[3], "r");    //用户输出
-    if(f_user==NULL||f_out==NULL||f_in==NULL) return 1;  //文件打开出错，直接判错。
-    int ret = 0;                            //返回值
-    int T;
-    double a, x;
-    fscanf(f_in, "%d", &T);                 //从输入中读取数据组数T
-    while(T--) {
-        fscanf(f_out , "%lf", &a);
-        fscanf(f_user, "%lf", &x);
-        if(fabs(a-x) > eps) {
-            ret = 1;                        //Wrong Answer
+
+int main(int argc, char *args[]) {
+    FILE *f_in   = fopen(args[1], "r");   // 测试输入
+    FILE *f_out  = fopen(args[2], "r");   // 参考输出
+    FILE *f_user = fopen(args[3], "r");   // 用户输出
+    if (f_in == NULL || f_out == NULL || f_user == NULL) return 1;
+
+    int a, b, c;
+    while (fscanf(f_in, "%d %d", &a, &b) == 2) {
+        if (fscanf(f_user, "%d", &c) != 1 || a + b != c) {
+            fclose(f_in); fclose(f_out); fclose(f_user);
+            return 1;   // WA
         }
     }
-    fclose(f_in);
-    fclose(f_out);
-    fclose(f_user);
+    fclose(f_in); fclose(f_out); fclose(f_user);
+    return 0;           // AC
+}
+```
+
+### 例子二：输出两个合数使其和等于 n（修正版示例）
+
+`spj.cc`：
+
+```cpp
+#include <cstdio>
+
+bool is_composite(int x) {
+    if (x < 4) return false;
+    for (int i = 2; i * i <= x; i++) {
+        if (x % i == 0) return true;
+    }
+    return false;
+}
+
+int main(int argc, char *args[]) {
+    FILE *f_in   = fopen(args[1], "r");
+    FILE *f_out  = fopen(args[2], "r");
+    FILE *f_user = fopen(args[3], "r");
+    if (f_in == NULL || f_out == NULL || f_user == NULL) return 1;
+
+    int ret = 0;
+    int T, n, a, b;
+    if (fscanf(f_in, "%d", &T) != 1) return 1;
+    while (T--) {
+        if (fscanf(f_in, "%d", &n) != 1) return 1;
+        if (fscanf(f_user, "%d%d", &a, &b) != 2) return 1;
+        if (a + b != n || !is_composite(a) || !is_composite(b)) ret = 1;
+    }
+    fclose(f_in); fclose(f_out); fclose(f_user);
     return ret;
 }
 ```
+
+### 例子三：浮点数误差
+
+```c
+#include <stdio.h>
+#include <math.h>
+
+const double eps = 1e-4;
+
+int main(int argc, char *args[]) {
+    FILE *f_in   = fopen(args[1], "r");
+    FILE *f_out  = fopen(args[2], "r");
+    FILE *f_user = fopen(args[3], "r");
+    if (f_in == NULL || f_out == NULL || f_user == NULL) return 1;
+
+    int T;
+    double a, x;
+    if (fscanf(f_in, "%d", &T) != 1) return 1;
+    while (T--) {
+        if (fscanf(f_out, "%lf", &a) != 1) return 1;
+        if (fscanf(f_user, "%lf", &x) != 1) return 1;
+        if (fabs(a - x) > eps) return 1;
+    }
+    fclose(f_in); fclose(f_out); fclose(f_user);
+    return 0;
+}
+```
+
+---
+
+## 2. 文本裁判 / 选择填空题（spj=2）
+
+适用于选择题、填空题等按空/题号给分的题目，使用判题器内置 `raw_text_judge()`，无需 `spj` 可执行文件。
+
+- `data.in`：第一行为题目（空）数量，例如：
+  ```
+  3
+  ```
+- `data.out`：每行格式 `题号 [分数] 答案`，例如：
+  ```
+  1 [50] A
+  2 [30] B
+  3 [20] C
+  ```
+  答案不区分大小写；若标准答案为 `*` 则接受任意答案。
+- 用户输出：每行 `题号 答案`，例如：
+  ```
+  1 A
+  2 B
+  3 C
+  ```
+- 按题号匹配给分并累计到 `pass_rate`；`OJ_RAW_TEXT_DIFF=1` 时会在 `reinfo` 中显示标准答案与用户答案的对比；`$OJ_HIDE_RIGHT_ANSWER=true` 可隐藏正确答案。
+- FPS 导入时设置 `<spj language="Text">` 或 `<tpj language="Text">` 可识别为 `spj=2`。
+
+---
+
+## 3. 交互题（spj=3）
+
+- 数据目录放置可执行程序 `interactor`（可从 FPS 的 `<interactor>` 或 ICPC/Kattis 题目包导入 `interactor.cc`，需自行编译；判题器会将其复制到工作目录并以 `www` 身份运行）。
+- 判题器通过管道把用户程序的 stdin/stdout 与 `interactor` 连接，`interactor` 以类似 testlib 的方式判定并最终返回状态；返回值通过命名管道 `FIFO_INTER`（`p_interactor`）回传给判题器，映射规则同 `spj` 退出码（0=AC，1=WA……）。
+- 交互题运行时不启用系统调用白名单限制（`spj==3` 时跳过 ptrace 检查）。
+- 输入文件：每个测试点除 `*.in` 外通常还有 `*.out`（供 interactor 读取消息或期望答案，具体取决于交互库约定）。
+
+导入参考：`admin/problem_import_kattis.php`、`problem_import_domjudge.php`、`problem_import_hydro.php` 可处理带交互器的题包。
+
+---
+
+## 4. 通信题 / 多轮交互（spj=4）
+
+用于 ICPC problem package 格式的 multi-pass 通信题（如 Kattis、DOMjudge 题型）。判题器会多轮启动用户程序并通过 output validator 校验每轮输出，支持 `data/*.in` 与 `data/*.ans`（不需要同名 `.out`）。
+
+可通过后台 **问题 → 导入** 的 `ICPC 题目包 / Kattis`、`DOMjudge 题目包` 导入；判题器常量 `SPJ_COMMUNICATION=4`，对应 `judge_client.cc` 中的 `multi_round` 流程。
+
+---
+
+## 5. 编译配置参考
+
+- `spj`/`tpj`/`upj` 必须具有可执行权限，属主建议 `www-data:judge`（判题器运行前会尝试 `chown`/`chmod`）。
+- 数据目录下的 `spj.c`/`spj.cc` 可以在导出题目时一并导出。
+- 调试判题时可执行：
+
+```bash
+sudo /usr/bin/judge_client <solution_id> <run_id> /home/judge debug
+```
+
+更多资料可参考 `wiki/SPJ.md`、`wiki/RTJ.md`、`wiki/ChoiceAndFillinBlank.md`。
