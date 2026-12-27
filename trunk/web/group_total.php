@@ -60,7 +60,8 @@ foreach ($plista as $plist) {
     $name = $plist["name"];
     $list = explode(",", $plist['list']);
     foreach ($list as $pid) {
-        if (!empty($pid)) array_push($bible, $pid);
+        $pid = intval($pid);
+        if ($pid > 0) array_push($bible, $pid);
     }
 }
 $bible = array_unique($bible);
