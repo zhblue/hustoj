@@ -33,7 +33,7 @@ if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME
 				$nick="your_own_nick";
 			if($teamnumber==1) $user_id=$prefix;
 
-			echo "<tr><td>$nick<td>$user_id</td><td>$password</td></tr>";
+			echo "<tr><td>" . htmlentities($nick, ENT_QUOTES, "UTF-8") . "<td>$user_id</td><td>$password</td></tr>";
 			
 			$password=pwGen($password);
 			$email="your_own_email@internet";
@@ -59,6 +59,7 @@ if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME
 			    continue;
 		    }
 			if( $user_id == "admin" ) continue;
+			$nick = htmlentities($nick, ENT_QUOTES, "UTF-8");
 			$sql="INSERT INTO `users`("."`user_id`,`email`,`ip`,`accesstime`,`password`,`reg_time`,`nick`,`school`)".
 			"VALUES(?,?,?,NOW(),?,NOW(),?,?)on DUPLICATE KEY UPDATE `email`=?,`ip`=?,`accesstime`=NOW(),`password`=?,`reg_time`=now(),nick=?,`school`=?";
 			pdo_query($sql,$user_id,$email,$ip,$password,$nick,$school,$email,$ip,$password,$nick,$school) ;

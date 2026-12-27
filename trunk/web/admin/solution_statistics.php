@@ -84,7 +84,7 @@ if(isset($_POST['pids'])||$cid>0){
     foreach($result as $row){
       echo "<tr>";
       echo "<td>".$row['user_id']."</td>";
-      echo "<td>".$row['nick']."</td>";
+      echo "<td>".htmlspecialchars($row['nick'], ENT_QUOTES, 'UTF-8', false)."</td>";
   	foreach($pida as $pid){
       		echo "<td>";
       		if($row["P$pid"]==4) echo "<span class='label label-success label-sm' >AC</span>";
@@ -141,7 +141,7 @@ if(isset($_POST['pids'])||$cid>0){
 	foreach($result as $row){
 		echo "<option value='".$row['contest_id']."'";
 		if($row['contest_id']==$cid) echo " selected ";
-		echo ">".$row['title']."</option>";
+		echo ">".htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8', false)."</option>";
 	}
 ?>
 	</select>

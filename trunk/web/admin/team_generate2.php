@@ -64,7 +64,7 @@ if(isset($_POST['idlist']) && isset($_POST['pwdlist']) && isset($_POST['nicklist
 				    echo "Skip ".htmlentities($user_id);
 				    continue;
 		    	}
-				echo "<tr><td>$nick<td>$user_id</td><td>$pwdPieces[$i]</td></tr>";
+				echo "<tr><td>" . htmlentities($nick, ENT_QUOTES, "UTF-8") . "<td>" . htmlentities($user_id, ENT_QUOTES, "UTF-8") . "</td><td>" . htmlentities($pwdPieces[$i], ENT_QUOTES, "UTF-8") . "</td></tr>";
 
 				$password=pwGen($pwdPieces[$i]);
 
@@ -86,6 +86,7 @@ if(isset($_POST['idlist']) && isset($_POST['pwdlist']) && isset($_POST['nicklist
 					}
 				}
 				if( $user_id == "admin" ) continue;
+				$nick = htmlentities($nick, ENT_QUOTES, "UTF-8");
 				$sql="INSERT INTO `users`("."`user_id`,`email`,`ip`,`accesstime`,`password`,`reg_time`,`nick`,`school`)".
 				"VALUES(?,?,?,NOW(),?,NOW(),?,?)on DUPLICATE KEY UPDATE `email`=?,`ip`=?,`accesstime`=NOW(),`password`=?,`reg_time`=now(),nick=?,`school`=?";
 				pdo_query($sql,$user_id,$email,$ip,$password,$nick,$school,$email,$ip,$password,$nick,$school) ;

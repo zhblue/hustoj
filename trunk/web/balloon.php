@@ -76,7 +76,7 @@ if (isset($_SESSION[$OJ_NAME . '_' . 'balloon'])) {
         $mypid = chr(ord('A') + $row['pid']);
         $view_balloon[$i] = array();
         $view_balloon[$i][0] = $row['balloon_id'];
-        $view_balloon[$i][1] = $row['user_id'] . "_" . $row['nick'];
+        $view_balloon[$i][1] = htmlspecialchars($row['user_id'], ENT_QUOTES, 'UTF-8', false) . "_" . htmlspecialchars($row['nick'], ENT_QUOTES, 'UTF-8', false);
         $view_balloon[$i][2] = $mypid . " - <font color='" . $ball_color[$row['pid']] . "'>";
         $view_balloon[$i][2] .= $ball_name[$row['pid']];
         if ($first_blood[$row['pid']] == $row['user_id']) $view_balloon[$i][2] .= " First Blood!";

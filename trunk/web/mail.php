@@ -26,10 +26,10 @@ $view_title = $MSG_MAIL;
 $to_user = "";
 $title = "";
 if (isset($_GET['to_user'])) {
-    $to_user = htmlentities($_GET['to_user'], ENT_QUOTES, "UTF-8");
+    $to_user = $_GET['to_user'];
 }
 if (isset($_GET['title'])) {
-    $title = htmlentities($_GET['title'], ENT_QUOTES, "UTF-8");
+    $title = $_GET['title'];
 }
 
 if (!isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {

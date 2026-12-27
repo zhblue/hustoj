@@ -50,6 +50,10 @@ function import_user($filename) {
 	    }
             if($check){
                     $user_id = mb_trim($data[0]);
+                    if (!is_valid_user_name($user_id)) {
+                        echo "Skip invalid user_id: " . htmlentities($user_id, ENT_QUOTES, "UTF-8") . "<br>\n";
+                        continue;
+                    }
 		    if(in_array(strtolower($user_id),$admins,true)){
 			    echo "Skip ".htmlentities($user_id);
 			    continue;
@@ -80,10 +84,12 @@ function import_user($filename) {
                         }
                     }
 
+                    $nick = htmlentities($nick, ENT_QUOTES, "UTF-8");
+                    $school = htmlentities($school, ENT_QUOTES, "UTF-8");
                     $ip = "127.0.0.1";
                     $sql = "insert INTO `users`(" . "`user_id`,`email`,`ip`,`accesstime`,`password`,`reg_time`,`nick`,`school`,`group_name`,`expiry_date`)" . "VALUES(?,?,?,NOW(),?,NOW(),?,?,?,?)on DUPLICATE KEY UPDATE `email`=?,`ip`=?,`accesstime`=NOW(),`password`=?,`reg_time`=now(),nick=?,`school`=?,`group_name`=?,expiry_date=?";
                     $ret=pdo_query($sql, $user_id, $email, $ip, $password, $nick, $school,$group_name,$expiry_date, $email, $ip, $password, $nick, $school,$group_name,$expiry_date);
-                    echo "$user_id : $expiry_date : $ret <br>\n";
+                    echo htmlentities($user_id, ENT_QUOTES, "UTF-8") . " : " . htmlentities($expiry_date, ENT_QUOTES, "UTF-8") . " : $ret <br>\n";
 
             }else{
                 echo "<h1>请用下载的模板填写，保存为UTF-8编码。</h1>";

@@ -61,12 +61,12 @@ if($_SERVER['REQUEST_METHOD']=="POST"){
                 $pid=intval($_POST['pid']);
                 $sql= "select title,source from problem where problem_id=?";
                 $row=mysql_query_cache($sql,$pid)[0];
-                echo $row['title']."&nbsp;&nbsp;<span class='label label-success'>".$row['source']."</span>";
+                echo htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8', false)."&nbsp;&nbsp;<span class='label label-success'>".htmlspecialchars($row['source'], ENT_QUOTES, 'UTF-8', false)."</span>";
 	}
 	
         if($m=="user_update_nick"  && ( isset($_SESSION[$OJ_NAME.'_administrator']) )){
                 $user_id=$_POST['user_id'];
-                $nick=$_POST['nick'];
+                $nick=htmlentities($_POST['nick'], ENT_QUOTES, "UTF-8");
                 $sql= "update users set nick=? where user_id=?";
                 echo pdo_query($sql,$nick,$user_id);
 		$sql= "update solution set nick=? where user_id=?";

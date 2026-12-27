@@ -45,7 +45,7 @@ if (isset($_GET['cid'])) {
         $start_time = strtotime($row['start_time']);
         $end_time = strtotime($row['end_time']);
         $view_description = $row['description'];
-        $view_title = $row['title'];
+        $view_title = htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8', false);
         $view_start_time = $row['start_time'];
         $view_end_time = $row['end_time'];
         $noip = (time() < $end_time) && ((stripos($title, $OJ_NOIP_KEYWORD) !== false) || ($contest_type & 16) > 0);
@@ -306,16 +306,16 @@ for ($i = 0; $i < $rows_cnt; $i++) {
             $view_status[$i][1] = "<a href='contestrank.php?cid=" . $row['contest_id'] . "&user_id=" . $row['user_id'] . "#" . $row['user_id'] . "'>" . $row['user_id'] . "</a>";
     } else {
         if (isset($_SESSION[$OJ_NAME . '_' . 'administrator']))
-            $view_status[$i][1] = "<a href='userinfo.php?user=" . $row['user_id'] . "' title='" . $row['nick'] . "[" . $row['ip'] . "]'>" . $row['user_id'] . "</a>";
+            $view_status[$i][1] = "<a href='userinfo.php?user=" . $row['user_id'] . "' title='".htmlspecialchars($row['nick'], ENT_QUOTES, 'UTF-8', false)."[" . $row['ip'] . "]'>" . $row['user_id'] . "</a>";
         else
-            $view_status[$i][1] = "<a href='userinfo.php?user=" . $row['user_id'] . "' title='" . $row['nick'] . "'>" . $row['user_id'] . "</a>";
+            $view_status[$i][1] = "<a href='userinfo.php?user=" . $row['user_id'] . "' title='".htmlspecialchars($row['nick'], ENT_QUOTES, 'UTF-8', false)."'>" . $row['user_id'] . "</a>";
     }
     if (isset($row['starred']) && $row['starred'] > 0) {
         $view_status[$i][1] = "⭐" . $view_status[$i][1] . "<span title='用同名账户给hustoj项目加星，可以点亮此星' >⭐</span>";    //people who starred us ,we star them
     }
 
-    $view_status[$i]['nick'] = "<span title='" . $row['group_name'] . "@" . myLocation($row['ip']) . "'>" . (
-            mb_strlen($row['nick']) > 10 ? mb_substr($row['nick'], 0, 7) . "..." : $row['nick']) . "</span>";
+    $view_status[$i]['nick'] = "<span title='" . htmlspecialchars($row['group_name'], ENT_QUOTES, 'UTF-8') . "@" . myLocation($row['ip']) . "'>" . htmlspecialchars((
+            mb_strlen($row['nick']) > 10 ? mb_substr($row['nick'], 0, 7) . "..." : $row['nick']), ENT_QUOTES, 'UTF-8', false) . "</span>";
 
     if ($row['contest_id'] > 0) {
         if (isset($end_time) && time() < $end_time) {

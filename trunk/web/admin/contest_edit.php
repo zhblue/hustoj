@@ -185,7 +185,7 @@ if(isset($_POST['startdate'])){
     <p align=left>
       <?php echo $MSG_CONTEST."-".$MSG_PROBLEM_ID?>
       <?php echo "( Add problemIDs with coma , )"?><br>
-      <input id="plist" onchange="showTitles()" class=input-xxlarge type=text style="width:100%" name=cproblem value='<?php echo $plist?>'>
+      <input id="plist" onchange="showTitles()" class=input-xxlarge type=text style="width:100%" name=cproblem value='<?php echo htmlspecialchars($plist, ENT_QUOTES, 'UTF-8')?>'>
       <div id="ptitles"></div>
     </p>
     <br><?php echo $MSG_SUBNET ?>

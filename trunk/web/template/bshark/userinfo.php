@@ -133,7 +133,7 @@ foreach ($result as $row) {
                                     <th>
                                         <?php echo $MSG_NICK; ?>
                                     </th>
-                                    <td><span><?php echo $nick; ?></span></td>
+                                    <td><span><?php echo htmlspecialchars($nick, ENT_QUOTES, 'UTF-8', false); ?></span></td>
                                 </tr>
                                 <tr>
                                     <th>

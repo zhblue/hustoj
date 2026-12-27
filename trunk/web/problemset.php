@@ -155,6 +155,11 @@ if (isset($_GET['search']) && trim($_GET['search']) != "") {
 //echo "$cnt $count_sql";
 
 $view_total_page = ceil($cnt * 1.0);
+if (is_array($result)) {
+    foreach ($result as $k => $r) {
+        $result[$k]['title'] = htmlspecialchars($r['title'], ENT_QUOTES, 'UTF-8', false);
+    }
+}
 
 /**
  * 问题列表数据处理
@@ -200,7 +205,7 @@ foreach ($result as $row) {
         if ($label_theme == "")
             $label_theme = "default";
 
-        $view_problemset[$i][3] .= "<a title='" . htmlentities($cat, ENT_QUOTES, 'UTF-8') . "' class='label label-$label_theme' style='display: inline-block;' href='problemset.php?search=" . htmlentities(urlencode($cat), ENT_QUOTES, 'UTF-8') . "'>" . mb_substr($cat, 0, 10, 'utf8') . "</a>&nbsp;";
+        $view_problemset[$i][3] .= "<a title='" . htmlentities($cat, ENT_QUOTES, 'UTF-8') . "' class='label label-$label_theme' style='display: inline-block;' href='problemset.php?search=" . htmlentities(urlencode($cat), ENT_QUOTES, 'UTF-8') . "'>" . htmlentities(mb_substr($cat, 0, 10, 'utf8'), ENT_QUOTES, 'UTF-8') . "</a>&nbsp;";
     }
 
     $view_problemset[$i][3] .= "</div >";

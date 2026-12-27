@@ -43,7 +43,7 @@ $show_title="$MSG_HELP_ONLINE - $OJ_NAME"; ?>
                                 echo $l??"";
                             ?>
                         </td>
-			<td><?php echo $u['uri']?></td>
+			<td><?php echo htmlentities($u['uri'], ENT_QUOTES, 'UTF-8')?></td>
 			<td><?php echo $u['refer']?></td>
 			<td><?php echo sprintf("%dmin %dsec",($u['lastmove']-$u['firsttime'])/60,($u['lastmove']-$u['firsttime']) % 60)?></td>
 			<td><?php echo $u['ua']?></td>
