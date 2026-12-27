@@ -2,11 +2,11 @@
 
 ### 基础要求
 
-由于 Moodle 需要新版的 PHP 和 MySQL，所以需要安装在 Ubuntu18.04 以上的机器上。
+由于 Moodle 需要新版的 PHP 和 MySQL，所以需要安装在 Ubuntu 18.04 以上的机器上（推荐直接使用 HUSTOJ 一键脚本安装的 Ubuntu 24.04 环境）。
 
 ### 预备工作
 
-首先用脚本安装HUSTOJ，然后在 `/etc/nginx/sites-enbaled/default` 文件中 `location / { ` 这一行之前添加下面的内容：
+首先用脚本安装HUSTOJ，然后在 `/etc/nginx/sites-enabled/default` 文件中 `location / { ` 这一行之前添加下面的内容：
 
 ```conf
 if (!-e $request_filename) {
@@ -136,7 +136,7 @@ DELIMITER ;
 
 当学生在hustoj中提交代码，moodle将在作业里同步显示他们的最新成绩。
 
-![](images/moddle.png)
+![](images/moodle.png)
 
 
-另外有知乎贴：[打通hustoj和moodle，构建多功能信息学竞赛系统](https://zhuanlan.zhihu.com/p/626006464) [相关代码](https://github.com/zhblue/hustoj/blob/master/docs/moodle-hustoj.zip)
+另外有知乎贴：[打通hustoj和moodle，构建多功能信息学竞赛系统](https://zhuanlan.zhihu.com/p/626006464) [相关代码](https://github.com/zhblue/hustoj/blob/master/docs/moodle-hustoj.zip)，仓库内也提供了参考 SQL：`trunk/install/moodle.sql`。

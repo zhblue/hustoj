@@ -1,482 +1,229 @@
 # HUSTOJ FAQ
 
-如何修改默认字体大小
---
-修改 [/home/judge/src/web/template/syzoj/css/white.css末尾](https://github.com/zhblue/hustoj/blob/master/trunk/web/template/syzoj/css/white.css#L76)
-设置页面内容字体大小。
+## 安装与访问
 
-修改[/home/judge/src/web/template/syzoj/submitpage.php 432行](https://github.com/zhblue/hustoj/blob/master/trunk/web/template/syzoj/submitpage.php#L432)
-设置代码输入框的字体大小。
-
-如何给测试数据设定分数
---
-测试数据如果命名中包含用英文中括号`[ ]`包裹的数字，则认定为建议分数，如没有建议分数则默认10分。
-如:` testA[30].in / testA[30].out` 这组数据给的分数是30分，`testB.in / testB.out `给的分数是10分。
-系统将累计得分与题目所有数据的总分，计算通过率，写入数据库pass_rate字段，并在Web端显示。
-
-
-如何使用HTTP判题模式
---
- 1、注册一个新的账户例如judger1，用作判题。
- 2、用管理员登陆后台，给这个判题账户增加HTTP_JUDGE权限。
- 3、修改判题机judge.conf，设置好相关字段
- ```
-    OJ_HTTP_JUDGE=1
-    OJ_HTTP_BASEURL=http://OJ系统URL地址/
-    OJ_HTTP_USERNAME=judger1
-    OJ_HTTP_PASSWORD=judger1password
- ```
- 4、修改db_info.inc.php，禁用$OJ_VCODE验证码。
- 5、重启判题机
- ```
- 	sudo pkill -9 judged
-	sudo judged
- ```
-
-另参考 https://github.com/zhblue/hustoj/blob/master/wiki/HTTPJudge.md
-
-是否可以只由管理员来注册账号，自己不能注册
---
-可以，设置db_info.inc.php中的选项，
-https://github.com/zhblue/hustoj/blob/master/trunk/web/include/db_info.inc.php#L51
+### 如何安装？
+按 [安装](/Install) 选择对应发行版脚本。推荐 Ubuntu 24.04/22.04，一条命令即可：
+```bash
+wget http://dl.hustoj.com/install.sh && sudo bash install.sh
 ```
-static $OJ_REGISTER=true; //允许注册新用户
-static $OJ_REG_NEED_CONFIRM=false; //新注册用户需要审核
-```
-关闭注册后，管理员可以在后台“比赛队账户生成器”，生成指定数量的账户用于分配。
-http://xxxx.xxxxx/admin/team_generate.php
+不要用 Apache，也不要混用宝塔/LNMP 的 PHP/MySQL 环境（除非使用 `install-ubuntu-bt.sh` 等宝塔专用脚本）。
 
+### 无法访问页面 / 打不开 80 端口
+检查云服务器安全组与系统防火墙（`ufw status`、`firewall-cmd --list-all`）是否放行 80/443；`systemctl status nginx php*-fpm mariadb`；查看 `/var/log/nginx/error.log` 和 `/var/log/hustoj/`。
 
-如何显示MathJax语法的公式？
---
-修改[db_info.inc.php](https://github.com/zhblue/hustoj/blob/master/trunk/web/include/db_info.inc.php#L57)设置
-```
-static  $OJ_MATHJAX=true;  // 激活mathjax
-```
-需要用户能够正常访问互联网，内网用户需要自行部署mathjax内网镜像，并修改template/bs3/problem.php中相关路径。
-
-
-如何启用查重机制？
---
-修改/home/judge/etc/judge.conf，设置
-```
-OJ_SIM_ENABLE=1
-```
-修改/home/judge/src/web/include/db_info.inc.php，设置
-```
-$OJ_SIM=true;
-```
-* 抄袭只对不同账号间生效，自己抄袭自己不计。拥有Source_browser权限的账号可以看到具体数值和对比。
-
-不能访问github，国内网，如何通过gitee安装？
---
-```
-wget https://gitee.com/zhblue/hustoj/raw/master/trunk/install/install-ubuntu18-gitee.sh
-sudo bash install-ubuntu18-gitee.sh
+### 国内无法访问 GitHub 如何安装？
+使用 `http://dl.hustoj.com/` 上的脚本，或使用 Gitee 版 `trunk/install/install-ubuntu22.04.gitee.sh`：
+```bash
+wget https://gitee.com/zhblue/hustoj/raw/master/trunk/install/install-ubuntu22.04.gitee.sh
+sudo bash install-ubuntu22.04.gitee.sh
 ```
 
+### 如何获得管理员账号？
+安装后注册一个用户名为 `admin` 的账号即可自动获得 `administrator` 权限（安装脚本也可能已创建初始 admin 并在结束时打印随机密码与数据库账号）。若已存在普通用户，可在数据库 `privilege` 表为其添加 `administrator`。
 
-请问如何重启判题机？
---
-```
-sudo pkill -9 judged
-sudo judged
-```
+### 如何进入后台？
+用管理员账号登录，点击顶部 **管理/Admin**；后台左侧菜单包括公告、用户、问题、竞赛&作业、系统等分组。
 
-XXXXX 这个文件是在哪的
---
-```
-   sudo find /home/judge -name "XXXXX"
-```
+---
 
+## 配置与判题
 
-数据库账号密码是什么，如何登陆mysql?
---
-数据库账号密码存放在两个配置文件中：
-```
-/home/judge/etc/judge.conf
-/home/judge/src/web/include/db_info.inc.php
-```
-新版本中，快速登陆mysql的脚本在install目录里，名字为mysql.sh
-使用方法
-```
+### 数据库账号密码在哪？如何登录 MySQL？
+配置保存在：
+- `/home/judge/etc/judge.conf`
+- `/home/judge/src/web/include/db_info.inc.php`
+
+快速进入 MySQL 客户端：
+```bash
 sudo bash /home/judge/src/install/mysql.sh
 ```
 
-
-后台导入问题失败
---
-
-1、先用谷歌浏览器直接打开xml文件，看是否有语法错误，如果有，用文本编辑器修订提示的行号。
-
-2、如果超过100M,可以先用EasyFPSViewer拆分成多个小文件，然后再导入。
-
-3、对于HUSTOJ，可以先压缩为zip再上传导入
-
-4、修改/etc/php/7.2/fpm/php.ini, 提高post_max_size、upload_max_filesize 、memory_limit、max_execution_time 的值。修改后执行sudo service php7.2-fpm restart生效。
-
-
-
-电脑配置太高，造了很多数据还是没法卡住暴力怎么办？
---
-修改/home/judge/etc/judge.conf
-```
-OJ_CPU_COMPENSATION=1.0
-```
-增加这个值可以降低CPU的评测速度，安装脚本根据CPU的bogomips值来初始化。
-最高不超过100，设为100可以将原先1ms的测试数据计成100ms。
-
-
-为什么题目不见了/如何让比赛里的题目也可以在练习里做？
---
-[参考这里](https://github.com/zhblue/hustoj/issues/520)
-
-
-其他主机怎么连接到oj?
---
-这取决于买的阿里云还是校园网服务器，或者虚拟机：
-阿里云直接用阿里提供的公网ip访问，也可以添加域名解析后用域名访问。
-校园网，用学校提供的内网ip或二级域名访问。
-虚拟机，百度“【虚拟机的名字如virtualbox或vmware】+端口映射” ，把80端口转进去，然后用物理机的ip地址访问。
-
-
-升级后似乎不能提交/判题了？
---
-这多半意味着数据库结构与预期不一致，可以通过以下方法解决：
-* 管理后台更新数据库
-* 参考db.sql中的建表语句，对比修订当前库表结构
-* 处理掉从老版本MySQL里带来，在新版MySQL中不再合法的日期数据，如：'0000-00-00'，然后参考前面的方案解决。
-
-比赛后题目看不见了？
---
-* 比赛的题目在比赛添加后，直到结束前，是不能在练习中看到和提交的，否则比赛将泄题或罚时被绕过。
-* 私有比赛的题目，在比赛结束后，仍然保留，即使比赛被隐藏也是一样，这是为了防止下一届新生提前获知测试内容。
-* 如果希望私有比赛后，题目公开可做，请将比赛切换为公开。
-
-关于NOIP赛制
---
-* 设置judge.conf中的OJ_OI_MODE=1       //不在单个数据点WA时停止判题，而是继续判题
-* 设置db_info.inc.php中的 $OJ_MARK="mark";   // 非AC的提交结果显示得分而非错误比率
-* 设置db_info.inc.php中的 $OJ_OI_1_SOLUTION_ONLY=true; //比赛是否采用noip中的仅保留最后一次提交的规则。
-* 添加比赛时，比赛标题中包含"NOIP"这个关键词  // 赛后才能看结果
-* "NOIP"这个敏感词在db_info.inc.php中可以修改
-
-随机的CE编译错误
---
-* 检查OJ_RUNNING的设置与run?目录的对应关系，例如:OJ_RUNNING=2，需要run0 run1两个目录，属主judge，权限700。
-* 有的题目CE有的题目AC，适当放宽judge_client.cc中compile函数里的CPU、内存、文件限制。约1234行前后。修改后需在core目录执行sudo bash make.sh
-
-老版本
-----
-
-编译报错找不到mysql.h
---
-
-    如果使用debian或centos，可能默认安装的是mariadb不是mysql，这时请自行搜索安装mariadb的头文件。
-    
-debian里大约是
-```
-    sudo apt-get install libmariadb-dev
-```
-centos里大约是
-```
-    sudo yum install MariaDB-devel
-```
-
-Runtime Error:[ERROR] A Not allowed system call: runid:10735 CALLID:20 如何解决？
---
-
-编辑okcalls64.h或okcalls32.h（取决于您使用的Linux版本uname -a出现x64字样则64位，i686字样则32位），在对应的语言数组里增加内容。
-如C或C++：
-
-	int LANG_CV[256] = { 85, 8,140, SYS_time, SYS_read, SYS_uname, SYS_write, SYS_open,
-		SYS_close, SYS_execve, SYS_access, SYS_brk, SYS_munmap, SYS_mprotect,
-		SYS_mmap2, SYS_fstat64, SYS_set_thread_area, 252, 0 };
-
-
-将上述报错中CALLID:后的数字，增加到数组中非末尾的位置，如果这个数字是0，请加在首位。
-
-	int LANG_CV[256] = { 20, 85, 8,140, SYS_time, SYS_read, SYS_uname, SYS_write, SYS_open,
-		SYS_close, SYS_execve, SYS_access, SYS_brk, SYS_munmap, SYS_mprotect,
-		SYS_mmap2, SYS_fstat64, SYS_set_thread_area, 252, 0 };
-
-修改完成，重新在core目录执行sudo ./make.sh
-然后重新测试，如果发现再次出现类似错误，请留意CALLID数字变化，重复上述步骤直至问题消失。
-看不懂请移步[知乎](https://zhuanlan.zhihu.com/p/24498599) 看更详细解释。
-
-
-如何让判题程序忽略行尾的空白字符
---
-
-	在judge_client.cc头部增加宏定义 IGNORE_ESOL
-
-配置文件里的字段什么含义?
---
-
-    点击[Configuration](https://github.com/zhblue/hustoj/blob/master/wiki/Configuration.md)
-	 
-多组数据怎么上传？
---
-加好题目后在题目列表找TestData，点击上传。
-主文件名一样的*.in *.out，如test1.in test1.out
-
-通过.tar.gz源码安装的应该怎么升级？
---
-
-```
-sudo su
-cd /home/judge/src/install
-bash fixing.sh
-```
-
-
-   
-为何页面总是需要刷新才能显示？
---
-    如果您使用的是ie6浏览器，请禁用服务器上的deflate模块，在ubuntu下的命令是
-
-sudo rm /etc/apache2/mods-enabled/deflate.*
-sudo /etc/init.d/apache2 restart
-
-CentOS 用户
---
-点击[CentOS](https://github.com/zhblue/hustoj/blob/master/wiki/CentOS.md)
-
-使用HUSTOJ要花多少钱？
---
-不要钱，我们是GPL的。
-    
-管理员如何添加，如何管理？
---
-
-    查看安装说明[README],管理员登录后有Admin菜单。
-
-为什么我提交的答案始终在pending？
---
-
-    判题程序judged需要用root帐号启动，请重启服务器或手动执行sudo judged。如果无效，请检查/home/judge/etc/judge.conf中的数据库账号配置,参考[Configuration]，修正后再次重启服务器或执行sudo pkill -9 judged等待一会儿再执行sudo judged
-
-为什么添加题目时出现warning,题目目录下数据没有自动生成？
---
-您需要修改测试数据目录,给予php-fpm操作数据目录的权限。Ubuntu下php-fpm运行的用户身份是www-data
-```
-chgrp www-data -R /home/judge/data 
-chmod g+rw -R /home/judge/data
-
-```
-    
-    
-为什么我添加的题目普通用户看不到？
---
-
-    题目默认为删除状态，只有管理员能访问，当管理员确认题目没有问题后，可以点击ProblemList中红色的Reserved,切换为绿色的Available启用题目。
- 
-为何我的C/C++都能用，唯独Java总是CE/RE？
---
-
-　　目前只支持sun原版jdk和openjdk，其他jdk暂不能保证支持。如果你用的是64位系统，你可能需要自己调整一下源代码。请联系我。
-  
-我是管理员，为什么不能查看别人的源码？  
---
-
-    请给自己增加source_browser权限。issue1
-    
-如何更新到最新版本？
---
-运行下面的命令，如果fixing.sh文件不存在，可以从http://dl.hustoj.com/fixing.sh 下载
-```
-sudo su
-cd /home/judge/src/install
-bash fixing.sh
-```
-    
-如何从POJ的免费版迁移？
---
-
-    参考[POJ2HUSTOJ]
-
-我有问题怎么办？
---
-
-    到issues去提问，new issue
-如何获得管理员帐号？
---
-    注册一个叫admin的用户，自动获得权限。
-    
-#### 改坏了代码怎么办？
-
-自己不小心改坏了 web 代码，可以使用 install 目录中的 fixing.sh 进行系统修复。
-
-#### 如何进入后台？
-
-以管理员身份登录，点击 `Admin/管理` 进入后台。
-
-#### 如何添加题目？
-
-进入后台，点击左侧NewProblem。
-
-#### 如何添加测试数据？
-
-添加题目时，可以在 `test input` `test output` 添加一组测试数据，大规模的数据（10KB+）和更多的数据，可以在添加完题目后，通过 `ftp/sftp`，上传到题目对应目录，通常是 `/home/judge/data/题号` 。命名规则是输入数据以 `.in` 结尾，输出数据以 `.out` 结尾，主文件名相同。
-
-#### 如何编辑题目？
-
-后台中点击 `Problem List` ，找到需要编辑的题目，点击 `Edit` 。编辑时不能修改测试数据，测试数据请使用 `ftp` 工具修改。
-
-#### 如何启用题目？
-
-题目添加后，默认是停用状态，以防比赛提前漏题，后台中点击 `ProblemList` ，找到题目，点击 `Resume` 启用题目，或者组织比赛，比赛中的题目将自动启用。
-
-#### 如何组织比赛？
-
-在题目列表 `ProblemList` 中选择使用的题目， 在 `PID` 一栏打钩， 点击 `CheckToNewContest` 按钮，进入到比赛添加页面，输入比赛名称，设定 `比赛时间`、`语言类型`、`访问权限`，然后提交即可。
-
-也可以使用管理菜单中的 `NewContest` ，需要手动输入题目编号，用英文逗号分隔。
-
-#### 如何修改、删除比赛？
-
-点击比赛列表 ContestList，选择 `Edit` 或 `Delete`。
-
-#### 如何修改公告信息？
-
-点击 `SetMessage`。
-
-#### 如何修改用户密码？
-
-点击 `ChangePassWord`。
-
-#### 如何重新判题？
-
-点击 `Rejudge` ，输入题号或运行编号。
-
-#### 如何增加用户权限？
-
-`Addprivilege` `administrator` 为管理员，`source_browser` 为代码审查，`contest_creator`为比赛组织者。
-
-通常给使用系统的老师分配代码审查和比赛组织者权限即可。
-
-#### 如何导入、导出题目？
-
-使用 ImportProblem ，上传 FPS 文件。
-
-使用 ExportProblem ，输入起始编号，结束编号，或题号列表，如果输入了列表，起始结束将不起作用。
-
-#### 如何更新数据库结构？
-
-系统升级中，有对数据库的修改，这些修改不能通过 SVN 实现自动更新，如果发现升级 `web/core` 代码后系统报错，可以执行  `update database` 操作，进行数据库升级。因为脚本中有测试代码，所以重复执行不会造成影响。
-
-#### 如何下载新题目？
-
-+ 访问 `FreeProblemSet` ，查看 `Downloads` 列表。<https://github.com/zhblue/freeproblemset/>
-+ 访问 [TK题库](http://tk.hustoj.com/) 下载题目
-
-
-#### 如何让判题程序忽略行尾的空白字符？
-
-在 `judge_client.cc` 头部增加宏定义 `IGNORE_ESOL` 。
-
-#### 如何上传多组数据？
- 
-加好题目后在题目列表找 `TestData` ，点击上传。主文件名一样的 `*.in` `*.out`，如 `test1.in` `test1.out`
-
-#### 无法正常判题，一直 `pending`
-
-可能是 `judged` 服务未能正常启动，执行如下命令即可。
+### 如何重启判题机/判题服务？
 ```bash
+sudo pkill -9 judged
 sudo judged
+# 或使用服务脚本
+sudo service hustoj restart
 ```
+`judged` 需要 root 身份启动以完成降权和沙箱。
 
-或者检查 `/home/judge/etc/judge.conf` 中的数据库账号配置，修正后再次重启服务器或执行 `sudo pkill -9 judged` 。
-等待一会儿再执行 `sudo judged`
+### 提交后一直 Pending？
+- 确认 `judged` 在运行：`ps aux | grep judged`；
+- 检查 `judge.conf` 的数据库地址/账号密码是否正确（`sudo /usr/bin/judge_client <sid> <runid> /home/judge debug` 可调试单次判题）；
+- 使用 Redis/HTTP 判题/UDP 时检查相关服务与端口；
+- 查看 `/home/judge/run*/log/` 与 `/var/log/hustoj/`。
 
-#### Runtime error
+### 升级后不能提交或判题？
+多为数据库结构不一致：
+1. 登录后台执行 **系统 → 更新数据库**；
+2. 或命令行执行 `mysql ... jol < /home/judge/src/install/update.sql`；
+3. 老版本遗留的 `'0000-00-00'` 等非法日期会导致 MySQL 报错，需先清理；
+4. 重新编译 `core`（`cd /home/judge/src/core && sudo bash make.sh`）并重启 `judged`。
 
-若出现 `Runtime Error:[ERROR] A Not allowed system call: runid:10735 CALLID:20` 时，编辑 `okcalls64.h` 或 `okcalls32.h`（取决于您使用的 `Linux`  版本 `uname -a` 出现 `x64` 字样则 `64` 位，`i686` 字样则 `32` 位），在对应的语言数组里增加内容。如 `C` 或 `C++` ：
-
-```cpp
-int LANG_CV[256] = { 85, 8,140, SYS_time, SYS_read, SYS_uname, SYS_write, SYS_open,
-SYS_close, SYS_execve, SYS_access, SYS_brk, SYS_munmap, SYS_mprotect, SYS_mmap2,
-SYS_fstat64, SYS_set_thread_area, 252, 0 };
-```
-
-将上述报错中 `CALLID:` 后的数字，增加到数组中非末尾的位置，如果这个数字是0，请加在首位。
-
-```cpp
-int LANG_CV[256] = { 20, 85, 8,140, SYS_time, SYS_read, SYS_uname, SYS_write,
-SYS_open,SYS_close, SYS_execve, SYS_access, SYS_brk, SYS_munmap,
-SYS_mprotect,SYS_mmap2, SYS_fstat64, SYS_set_thread_area, 252, 0 };
-```
-
-修改完成，重新在 `core` 目录执行 `sudo ./make.sh` 然后重新测试，如果发现再次出现类似错误，请留意 `CALLID` 数字变化，重复上述步骤直至问题消失。
-
-#### Ubuntu 下 `Apache2` 报错（针对旧版本，新版本使用 `nginx`）
-
-Ubuntu 环境，当 `apache2` 重启提示时：
-
-```
-* Starting web server apache2
-
-apache2: Could not reliably determine the server's fully qualified domain name,
-
-... waiting apache2: Could not reliably determine the server's fully qualified domain
-name, using 127.0.1.1 for ServerName
-```
-
-解决的方法是：
-
+### 如何升级 / 修复被改坏的代码？
 ```bash
-sudo vim /etc/apache2/sites-available/default
+sudo bash /home/judge/src/install/fixing.sh
 ```
+从 `dl.hustoj.com` 下载最新包并合并 `db_info.inc.php`，旧代码会保留在 `/home/judge/src/old.<时间>`。详见 [升级](/Update)。
 
-打开 `default` 文件后，在 `default` 文件顶端加入：`ServerName 127.0.0.1`
+### 如何修改配置（db_info.inc.php）？
+可直接编辑 `/home/judge/src/web/include/db_info.inc.php`（改前备份），或由管理员在后台 **系统 → 设置** 修改白名单项。注意分号/引号，语法错误会导致全站空白。完整配置见 [Web 配置项参考](/ConfigWeb)。
 
-重启 `apache2` 就不会提示上述错误了。
+### 如何修改默认字体大小 / 界面样式？
+模板与 CSS 位于 `/home/judge/src/web/template/<模板名>/`，默认模板为 `syzoj`。可在 `$OJ_TEMPLATE` 切换模板（见 [界面模板与主题](/Templates)），或修改模板目录中的 CSS/页面文件。
+
+### 如何启用验证码？
+`$OJ_VCODE=true`。注意启用后 HTTP 判题账号登录会受影响。
+
+### 如何关闭注册 / 限制注册？
+```php
+static $OJ_REGISTER=false;          // 关闭自主注册
+static $OJ_REG_NEED_CONFIRM=true;   // 新注册需审核
+static $OJ_REG_SPEED=60;            // 每 IP 每小时最多注册数，0 不限
+```
+关闭注册后可用后台“比赛队帐号生成器”（`admin/team_generate.php` / `team_generate2.php`）批量生成账号，或用 CSV 批量导入（见 [批量导入格式](/ImportFormats)）。
+
+### 如何导入用户？
+后台 **用户 → 导入** 上传 CSV（模板 `admin/users.csv`，列：学号、姓名、密码、学校、邮箱、班级、有效期），支持 UTF-8/GBK，也支持 zip 批量。详见 [批量导入格式](/ImportFormats)。
+
+### 用户密码如何存储/重置？
+密码使用 `pwGen()`：`base64(sha1(md5(password).salt).salt)`。管理员后台 **用户 → 修改密码**（`admin/changepass.php`）可重置。登录尝试记录在 `loginlog`（`password` 字段记录尝试值以便审计）。
+
+### 如何设置题目分值/给测试数据打分？
+- 测试点分数：文件名可包含 `[分数]`，如 `testA[30].in` / `testA[30].out` 得 30 分，未写默认 10 分，汇总写入 `pass_rate`。
+- 题目积分：`problem.coin`（后台编辑题目时可设），用户首次 AC 时 `firstAC` 触发器加 `users.coin_earned`。见 [积分系统](/Coin)。
+
+### 比赛后题目看不见了 / 如何让比赛题目在练习中可见？
+- 比赛进行期间，比赛题目不会出现在练习列表，防止泄题。
+- 私有比赛（`private=1` 或 `3`）的题目默认不会出现在练习列表（即使比赛结束）；若希望赛后公开可做，把比赛 `private` 改为 `0`（后台编辑比赛）或配合 `$OJ_FREE_PRACTICE=true`（自由练习，不受比赛/作业用题限制）。
+- 若比赛勾选了 `contest_type` 的 bit6（64，禁止补题），则结束后也不允许补题。
+
+### 关于 NOIP/OI 赛制
+- `judge.conf`：`OJ_OI_MODE=1`（逐点判完，不因单点 WA 停止）；
+- `db_info.inc.php`：`$OJ_MARK="mark"`（非 AC 显示得分而非错误比率）、`$OJ_OI_1_SOLUTION_ONLY=true`（仅保留最后一次提交）；
+- 比赛标题包含 `noip`（`$OJ_NOIP_KEYWORD` 可改）或勾选 `contest_type` 的 NOIP 相关位时，赛中不显示结果，详情见 [考试与现场赛模式](/ExamMode)。
+
+### 如何封榜？
+设置 `$OJ_RANK_LOCK_PERCENT`（如 0.2 表示最后 20% 时间封榜）与 `$OJ_RANK_LOCK_DELAY`（赛后封榜持续秒数）。
+
+### 如何启用查重？
+1. `judge.conf`：`OJ_SIM_ENABLE=1` 并重启 `judged`；
+2. `db_info.inc.php`：`$OJ_SIM=true`。
+只在不同账号之间比对，自己抄自己不计；拥有 `source_browser` 权限者可看具体相似度与代码对比。
+
+### 为什么题目默认不可见？
+新题默认 `problem.defunct='Y'`（后台列表显示红色 `Y`，旧称 Reserved），确认数据无误后在题目列表点击该标记切换为 `N`（Available）即可；比赛题目会自动按比赛可见性开放。
+
+### 如何上传多组测试数据？
+题目添加后可在后台题目列表/编辑页上传，或直接通过 sftp 传到 `/home/judge/data/<题号>/`；命名规则为同主文件名成对的 `*.in`、`*.out`（大样例可放 `sample.zip`）。注意目录权限（见下）。
+
+### 添加题目时警告 / 数据目录无法写入
+需要让 Web 用户可写数据目录，例如 Ubuntu 下：
 ```bash
-sudo /etc/init.d/apache2 restart
+sudo chgrp www-data -R /home/judge/data
+sudo chmod g+rw -R /home/judge/data
 ```
+或按当前系统 Web 用户（`www-data`/`nginx`/`www`）调整属主。
 
-#### 页面总是需要刷新才能显示
+### 后台导入题目失败
+1. 用浏览器或 `xmllint` 检查 XML 语法，按提示行号修正；
+2. 超过上传限制时拆分成多个文件，或压缩为 zip 上传（ZIP 内放 `.xml`）；
+3. 修改 php.ini 中的 `upload_max_filesize`、`post_max_size`、`memory_limit`、`max_execution_time` 并重启 php-fpm；nginx 同时检查 `client_max_body_size`；
+4. 确认 `$OJ_DATA` 与 `web/upload` 可写（导入页面会检测并提示）。
 
-如果您使用的是 `ie6` 浏览器，请禁用服务器上的 `deflate` 模块。
+### 如何配置 HTTP 判题？
+1. 注册判题账号（如 `judger1`），管理员在后台给它添加 `http_judge` 权限；
+2. 判题机 `judge.conf` 配置：
+   ```conf
+   OJ_HTTP_JUDGE=1
+   OJ_HTTP_BASEURL=http://OJ地址/
+   OJ_HTTP_APIPATH=/admin/problem_judge.php
+   OJ_HTTP_LOGINPATH=/login.php
+   OJ_HTTP_USERNAME=judger1
+   OJ_HTTP_PASSWORD=密码
+   OJ_HTTP_DOWNLOAD=1
+   ```
+3. 关闭验证码 `$OJ_VCODE=false`（或确保账号可登录）；
+4. 重启判题机。详见 [建立分布式判题系统](/MultiJudge)。
 
+### 如何启用 Redis 队列？
+`db_info.inc.php` 设 `$OJ_REDIS=true` 及 `$OJ_REDISSERVER/PORT/QNAME`；若 Redis 同时作为 PHP Session 存储，请运行 `install/secure-redis.sh` 设置密码并只监听本机。详见 [判题队列与调度](/JudgeQueue)。
+
+### 如何启用 AI 辅助？
+选择 `aiapi/` 下的适配器并填写 API Key，设置 `$OJ_AI_API_URL`，配置定时任务执行 `php /home/judge/src/web/cron.php`。详见 [AI 辅助功能](/AI)。
+
+### 如何配置邮件（SMTP）？
+修改 `db_info.inc.php` 中的 `$SMTP_SERVER`、`$SMTP_PORT`、`$SMTP_USER`、`$SMTP_PASS`（邮箱授权码，不是登录密码），并设置 `$OJ_ADMIN` 管理员邮箱。可用于激活账号、找回密码、权限变更告警。
+
+### 如何显示 MathJax 公式？
+`$OJ_MATHJAX=true`。用户需要能访问 MathJax CDN，内网环境可自建镜像并修改模板中的脚本地址。
+
+### 如何只允许管理员注册 / 账户到期？
+注册开关见上；账户有效期字段 `expiry_date` 可在后台用户列表或批量导入 CSV 中设置，过期无法登录。
+
+### 如何防止一个账号多人共用 / 固定 IP？
+`$OJ_LIMIT_TO_1_IP=true`（默认开启）限制同一账号同一时刻只能在一个 IP 登录；考试模式 `$OJ_EXAM_CONTEST_ID` 下开赛后锁定首次/最后登录 IP，换机需管理员在后台“指定登录IP”修改。
+
+### 判题机 CPU 太快，暴力也能过，如何让时间限制更严格？
+调大 `judge.conf` 的 `OJ_CPU_COMPENSATION`（默认 1.0）。最高可设 100（1ms 数据计为 100ms）。安装脚本会根据 CPU bogomips 初始化该值。
+
+### 如何忽略行尾空白 / 严格比较空格？
+`judge.conf` 的 `OJ_IGNORE_ESOL=1` 忽略行尾空白（默认）；设为 `0` 则更严格，行尾空格差异会判 Presentation Error。
+
+### 调整对比信息显示？
+`judge.conf`：`OJ_FULL_DIFF`（0-3）控制 WA 对比输出级别；`$OJ_SHOW_DIFF=true` 控制页面是否显示 WA 对比；`$OJ_RAW_TEXT_DIFF=1` 显示选择填空正确答案。
+
+### 随机 CE / 编译不稳定
+- 检查 `OJ_RUNNING` 与 `run0..runN` 目录数量是否一致，目录属主 `judge`、权限 700；
+- 确认磁盘空间充足、`/home/judge` 权限正确；
+- 检查 `OJ_COMPILE_CHROOT` 是否与系统/Docker 环境兼容（部分环境需设为 0）；
+- 必要时查看 `runX/log/` 下的编译日志。
+
+### Runtime Error: `A Not allowed system call: ... CALLID:20`
+说明程序用到了系统调用白名单外的调用。编辑 `core/judge_client/okcalls64.h` 或 `okcalls32.h`（按 `uname -m`），在对应语言数组（如 `LANG_CV`）中加入该 CALLID（0 需加在首位），然后重新编译：
 ```bash
-sudo rm /etc/apache2/mods-enabled/deflate.* 
-sudo /etc/init.d/apache2 restart
+cd /home/judge/src/core && sudo bash make.sh
+```
+重启 `judged` 后重判。可参考 [知乎说明](https://zhuanlan.zhihu.com/p/24498599)。
+
+### Java 总是 CE/RE？
+确认使用受支持的 OpenJDK/Sun JDK，并检查 `judge.conf` 的 `OJ_JAVA_TIME_BONUS`、`OJ_JAVA_MEMORY_BONUS`、`OJ_JAVA_XMS`、`OJ_JAVA_XMX`；安装脚本默认安装的 JDK 版本请与判题镜像保持一致。
+
+### 如何使用 Docker / Podman 判题？
+运行 `sudo bash /home/judge/src/install/docker.sh` 或 `podman.sh`，脚本会构建镜像并设置 `OJ_USE_DOCKER=1`、`OJ_PYTHON_FREE=1`、`OJ_DOCKER_PATH`。详见 [容器与 Kubernetes 部署](/Docker)。
+
+### 如何查看某个文件在哪？
+```bash
+sudo find /home/judge -name "文件名"
 ```
 
-21．添加题目时出现 `warning/` 题目目录下数据没有自动生成
+### 如何启用 NOI Linux 2.0 模拟器？
+`template/menu.php` 在 `$OJ_FRIENDLY_LEVEL >= 0` 时自动显示入口 `noilinux.html`；自测接口 `service.php` 默认禁用（返回 404），需手工启用并配置 `service_port` 权限，详见 [NOI Linux 模拟器](/NoiLinux)。
 
-需要修改系统 `php.ini` ，给予 `php` 操作数据目录的权限。以下是推荐修改的设置。
+### 如何启用 SSL/HTTPS？
+```bash
+sudo bash /home/judge/src/install/install-ssl.sh your.domain.com
 ```
-sudo gedit /etc/php5/apache2/php.ini open_basedir=/home/judge/data:/var/www/JudgeOnline:/tmp
-```
+详见 [安全加固](/Security)。
 
-```ini
-max_execution_time = 300    
-; Maximum execution time of each script, in seconds
-max_input_time = 600 
-memory_limit = 128M 
-; Maximum amount of memory a script may consume
-post_max_size = 64M 
-upload_tmp_dir =/tmp 
-upload_max_filesize = 64M
-```
-重启 `Apache` 即可。
+### 忘记管理员密码 / 管理员不能看别人代码？
+- 忘记密码可用 `mysql.sh` 进入数据库，或让管理员用后台“修改密码”重置；
+- 管理员查看任意源码/查重需要 `source_browser` 权限，在后台 **用户 → 权限 → 添加** 授予（`admin` 默认可能已有）。
 
-#### 添加的题目普通用户看不到
+### 页面总是需要刷新才显示（旧浏览器）
+现代浏览器已少见。若使用老旧 IE，可尝试改用现代浏览器或 `bs3` 模板。
 
-题目默认为删除状态，只有管理员能访问，当管理员确认题目没有问题后，可以点击 `ProblemList` 中的 `Resume` 启用题目。
+### 使用 HUSTOJ 要花多少钱？
+HUSTOJ 是 GPL 开源项目，可免费使用；第三方 AI 接口、云服务器、短信等外部服务可能产生费用。
 
-#### Java 总是CE/RE
+### 如何下载题库？
+- [FreeProblemSet 样例](https://github.com/zhblue/freeproblemset/)
+- [TK 题库](http://tk.hustoj.com/) 免费专区
+- 导入格式见 [FPS 格式解析](/FPS) 与 [批量导入格式](/ImportFormats)。
 
-目前只支持 `sun` 原版 `jdk` 和 `openjdk`，其他 `jdk` 暂不能保证支持。
-
-#### 管理员不能查看别人的源码
-
-请给自己增加 `source_browser` 权限。
-
-#### fckeditor 上传的图片在题目中无法显示
-
-如果 `web` 安装位置不在 `/JudgeOnline` ，需要手工修改 `/fckeditor/editor/filemanager/connectors/php/config.php` 的第 37 行： `$Config['UserFilesPath'] ='/JudgeOnline/upload/'.date("Ym")."/" ;` 将 `JudgeOnline` 修改为对应的 `OJ web` 路径，如 `oj`。
-
-
+### 从哪里获取更多帮助？
+- GitHub Issues：<https://github.com/zhblue/hustoj/issues>
+- 官方 QQ 群：23361372（群共享有题库与工具）
+- 项目 Wiki：<https://github.com/zhblue/hustoj/tree/master/wiki>
+- 需求与规格详表：[HUSTOJ 需求与设计规格](/HUSTOJ-需求与设计规格)

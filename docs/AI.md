@@ -1,0 +1,82 @@
+# AI 辅助功能
+
+HUSTOJ 内置了一套可插拔的 AI 辅助功能，覆盖编译/运行错误解析、题面解答提示、代码生成、题目推荐、题目分类标签、公告生成、测试数据/标程辅助以及管理员自然语言查库等场景。相关代码位于 `web/aiapi/`，数据表为 `openai_task_queue` 和 `solution_ai_answer`。
+
+## 1. 架构概览
+
+```
+页面（reinfo/ceinfo/problem/submitpage/...）
+   │  require $OJ_AI_API_URL（如 aiapi/qwen.php）
+   ▼
+aiapi/common.php  ──► 写入 openai_task_queue（status=0）──► trigger_judge(任务id)
+                                                             │
+                              CLI: php cron.php（=aiapi/cron.php 循环处理）
+                                 │  调用适配器中的 $url / $apiKey / $models
+                                 ▼
+                        写回 response_body（status=2）/ 失败 status=3
+                                 │
+页面 JS 轮询 aiapi/ajax.php?id=<任务id> 取结果展示
+```
+
+- **任务类型 `task_type`**：记录发起页面名（`reinfo.php`、`ceinfo.php`、`submitpage.php`、`phpfm.php`、`problem_list.php`、`problem.php`、`news_add_page.php` 等）。
+- **任务状态 `status`**：`0` 待处理、`1` 处理中、`2` 已完成、`3` 失败。
+- `aiapi/common.php` 会做短时间去重（同一用户/任务类型/提交/题目 1 分钟内未完成任务直接返回旧 id），并通过 `trigger_judge($insert_id)` 发送 UDP 通知。
+- `aiapi/cron.php` 只能由 CLI 运行：会回收卡在 `status=1` 超过 2 分钟的孤儿任务，单轮最多处理 1000 个任务，遇到网络错误会把任务重置为 `0`，HTTP/JSON 异常记为失败。Web 根目录的 `cron.php` 会 `chdir` 到 `aiapi` 并引入它，同时处理 Remote Judge。
+
+## 2. 启用步骤
+
+1. 选择适配器文件（`aiapi/` 目录）：
+   `demo.php`、`qwen.php`、`deepseek.php`、`bigmodel.php`、`hy.php`、`hf.php`、`mimo.php`、`slm.php`、`yuanqi.php`、`github.php`、`blossom.php`、`myproxy.php`。
+2. 打开对应文件，填写 `$url`、`$apiKey`、`$models`（可多个，随机选择），必要时调整 `$temperature`、`$timeout`。接口按 OpenAI Chat Completions 兼容格式请求（`messages` 结构）。
+3. 在 `include/db_info.inc.php` 中设置 `$OJ_AI_API_URL` 指向该文件，例如：
+
+```php
+static $OJ_AI_API_URL = "aiapi/qwen.php";
+static $OJ_AI_API_PRICE = 1;   // 每次运行错误 AI 答疑扣减的积分
+```
+
+4. 配置定时任务执行队列处理器（必须使用 CLI，PHP-CLI 需能访问数据库与适配器）：
+
+```cron
+* * * * * /usr/bin/php /home/judge/src/web/cron.php >/dev/null 2>&1
+```
+
+5. 检查 `openai_task_queue` 表是否存在（升级后可在后台执行“更新数据库”，`update_db.php` 包含建表与 `problem_id` 字段迁移）。
+
+> 提醒：AI 调用可能产生第三方 API 费用；`demo.php` 使用远程代理地址且需要自备 key，仅用于演示。不要把 `apiKey` 泄露到公开仓库或可被 Web 访问的日志中。
+
+## 3. 页面入口
+
+| 页面/功能 | 说明 |
+|---|---|
+| `reinfo.php`（运行错误） | 解析 RE 原因，按钮显示需支付 `$OJ_AI_API_PRICE` 积分；任务完成后在 `aiapi/cron.php` 中扣减 `users.coin_spent` |
+| `ceinfo.php`（编译错误） | 解析编译错误；同样受考试模式限制 |
+| `problem.php` | 题目页解题思路/提示类问答 |
+| `submitpage.php` | 代码生成/补全辅助 |
+| `recommend.php` | 题目推荐；通过 `recommend_ai_history_text()` 读取用户历史 AI 答疑摘要（仅 `reinfo.php` / `ceinfo.php` 完成任务，去重、截断后拼入 prompt） |
+| `admin/problem_list.php` | 题目分类标签生成（需要 `tag_adder` 或相关权限，结果写回 `problem.source`） |
+| `admin/problem_add_page.php` | 出题辅助 |
+| `admin/phpfm.php` | 测试数据/标程生成辅助 |
+| `admin/news_add_page.php` / `news_edit.php` | 生成公告标题/内容（使用 `aiapi/news.md` 等提示词模板） |
+| `admin/aidba.php` | 管理员/教师用自然语言查询数据库，AI 基于 `install/db.sql` 生成 SQL 并以表格展示（不显示密码列） |
+
+提示词模板文件：`aiapi/problem.md`、`news.md`、`title.md`、`genpy.md` 等，可按需修改。
+
+## 4. 开关与考试限制
+
+- `$OJ_AI_HTML`：可填写一段 HTML（如外链 AI 对话），非 false 时在页面展示入口。
+- `$OJ_AINO`：开启 AI 防作弊提示。
+- **考试/现场赛**：`reinfo.php`、`ceinfo.php` 在检测到比赛锁定时会把 `$OJ_AI_API_URL` 置为 `false`，不提供 AI 解析；比赛 `contest_type` 的 bit8（256）表示“禁止 AI 求助”，会显示对应锁定提示；`sharecodelist` 等在考试/现场赛期间整体不可用。
+- 管理员可在 `admin/settings.php` 中查看/修改部分 AI 相关设置（`$OJ_AI_HTML` 等受保护项只能手工编辑）。
+
+## 5. 数据库
+
+- `openai_task_queue`：`id`、`user_id`、`task_type`、`solution_id`、`problem_id`、`request_body`（OpenAI 请求 JSON）、`status`、`response_body`、`error_message`、`create_date`、`update_date`，索引 `idx_status_create(status, create_date)`、`idx_user_status(user_id, status)`。
+- `solution_ai_answer`：`solution_id` 主键，`answer` 为生成的解析文本（也用于回填到错误详情页）。
+
+## 6. 常见问题
+
+- **一直显示 waiting / 无结果**：确认 `$OJ_AI_API_URL` 指向的文件能加载、`aiapi/cron.php` 定时任务在跑、`openai_task_queue` 有 `status=0` 的任务；`aiapi/ajax.php` 在任务未完成时会尝试 `trigger_judge($id)`。
+- **HTTP 错误/失败**：`response_body` 为空、`error_message` 有 HTTP 状态与响应片段、`status=3`，多为 key 无效、余额不足、模型名错误或网络不通。
+- **积分未扣**：当前仅 `task_type=reinfo.php` 的完成任务会累加 `coin_spent`；其他页面的扣费逻辑以各页面/模板实现为准。
+- **权限**：普通 AI 解析要求登录会话；`admin/aidba.php` 限 `administrator`/`problem_editor`/`contest_creator`/`tag_adder`。
