@@ -15,6 +15,7 @@ const DB_NAME = process.env.DB_NAME || 'jol';
 
 function baseArgs() {
   const args = [`-h${DB_HOST}`, `-P${DB_PORT}`, `-u${DB_USER}`, '--default-character-set=utf8mb4'];
+  if (process.env.MYSQL_SKIP_SSL === '1') args.push('--skip-ssl');
   if (DB_PASS) args.push(`-p${DB_PASS}`);
   args.push(DB_NAME);
   return args;

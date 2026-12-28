@@ -2588,8 +2588,11 @@ function et($tag){
     $cat['Seconds'] = 'seg';
     $cat['ErrorReport'] = 'Informe d`error';
 
+    if (!is_string($lang) || !preg_match('/^[a-z0-9]+$/', $lang)) $lang = 'en';
     $lang_ = $$lang;
-    if (isset($lang_[$tag])) return html_encode($lang_[$tag]);
+    if (is_array($lang_)) {
+        if (isset($lang_[$tag])) return html_encode($lang_[$tag]);
+    }
     //else return "[$tag]"; // So we can know what is missing
     return $en[$tag];
 }
@@ -4809,6 +4812,8 @@ function config_form(){
         break;
         case 2:
             $reload = false;
+            $allowed_langs = array('cat','nl','en','fr1','fr2','fr3','de1','de2','de3','it1','it2','it3','it4','kr','pt','es','ru','tr');
+            if (!in_array($newlang, $allowed_langs, true)) $newlang = $cfg->data['lang'];
             if ($cfg->data['lang'] != $newlang){
                 $cfg->data['lang'] = $newlang;
                 $lang = $newlang;
@@ -6001,7 +6006,7 @@ class bzip_file extends tar_file
         {
             $Pwd = getcwd();
             chdir($this->options['basedir']);
-            if($fp = bzopen($this->options['name'],"wb"))
+            if(function_exists('bzopen') && ($fp = @bzopen($this->options['name'],"w")))
             {
                 fseek($this->archive,0);
                 while($temp = fread($this->archive,1048576))
@@ -6028,7 +6033,12 @@ class bzip_file extends tar_file
 
     function open_archive()
     {
-        return @bzopen($this->options['name'],"rb");
+        if(!function_exists('bzopen')) return false;
+        try {
+            return @bzopen($this->options['name'],"r");
+        } catch (Throwable $e) {
+            return false;
+        }
     }
 }
 

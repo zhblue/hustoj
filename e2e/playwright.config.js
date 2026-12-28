@@ -3,6 +3,9 @@ const { defineConfig } = require('@playwright/test');
 const path = require('path');
 
 const authDir = process.env.AUTH_DIR || path.join(__dirname, '.auth');
+// Local Windows runs default to the installed Edge; CI (and other non-CI Linux
+// runs) use the Chromium build installed by `npx playwright install chromium`.
+const channel = process.env.PW_CHANNEL || (process.env.CI ? '' : 'msedge');
 
 module.exports = defineConfig({
   testDir: './tests',
@@ -16,12 +19,13 @@ module.exports = defineConfig({
     ['list'],
     ['json', { outputFile: path.join(__dirname, 'test-results', 'results.json') }],
     ['html', { outputFolder: path.join(__dirname, 'test-results', 'html'), open: 'never' }],
+    ...(process.env.CI ? [['github']] : []),
   ],
   globalSetup: require.resolve('./helpers/global-setup.js'),
   use: {
     baseURL: process.env.BASE_URL || 'http://127.0.0.1:8080',
     browserName: 'chromium',
-    channel: process.env.PW_CHANNEL || 'msedge',
+    ...(channel ? { channel } : {}),
     headless: true,
     viewport: { width: 1366, height: 900 },
     locale: 'zh-CN',

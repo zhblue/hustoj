@@ -78,7 +78,7 @@ function mkpta($pid,$prepends,$node) {
 function import_dir($json) {
   global $OJ_DATA,$OJ_REDIS,$OJ_REDISSERVER,$OJ_REDISPORT,$OJ_REDISQNAME,$domain,$DOMAIN;
   $qduoj_problem=json_decode($json);
-  echo( $qduoj_problem->{'problem'}->{'title'})."<br>";
+  echo htmlspecialchars((string)($qduoj_problem->{'problem'}->{'title'} ?? ''), ENT_QUOTES, 'UTF-8')."<br>";
 
     $title = $qduoj_problem->{'problem'}->{'title'};
 
@@ -208,7 +208,7 @@ else {
             $endtime=date("Y-m-d H:i",time()+3600);
             $description = "Offline contest imported by ".$user_id;
             $cid = pdo_query($sql,$title,$starttime,$endtime,0,0,$description,"",$user_id) ;
-            echo " $MSG_OFFLINE $MSG_CONTEST - $MSG_IMPORT $title:".$cid."<br>";
+            echo " $MSG_OFFLINE $MSG_CONTEST - $MSG_IMPORT ".htmlspecialchars((string)$title, ENT_QUOTES, 'UTF-8').":".$cid."<br>";
             $plist="";
             $i_inner=0;				
             $sql_1 = "INSERT INTO `contest_problem`(`contest_id`,`problem_id`,`num`) VALUES (?,?,?)";
@@ -260,7 +260,7 @@ else {
               $sql = "INSERT INTO `source_code_user`(`solution_id`,`source`) VALUES(?,?)";
               $ret=pdo_query($sql, $insert_id, $file_content);
               if($ret<0){  //fail safe 大概率没用了，以后可能会删除
-                echo "<h3> $student - $problem</h3> - 非法字符，提交失败<br>  ";
+                echo "<h3> ".htmlspecialchars((string)$student, ENT_QUOTES, 'UTF-8')." - ".htmlspecialchars((string)$problem, ENT_QUOTES, 'UTF-8')."</h3> - 非法字符，提交失败<br>  ";
                 echo " - 尝试转码 <br>  ";
                 $file_content=mb_convert_encoding($file_content, "utf8", "gbk");
                 $sql = "INSERT INTO `source_code`(`solution_id`,`source`) VALUES(?,?)";

@@ -221,8 +221,12 @@ if(isset($_POST['update_solution'])){
 	}
 	closedir($dir);
 }else if(isset($_POST['gettestdata'])){
-	$file=$_POST['filename'];  
-    echo file_get_contents($OJ_DATA.'/'.$file);     
+	$file = str_replace(chr(92), '/', (string)($_POST['filename'] ?? ''));
+    if ($file === '' || strpos($file, chr(0)) !== false || strpos($file, '/') === 0 || preg_match('#(^|/)[.][.](/|$)#', $file)) exit(1);
+    $base = realpath($OJ_DATA);
+    $target = realpath($OJ_DATA . '/' . $file);
+    if ($base === false || $target === false || strpos($target, $base . DIRECTORY_SEPARATOR) !== 0 || !is_file($target)) exit(1);
+    echo file_get_contents($target);
 }else{
 ?>
 

@@ -5,7 +5,24 @@ if (class_exists('Pdo\Mysql')) {
 } else {
     define('OJ_MYSQL_ATTR_INIT_COMMAND', PDO::MYSQL_ATTR_INIT_COMMAND);
 }
+function rdo_sql_is_readonly($sql){
+    if (!is_string($sql)) return false;
+    $sql = trim($sql);
+    if ($sql === '' || strpos($sql, "\0") !== false) return false;
+    // 仅允许单条只读语句：去掉末尾分号后不允许再出现分号
+    $body = rtrim($sql, " \t\r\n;");
+    if ($body === '' || strpos($body, ';') !== false) return false;
+    // 语句首关键字白名单
+    if (!preg_match('/^(select|show|describe|desc|explain|with)\b/i', $body)) return false;
+    // 拒绝注释，防止 /*!...*/、-- 等绕过关键字检查
+    if (strpos($body, '/*') !== false || strpos($body, '*/') !== false || preg_match('/(^|\s)--/', $body) || strpos($body, '#') !== false) return false;
+    // 拒绝写操作、文件读写、锁、延迟函数、系统库与敏感列
+    $blocked = '/(\binsert\s+into\b|\bupdate\b|\bdelete\b|\breplace\s+into\b|\balter\b|\bdrop\b|\bcreate\b|\btruncate\b|\bgrant\b|\brevoke\b|\brename\s+table\b|\bcall\b|\bdo\b|\bhandler\b|\bload\s+(data|xml)\b|\bload_file\s*\(|\binto\s+(outfile|dumpfile)\b|\bfor\s+update\b|\block\s+in\s+share\s+mode\b|\bsleep\s*\(|\bbenchmark\s*\(|\bget_lock\s*\(|\bmysql\s*\.|\bpassword\b|\bpasswd\b|\bauthentication_string\b)/i';
+    if (preg_match($blocked, $body)) return false;
+    return true;
+}
 function rdo_query($sql){
+    if (!rdo_sql_is_readonly($sql)) return -1; // 只允许只读查询，拒绝写操作/敏感字段/多语句
     $query_start_time=microtime(true);
     $num_args = func_num_args();
     $args = func_get_args();       //获得传入的所有参数的数组
@@ -44,7 +61,7 @@ $pdoOptionsRo = array(
 	    $sth->execute($args);
 	    $result=array();
 	    if(stripos($sql,"select") === 0){
-		$result=$sth->fetchAll();
+		$result=$sth->fetchAll(PDO::FETCH_ASSOC);
 	    }else if(stripos($sql,"insert") === 0){
 		$result=$db_ro_h->lastInsertId();
 	    }else{

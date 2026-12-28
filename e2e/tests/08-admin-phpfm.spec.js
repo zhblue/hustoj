@@ -105,6 +105,27 @@ function restorePhpfm() {
   }
 }
 
+// Linux 上 chmod 测试可能把目录/文件改成只读甚至去掉执行位，
+// 直接 rmSync 会 EACCES；这里先递归恢复权限再删。
+function forceRm(target) {
+  let st;
+  try {
+    st = fs.lstatSync(target);
+  } catch (e) {
+    return;
+  }
+  if (st.isDirectory()) {
+    try { fs.chmodSync(target, 0o755); } catch (e) {}
+    let names = [];
+    try { names = fs.readdirSync(target); } catch (e) {}
+    for (const name of names) forceRm(path.join(target, name));
+    try { fs.rmSync(target, { recursive: true, force: true }); } catch (e) {}
+  } else {
+    try { fs.chmodSync(target, 0o644); } catch (e) {}
+    try { fs.rmSync(target, { force: true }); } catch (e) {}
+  }
+}
+
 test.describe('admin phpfm', () => {
   test.beforeAll(() => {
     resetDatabase();
@@ -112,7 +133,7 @@ test.describe('admin phpfm', () => {
     savedPhpfm = fs.readFileSync(PHPFM_FILE);
 
     for (const dir of [DATA, DATA2]) {
-      fs.rmSync(dir, { recursive: true, force: true });
+      forceRm(dir);
     }
     fs.mkdirSync(DATA, { recursive: true });
     fs.mkdirSync(DATA2, { recursive: true });
@@ -157,7 +178,7 @@ test.describe('admin phpfm', () => {
   test.afterAll(() => {
     restorePhpfm();
     for (const dir of [DATA, DATA2]) {
-      try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* ignore */ }
+      forceRm(dir);
     }
     try {
       exec('DELETE FROM problem WHERE problem_id IN (9500,9501); DELETE FROM solution WHERE problem_id=-9500;');
@@ -525,6 +546,9 @@ test.describe('admin phpfm', () => {
       ok(r, 'move empty dest');
 
       // action=9 chmod (both leading 0 and 1 branches, file + dir selections)
+      // 用一个专用目录测试 chmod：Linux 上目录被改成 0644 后会失去执行位，
+      // 不能再把 sub 这样的公共目录改坏，否则后续上传/清理都会 EACCES。
+      mkdirp('chmod_dir');
       r = await fmPost(ctx, Q({ frame: '3' }), {
         action: '9',
         chmod_arg: '0644',
@@ -535,9 +559,10 @@ test.describe('admin phpfm', () => {
         action: '9',
         chmod_arg: '1644',
         selected_file_list: '1.in',
-        selected_dir_list: 'sub',
+        selected_dir_list: 'chmod_dir',
       });
       ok(r, 'chmod 1644');
+      forceRm(dp('chmod_dir'));
       r = await fmPost(ctx, Q({ frame: '3' }), { action: '9', chmod_arg: '644', selected_file_list: '1.in' });
       ok(r, 'chmod wrong length');
 

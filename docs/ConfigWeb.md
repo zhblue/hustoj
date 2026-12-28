@@ -4,7 +4,7 @@
 
 > 提示：后台 **系统 → 设置（admin/settings.php）** 可以在线修改其中一部分白名单配置项。数据库账号、`$OJ_DATA`、`$SMTP_PASS`、`$OJ_ADMIN`、`$OJ_RANK_HIDDEN`、`$OJ_LOGIN_MOD`、第三方登录密钥、`$OJ_BG`、`$OJ_CDN_URL`、`$OJ_AI_HTML`、`$OJ_FANCY_MP3`、`$OJ_UDPSERVER`、`$OJ_JUDGE_HUB_PATH` 等受保护项只能手工编辑文件。
 >
-> 文件末尾还会尝试加载站点根目录外的 `global.php`；若存在，其中的变量会覆盖此文件中的同名设置。
+> 文件末尾还会尝试加载站点根目录外的 `global.php`；若存在，其中的变量会覆盖此文件中的同名设置。可复制仓库根目录的 `global.sample.php` 作为模板（该模板仅含占位示例值，不含任何真实凭据；真实的 `global.php` 已被 `.gitignore` 忽略）。
 
 ## 1. 数据库与站点
 

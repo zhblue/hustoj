@@ -705,7 +705,7 @@ test.describe('deep branch coverage round 2', () => {
       const madeCache = !fs.existsSync(cacheDir);
       if (madeCache) fs.mkdirSync(cacheDir);
       const uri = '/contestrank2.php?cid=1001';
-      const sid = crypto.createHash('md5').update('HUSTOJ' + '127.0.0.1:8080' + uri).digest('hex');
+      const sid = crypto.createHash('md5').update('HUSTOJ' + new URL(BASE_URL).host + uri).digest('hex');
       const cacheFile = path.join(cacheDir, `cache_${sid}.html`);
       try {
         fs.writeFileSync(cacheFile, 'E2E-FILE-CACHE');

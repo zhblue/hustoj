@@ -35,7 +35,7 @@ include("kindeditor.php");
 
 <div class="container">
   <form action='setmsg.php' method='post'>
-    <textarea name='msg' class="kindeditor" ><?php echo $msg?></textarea><br>
+    <textarea name='msg' class="kindeditor" ><?php echo htmlspecialchars($msg, ENT_QUOTES, 'UTF-8')?></textarea><br>
     <input type='hidden' name='do' value='do'>
     <center><input type='submit' value='<?php echo $MSG_SAVE?>'></center>
 <!--    <br>

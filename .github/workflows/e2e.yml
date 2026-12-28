@@ -1,0 +1,223 @@
+name: E2E Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: Playwright E2E (PHP 8.2 + MariaDB 10.6)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    services:
+      mariadb:
+        image: mariadb:10.6
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_ROOT_HOST: "%"
+          MARIADB_DATABASE: jol
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      BASE_URL: http://127.0.0.1:8080
+      OJ_DATA_DIR: /home/judge/data
+      TMPDIR: /tmp
+      TZ: Asia/Shanghai
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_USER: root
+      DB_PASS: root
+      DB_NAME: jol
+      MYSQL_BIN: mariadb
+      MYSQL_SKIP_SSL: "1"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: bcmath, curl, fileinfo, gd, mbstring, mysqli, openssl, pdo_mysql, sockets, sqlite3, xml, zip
+          coverage: none
+
+      - name: Disable optional PHP extensions absent from the reference environment
+        run: |
+          # 测试基线环境没有 php-yaml / bz2 / apcu / memcache / redis，
+          # setup-php 预装的镜像里可能带上它们（会走到真实服务连接分支而报错），
+          # 这里显式卸载以保持行为一致。
+          for ext in yaml bz2 apcu memcache memcached redis; do
+            sudo phpdismod -v 8.2 "$ext" || true
+            sudo phpdismod "$ext" || true
+          done
+          for ini in /etc/php/8.2/*/conf.d/*yaml*.ini /etc/php/8.2/*/conf.d/*bz2*.ini /etc/php/8.2/*/conf.d/*apcu*.ini /etc/php/8.2/*/conf.d/*memcache*.ini /etc/php/8.2/*/conf.d/*redis*.ini; do
+            if [ -e "$ini" ]; then sudo rm -f "$ini"; fi
+          done
+          echo "loaded: $(php -m | sort | tr '\n' ' ')"
+          # 退出码 0 表示仍有上述扩展被加载，直接报错
+          if php -r 'exit((function_exists("yaml_parse") || function_exists("bzopen") || (function_exists("apcu_enabled") && apcu_enabled()) || class_exists("Memcache") || class_exists("Memcached") || class_exists("Redis")) ? 0 : 1);'; then
+            echo "::error title=Optional extensions still loaded::$(php -m | sort | tr '\n' ' ')"
+            php --ini
+            exit 1
+          fi
+
+      - name: Install MariaDB client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mariadb-client
+          mariadb --version
+
+      - name: Create OJ data directory
+        run: |
+          sudo mkdir -p /home/judge/data
+          sudo chown -R "$USER":"$(id -gn)" /home/judge
+
+      - name: Prepare OJ_DATA fixtures
+        run: |
+          # 与本地基线数据目录一致：problem 1000 带一个大样例压缩包 sample.zip
+          mkdir -p /home/judge/data/1000 /home/judge/data/0
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('/home/judge/data/1000/sample.zip', 'w', zipfile.ZIP_STORED) as z:
+              z.writestr('1.in', '1 2\n')
+              z.writestr('1.out', '3\n')
+          with open('/home/judge/data/1000/1.sample.in', 'w') as f:
+              f.write('1 2\n')
+          PY
+          ls -la /home/judge/data/1000
+
+      - name: Initialize database schema
+        run: |
+          set +e
+          mariadb --skip-ssl -h127.0.0.1 -P3306 -uroot -proot -e "SELECT VERSION();" > "$RUNNER_TEMP/db-check.log" 2>&1
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            echo "::error title=DB connection failed::$(tr '\n' ' ' < "$RUNNER_TEMP/db-check.log" | head -c 1200)"
+            cat "$RUNNER_TEMP/db-check.log"
+            exit 1
+          fi
+          mariadb --skip-ssl -h127.0.0.1 -P3306 -uroot -proot --default-character-set=utf8mb4 < trunk/install/db.sql > "$RUNNER_TEMP/db-schema.log" 2>&1
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            echo "::error title=Schema init failed::$(tail -c 1200 "$RUNNER_TEMP/db-schema.log" | tr '\n' ' ')"
+            cat "$RUNNER_TEMP/db-schema.log"
+            exit 1
+          fi
+          # Keep MariaDB session time aligned with PHP/Node (Asia/Shanghai) without relying on container tzdata.
+          mariadb --skip-ssl -h127.0.0.1 -P3306 -uroot -proot -e "SET GLOBAL time_zone = '+08:00'; SELECT @@global.time_zone, NOW();"
+
+      - name: Write test configuration (global.php)
+        run: |
+          cat > global.php <<'PHP'
+          <?php
+          // CI-only local override consumed by trunk/web/include/db_info.inc.php.
+          $DB_HOST = '127.0.0.1';
+          $DB_RO_HOST = '127.0.0.1';
+          $DB_NAME = 'jol';
+          $DB_USER = 'root';
+          $DB_PASS = 'root';
+          $DB_RO_USER = 'root';
+          $DB_RO_PASS = 'root';
+          $OJ_DATA = '/home/judge/data';
+          $OJ_CUSTOM_TEMPLATE = true;
+          $OJ_BBS = "discuss3";
+          $OJ_PRINTER = true;
+          $OJ_SHARE_CODE = true;
+          $OJ_MAIL = true;
+          $OJ_DOWNLOAD = true;
+          $SMTP_USER = "tester@localhost";
+          $SMTP_SERVER = "127.0.0.1";
+          $SMTP_PORT = 1;
+          PHP
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Install Playwright
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Start PHP built-in web server
+        run: |
+          # 测试会在运行中改写 global.php / db_info.inc.php，必须关闭 opcache，
+          # 否则长时间运行的 built-in server 会继续使用旧的编译缓存。
+          php \
+            -d opcache.enable=0 \
+            -d opcache.enable_cli=0 \
+            -d display_errors=On \
+            -d error_reporting=E_ALL \
+            -d session.save_path=/tmp \
+            -d date.timezone=Asia/Shanghai \
+            -d output_buffering=4096 \
+            -d memory_limit=256M \
+            -d max_execution_time=60 \
+            -d post_max_size=32M \
+            -d upload_max_filesize=32M \
+            -S 127.0.0.1:8080 -t trunk/web \
+            > "$RUNNER_TEMP/php-server.log" 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://127.0.0.1:8080/index.php; then
+              echo "PHP server is ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "PHP server failed to start"
+          cat "$RUNNER_TEMP/php-server.log"
+          exit 1
+
+      - name: Run Playwright E2E tests
+        working-directory: e2e
+        run: npx playwright test
+
+      - name: Report E2E failures (1/3)
+        if: failure()
+        working-directory: e2e
+        run: node scripts/report-failures.js test-results/results.json 0 3
+
+      - name: Report E2E failures (2/3)
+        if: failure()
+        working-directory: e2e
+        run: node scripts/report-failures.js test-results/results.json 1 3
+
+      - name: Report E2E failures (3/3)
+        if: failure()
+        working-directory: e2e
+        run: node scripts/report-failures.js test-results/results.json 2 3
+
+      - name: Upload test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: |
+            e2e/test-results/
+            ${{ runner.temp }}/php-server.log
+            ${{ runner.temp }}/db-schema.log
+            ${{ runner.temp }}/db-check.log
+          if-no-files-found: ignore
+          retention-days: 14

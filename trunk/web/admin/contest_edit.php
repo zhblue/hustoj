@@ -99,7 +99,7 @@ if(isset($_POST['startdate'])){
       	 pdo_query($sql_2,$num,$cid,$pid);
          $num++;
       }else{
-         print("Problem not exists:".$pieces[$i]."<br>\n");
+         print("Problem not exists:".htmlspecialchars($pieces[$i], ENT_QUOTES, 'UTF-8')."<br>\n");
       }
     }
 
