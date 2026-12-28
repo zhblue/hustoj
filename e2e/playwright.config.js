@@ -19,6 +19,7 @@ module.exports = defineConfig({
     ['list'],
     ['json', { outputFile: path.join(__dirname, 'test-results', 'results.json') }],
     ['html', { outputFolder: path.join(__dirname, 'test-results', 'html'), open: 'never' }],
+    ...(process.env.CI ? [['github']] : []),
   ],
   globalSetup: require.resolve('./helpers/global-setup.js'),
   use: {
