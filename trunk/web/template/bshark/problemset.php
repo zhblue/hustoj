@@ -74,7 +74,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 								?>
 							</tbody>
 						</table>
-						<?php if (!$_GET["search"]) { ?>
+						<?php if (empty($_GET["search"])) { ?>
 							<div class="ui container center aligned">
 								<div class="ui borderless tiny menu pagination">
 									<a class="icon item" href="problemset.php?page=1"><i class="angle double left icon"></i></a>

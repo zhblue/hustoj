@@ -79,32 +79,6 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     ================================================== -->
     <!-- Placed at the end of the document so the pages load faster -->
     <?php include("template/$OJ_TEMPLATE/js.php");?>
-    <script>
-        function deleteCode(sid) {
-            if(isNaN(sid)){
-                return;
-            }
-            if(!confirm("您确定要删除此代码？")){
-               return;
-            }
-            $.ajax({
-                type: "POST",
-                url: "./sharecodepage.php",
-                data: {
-                    "delete": sid,
-                },
-                success: function(data){
-                    console.log(data);
-                    alert(data.msg);
-                    if(data.status=="success"){
-                        window.location.reload();
-                    }
-                }
-            });
-        }
-        function seeCode(sid) {
-            window.location.href="./sharecodepage.php?sid="+sid;
-        }
-    </script>
+    <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/share-code-list.js"></script>
   </body>
 </html>

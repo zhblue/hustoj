@@ -70,83 +70,10 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 	<!-- Requires Mergely -->
 	<script type="text/javascript" src="mergely/mergely.js"></script>
 	
-	<script type="text/javascript">
-        $(document).ready(function () {
-		        $('#compare').mergely({
-                                width: 'auto',
-                                height: 'auto', // containing div must be given a height
-                                cmsettings: { readOnly: false },
-                        });
-                        var lhs_url =  'getsource.php?id=<?php echo intval($_GET['left'])?>';
-                        var rhs_url = 'getsource.php?id=<?php echo intval($_GET['right'])?>';
-                        $.ajax({
-                                type: 'GET', async: true, dataType: 'text',
-				url: lhs_url,
-                                success: function (response) {
-                                        $('#path-lhs').text(lhs_url);
-                                        $('#compare').mergely('lhs', response);
-                                }
-                        });
-                        $.ajax({
-                                type: 'GET', async: true, dataType: 'text',
-				url: rhs_url,
-                                success: function (response) {
-                                        $('#path-rhs').text(rhs_url);
-                                        $('#compare').mergely('rhs', response);
-                                }
-                        });
-			
-			function checkFileList(files) {
-				if (typeof window.FileReader !== 'function')
-					error_msg("The file API isn't supported on this browser yet.");
-
-				if (files.length>0) readFile(files[0], "lhs");
-				if (files.length>1) readFile(files[1], "rhs");
-			}
-
-			function readFile(file, side) {
-				var reader = new FileReader();
-				reader.onload = function file_onload() {
-					// document.getElementById('td1').innerHTML = ..
-					$('#path-'+side).text(file.name);
-					$('#compare').mergely(side, reader.result);
-				}
-				reader.readAsBinaryString(file);
-
-			}
-			function handleDragOver(evt) {
-				evt.stopPropagation();
-				evt.preventDefault();
-				evt.dataTransfer.dropEffect = 'copy'; // Explicitly show this is a copy.
-			}
-			function handleFileSelect(evt) {
-				document.getElementById('drop_zone').visibility = "collapse";
-				evt.stopPropagation();
-				evt.preventDefault();
-				var files = evt.dataTransfer.files; // FileList object.
-				checkFileList(files);
-			}
-			var dropZone = document.getElementById('drop_zone');
-			document.body.addEventListener('dragover', handleDragOver, false);
-			document.body.addEventListener('drop', handleFileSelect, false);
-
-			function download_content(a, side) {
-				//a.innerHTML = "preparing content..";
-				var txt = $('#compare').mergely('get', side);
-				var datauri = "data:plain/text;charset=UTF-8," + encodeURIComponent(txt);
-				a.setAttribute('download', side+".txt");
-				a.setAttribute('href', datauri);
-				//a.innerHTML = "content ready.";
-			}
-			document.getElementById('save-lhs').addEventListener('mouseover', function() { download_content(this, "lhs"); }, false);
-			document.getElementById('save-rhs').addEventListener('mouseover', function() { download_content(this, "lhs"); }, false);
-			document.getElementById('ignorews').addEventListener('change', function() {
-				$('#compare').mergely('options', { ignorews: this.checked });
-			}, false);
-
-
-		});
-	</script>
+	<script>
+window.OJ_COMPARE = {left: <?php echo intval($_GET['left']); ?>, right: <?php echo intval($_GET['right']); ?>};
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/compare-source.js"></script>
 
  </body>
 </html>

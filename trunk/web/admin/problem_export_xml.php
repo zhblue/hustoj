@@ -105,7 +105,7 @@ function fixurl($img_url) {
   if (substr($img_url,0,4)!="http") {
     $img_url=str_replace("../upload/","/upload/",$img_url);
     if($_SERVER["SERVER_PORT"]==80) $port="";
-    else $port=":".$_SERVER["SERVER_PORT"];
+    else $port=(strpos($_SERVER["HTTP_HOST"], ":")===false) ? ":".$_SERVER["SERVER_PORT"] : "";
 
     if (substr($img_url,0,1)=="/") {
       $ret = 'http://'.$_SERVER['HTTP_HOST'].$port.$img_url;
@@ -128,6 +128,16 @@ function image_base64_encode($img_url) {
   //echo $img_url;
   if (substr($img_url,0,4)!="http")
     return false;
+  // Prefer reading local files under the web root directly: a single-threaded
+  // PHP dev server cannot fetch from itself (the request would block until timeout).
+  $path = parse_url($img_url, PHP_URL_PATH);
+  if (is_string($path) && strpos($path, '..') === false) {
+    $local = dirname(dirname(__FILE__)) . $path;
+    if (is_file($local)) {
+      $contents = file_get_contents($local);
+      if ($contents !== false) return base64_encode($contents);
+    }
+  }
   $context = stream_context_create(array('http' => array('timeout' => 5)));    // prevent stuck on export image failed
   $handle = @fopen($img_url, "rb",false,$context);
   if ($handle) {
@@ -268,12 +278,12 @@ else {
 	write_xml($xmlHandle,'<output><![CDATA[' . fixcdata($row['output']). ']]></output>');
 	write_xml($xmlHandle,'<sample_input><![CDATA['. fixcdata($row['sample_input']).']]></sample_input>');
 	write_xml($xmlHandle,'<sample_output><![CDATA['.  fixcdata($row['sample_output']).']]></sample_output>');
-	if($_POST['remote_name']=="")  
+	if(($_POST['remote_name'] ?? "")=="")  
 	    printTestCases($xmlHandle,$row['problem_id'],$OJ_DATA);
 	write_xml($xmlHandle,'<hint><![CDATA['. fixcdata($row['hint']).']]></hint>');
 	write_xml($xmlHandle,'<source><![CDATA[' . fixcdata($row['source']) . ']]></source>');
-	write_xml($xmlHandle,'<remote_oj><![CDATA[' . (trim($_POST['remote_name'])!=""?trim(basename($_POST['remote_name'])):fixcdata($row['remote_oj'])).']]></remote_oj>');
-	write_xml($xmlHandle,'<remote_id><![CDATA[' . ($_POST['remote_name']!=""?$row['problem_id']:fixcdata($row['remote_id'])).']]></remote_id>');
+	write_xml($xmlHandle,'<remote_oj><![CDATA[' . (trim($_POST['remote_name'] ?? '')!=''?trim(basename($_POST['remote_name'] ?? '')):fixcdata($row['remote_oj'])).']]></remote_oj>');
+	write_xml($xmlHandle,'<remote_id><![CDATA[' . (($_POST['remote_name'] ?? '')!=''?$row['problem_id']:fixcdata($row['remote_id'])).']]></remote_id>');
 
 	$pid = $row['problem_id'];
 	for ($lang=0; $lang<count($language_ext); $lang++) {
@@ -360,7 +370,6 @@ else {
 		// 清理临时文件
 		array_map('unlink', glob("$tmpDir/*"));
 		rmdir($tmpDir);
-		rmdir(dirname($zipPath));
 		exit;
 	    } else {
 		die("无法创建压缩文件");

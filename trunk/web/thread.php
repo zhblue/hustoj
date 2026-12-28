@@ -6,6 +6,9 @@ if (isset($_GET['cid']))
 $sql = "SELECT t.`title`, `cid`, `pid`, `status`, `top_level` FROM `topic` t LEFT JOIN contest_problem cp on cp.problem_id=t.pid   WHERE `tid`=? AND `status`<=1";
 $result = mysql_query_cache($sql, $tid);
 $rows_cnt = count($result);
+if ($rows_cnt == 0) {
+    err_msg("No such topic!");
+}
 $row = $result[0];
 
 if ($row['cid'] > 0)

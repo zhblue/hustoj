@@ -15,6 +15,13 @@ $sql = "SELECT `school`,`nick`,`email` FROM `users` WHERE `user_id`=?";
 $result = pdo_query($sql, $_SESSION[$OJ_NAME . '_' . 'user_id']);
 $row = $result[0];
 $show_title=$MSG_REG_INFO."[".$_SESSION[$OJ_NAME.'_user_id']."]";
+$templates = array();
+if (is_dir("template")) {
+    foreach (glob("template/*/modifypage.php") as $tplfile) {
+        $templates[] = basename(dirname($tplfile));
+    }
+    sort($templates);
+}
 
 /////////////////////////Template
 require("template/" . $OJ_TEMPLATE . "/modifypage.php");

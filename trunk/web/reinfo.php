@@ -19,8 +19,9 @@ if (!isset($_GET['sid'])) {
 function is_valid($str2)
 {
     global $_SESSION, $OJ_NAME, $OJ_FRIENDLY_LEVEL;
-    if(str_contains($str2,'SMTP_PASS')||str_contains($str2,'DB_PASS')||str_contains($str2,'DB_RO_PASS')) return false;
     if ($str2 === null) return false;
+    $str2 = (string)$str2;
+    if(str_contains($str2,'SMTP_PASS')||str_contains($str2,'DB_PASS')||str_contains($str2,'DB_RO_PASS')) return false;
     if (isset($_SESSION[$OJ_NAME . '_' . 'source_browser'])) return true;
     //return true; // 如果希望能让任何人都查看对比和RE,放开行首注释，并设定$OJ_SHOW_DIFF=true; if you fail to view diff , try remove the // at beginning of this line.
     if ($OJ_FRIENDLY_LEVEL > 3) return true;
@@ -44,6 +45,11 @@ $ok = false;
 $id = strval(intval($_GET['sid']));
 $sql = "SELECT * FROM `solution` WHERE `solution_id`=?";
 $result = pdo_query($sql, $id);
+if (empty($result)) {
+    echo "No such code!\n";
+    require_once("oj-footer.php");
+    exit(0);
+}
 $row = $result[0];
 $lang = $row['language'];
 $contest_id = intval($row['contest_id']);

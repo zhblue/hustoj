@@ -154,7 +154,7 @@ if (!isset($_FILES ["offline"])||$_FILES ["offline"] ["error"] > 0) {
 }
 else {
   $tempdir = sys_get_temp_dir()."/import_offline".time();	
-  mkdir($tempdir);
+  if (!is_dir($tempdir)) mkdir($tempdir, 0777, true);
   $tempfile = $_FILES ["offline"] ["tmp_name"];
   $titles=array();
   $problems=array();

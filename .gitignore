@@ -3,3 +3,5 @@ trunk/web/discuss3/*
 .DS_Store
 .venv
 trunk/tests/
+
+global.php

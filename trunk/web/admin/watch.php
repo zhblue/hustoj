@@ -24,7 +24,7 @@ $used_swap = $total_swap - $free_swap;
 
 $delay = 2;          // 前端实时刷新间隔（秒）
 $log_interval = 60;   // 历史数据落盘间隔（秒），每分钟记录一个点以完美支撑1周跨度
-$logfile = "/dev/shm/" . basename(__FILE__, "php") . "log";
+$logfile = (is_dir("/dev/shm") ? "/dev/shm/" : sys_get_temp_dir() . DIRECTORY_SEPARATOR) . basename(__FILE__, "php") . "log";
 
 $history = @file_get_contents($logfile);
 $history = ($history !== false && $history !== "") ? json_decode($history, true) : array();

@@ -36,7 +36,9 @@ if (!isset($OJ_SAMPLE_ZIP_LOCK_NOIP)) $OJ_SAMPLE_ZIP_LOCK_NOIP = false;
 
 function dl_fail($msg)
 {
-    global $view_errors, $OJ_TEMPLATE;
+    // 错误页模板会 include header/footer，需要全部全局变量可见；
+    // 本函数在顶层脚本作用域之外被调用，这里把全局变量快照进函数局部作用域。
+    extract($GLOBALS, EXTR_SKIP);
     $view_errors = $msg;
     require("template/" . $OJ_TEMPLATE . "/error.php");
     exit(0);

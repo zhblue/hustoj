@@ -226,7 +226,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 							 //	if (!isset($R[$i][$j]))
 							 //		$R[$i][$j]="";
 								if ($j<11 || isset($R[$pid_cnt][$j]) )	
-									echo "<td class='text-center'>".$R[$i][$j]."</td>";
+									echo "<td class='text-center'>".(isset($R[$i][$j]) ? $R[$i][$j] : '')."</td>";
 							}
 							echo "</tr>";
 						}
@@ -239,7 +239,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 							//		$R[$i][$j]="";
 										
 								if ($j<11 || isset($R[$pid_cnt][$j]) )	
-									echo "<td class='text-center'>".$R[$i][$j]."</td>";
+									echo "<td class='text-center'>".(isset($R[$i][$j]) ? $R[$i][$j] : '')."</td>";
 								
 							}
 						echo "</tr>";
@@ -266,73 +266,23 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 	<!-- Placed at the end of the document so the pages load faster -->
 	<?php include("template/$OJ_TEMPLATE/js.php");?>	    
 	<script type="text/javascript" src="include/jquery.tablesorter.js"></script>
-	<script type="text/javascript">
-		$(document).ready(function()
-		{
-			$("#cs").tablesorter();
-		}
-		);
-	</script>
+	<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/contest-statistics-tablesorter.js"></script>
 
 	<script language="javascript" type="text/javascript" src="include/jquery.flot.js"></script>
 	<script type="text/javascript">
-		$(function () {
-			var d1 = [];
-			var d2 = [];
-			<?php
-			foreach($chart_data_all as $k=>$d){
-				?>
-				d1.push([<?php echo $k?>, <?php echo $d?>]);
-			<?php }?>
-			<?php
-			foreach($chart_data_ac as $k=>$d){
-				?>
-				d2.push([<?php echo $k?>, <?php echo $d?>]);
-			<?php }?>
-//var d2 = [[0, 3], [4, 8], [8, 5], [9, 13]];
-// a null signifies separate line segments
-var d3 = [[0, 12], [7, 12], null, [7, 2.5], [12, 2.5]];
-$.plot($("#submission"), [
-	{label:"<?php echo $MSG_SUBMIT?>",data:d1,lines: { show: true }},
-	{label:"<?php echo $MSG_SOVLED?>",data:d2,bars:{show:true}} ],{
-		xaxis: {
-			mode: "time"
-//, max:(new Date()).getTime()
-//,min:(new Date()).getTime()-100*24*3600*1000
-},
-grid: {
-	backgroundColor: { colors: ["#fff", "#333"] }
-}
-});
-});
-//alert((new Date()).getTime());
+window.OJ_SUBMISSION_FLOT = {
+  total: [<?php foreach ($chart_data_all as $d) { echo "[" . (strtotime($d[0]) * 1000) . "," . intval($d[1]) . "],"; } ?>],
+  ac: [<?php foreach ($chart_data_ac as $d) { echo "[" . (strtotime($d[0]) * 1000) . "," . intval($d[1]) . "],"; } ?>],
+  labelSubmit: <?php echo json_encode($MSG_SUBMIT, JSON_UNESCAPED_UNICODE); ?>,
+  labelAc: <?php echo json_encode($MSG_SOVLED, JSON_UNESCAPED_UNICODE); ?>
+};
 </script>
+	<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/submission-flot-chart.js"></script>
 
 <script>
-	var diff = new Date("<?php echo date("Y/m/d H:i:s")?>").getTime()-new Date().getTime();
-	//alert(diff);
-	function clock() {
-		var x,h,m,s,n,xingqi,y,mon,d;
-		var x = new Date(new Date().getTime()+diff);
-		y = x.getYear()+1900;
-
-		if (y>3000)
-			y -= 1900;
-
-		mon = x.getMonth()+1;
-		d = x.getDate();
-		xingqi = x.getDay();
-		h = x.getHours();
-		m = x.getMinutes();
-		s = x.getSeconds();
-		n = y+"-"+(mon>=10?mon:"0"+mon)+"-"+(d>=10?d:"0"+d)+" "+(h>=10?h:"0"+h)+":"+(m>=10?m:"0"+m)+":"+(s>=10?s:"0"+s);
-
-		//alert(n);
-		document.getElementById('nowdate').innerHTML = n;
-		setTimeout("clock()",1000);
-	}
-	clock();
+window.OJ_SERVER_TIME = "<?php echo date("Y/m/d H:i:s")?>";
 </script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/server-clock.js"></script>
 
 </body>
 </html>

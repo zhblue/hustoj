@@ -42,7 +42,7 @@ require_once(dirname(__FILE__)."/../../lang/$OJ_LANG.php");
     <div class="jumbotron">
       <?php include("include/bbcode.php");?>
       <div class="padding">
-        <h1><?php echo $news_title ?></h1>
+        <h1><?php echo isset($news_title) ? $news_title : (isset($MSG_BBS) ? $MSG_BBS : ""); ?></h1>
         <div class="ui existing segment">
           <?php echo $view_discuss?>
         </div>

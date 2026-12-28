@@ -94,8 +94,6 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     ================================================== -->
     <!-- Placed at the end of the document so the pages load faster -->
     <?php include("template/$OJ_TEMPLATE/js.php");?>	    
-   <script>
-         $("input").attr("class","form-control");
-   </script>
+   <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/register-form.js"></script>
   </body>
 </html>

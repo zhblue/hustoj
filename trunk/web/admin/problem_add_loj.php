@@ -43,9 +43,10 @@ if (false) {
  $description ='<link href="https://dn-menci.qbox.me/libreoj/libs/KaTeX/katex.min.css" rel="stylesheet">'. $description ;
 //echo "->".$OJ_DATA."<-"; 
 $pid=intval(addproblem ( $title, $time_limit, $memory_limit, $description, $input, $output, $sample_input, $sample_output, $hint, $source, $spj, $OJ_DATA ));
-$basedir = realpath("$OJ_DATA/$pid");
-if (strpos($basedir, realpath($OJ_DATA)) !== 0) die("Invalid path");
-mkdir ( $basedir );
+$real_base = realpath($OJ_DATA);
+$basedir = $real_base . DIRECTORY_SEPARATOR . $pid;
+if ($real_base === false || strpos($basedir, $real_base) !== 0) die("Invalid path");
+if (!is_dir($basedir)) mkdir ( $basedir );
 if(strlen($sample_output)&&!strlen($sample_input)) $sample_input="0";
 if(strlen($sample_input)) mkdata($pid,"sample.in",$sample_input,$OJ_DATA);
 if(strlen($sample_output))mkdata($pid,"sample.out",$sample_output,$OJ_DATA);

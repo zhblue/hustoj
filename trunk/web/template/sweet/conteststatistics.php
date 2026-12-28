@@ -62,14 +62,14 @@ echo "<tr align=center class=evenrow><td>";
 echo "<a href='problem.php?cid=$cid&pid=$i'>$PID[$i]</a>";
 for ($j=0;$j<count($language_name)+11;$j++) {
 if(!isset($R[$i][$j])) $R[$i][$j]="";
-echo "<td>".$R[$i][$j];
+echo "<td>".(isset($R[$i][$j]) ? $R[$i][$j] : '');
 }
 echo "</tr>";
 }
 echo "<tr align=center class=evenrow><td>Total";
 for ($j=0;$j<count($language_name)+11;$j++) {
 if(!isset($R[$i][$j])) $R[$i][$j]="";
-echo "<td>".$R[$i][$j];
+echo "<td>".(isset($R[$i][$j]) ? $R[$i][$j] : '');
 }
 echo "</tr>";
 ?>
@@ -88,46 +88,17 @@ echo "</tr>";
     <!-- Placed at the end of the document so the pages load faster -->
     <?php include("template/$OJ_TEMPLATE/js.php");?>	    
 <script type="text/javascript" src="include/jquery.tablesorter.js"></script>
-<script type="text/javascript">
-$(document).ready(function()
-{
-$("#cs").tablesorter();
-}
-);
-</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/contest-statistics-tablesorter.js"></script>
 
 <script language="javascript" type="text/javascript" src="include/jquery.flot.js"></script>
-<script type="text/javascript">
-$(function () {
-var d1 = [];
-var d2 = [];
-<?php
-foreach($chart_data_all as $k=>$d){
-?>
-d1.push([<?php echo $k?>, <?php echo $d?>]);
-<?php }?>
-<?php
-foreach($chart_data_ac as $k=>$d){
-?>
-d2.push([<?php echo $k?>, <?php echo $d?>]);
-<?php }?>
-//var d2 = [[0, 3], [4, 8], [8, 5], [9, 13]];
-// a null signifies separate line segments
-var d3 = [[0, 12], [7, 12], null, [7, 2.5], [12, 2.5]];
-$.plot($("#submission"), [
-{label:"<?php echo $MSG_SUBMIT?>",data:d1,lines: { show: true }},
-{label:"<?php echo $MSG_AC?>",data:d2,bars:{show:true}} ],{
-xaxis: {
-mode: "time"
-//, max:(new Date()).getTime()
-//,min:(new Date()).getTime()-100*24*3600*1000
-},
-grid: {
-backgroundColor: { colors: ["#fff", "#333"] }
-}
-});
-});
-//alert((new Date()).getTime());
+<script>
+window.OJ_SUBMISSION_FLOT = {
+  total: [<?php foreach ($chart_data_all as $d) { echo "[" . (strtotime($d[0]) * 1000) . "," . intval($d[1]) . "],"; } ?>],
+  ac: [<?php foreach ($chart_data_ac as $d) { echo "[" . (strtotime($d[0]) * 1000) . "," . intval($d[1]) . "],"; } ?>],
+  labelSubmit: <?php echo json_encode($MSG_SUBMIT, JSON_UNESCAPED_UNICODE); ?>,
+  labelAc: <?php echo json_encode($MSG_AC, JSON_UNESCAPED_UNICODE); ?>
+};
 </script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/submission-flot-chart.js"></script>
   </body>
 </html>

@@ -30,8 +30,7 @@ include_once("kindeditor.php") ;
         }
 
 
-$url=$_POST ['url'];
-  if (!$url) $url=$_GET['url'];
+$url = $_POST['url'] ?? ($_GET['url'] ?? '');
   if (strpos($url, "http") === false){
 	echo "Please Input like http://uoj.ac/problem/1";
 	exit(1);

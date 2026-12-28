@@ -234,19 +234,12 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 	<?php require("./template/bshark/footer-files.php"); ?>
 </body>
 <script>
-	var i = 0;
-	var judge_result = [<?php
-	foreach ($judge_result as $result) {
-		echo "'$result',";
-	} ?>
-		''];
-
-	var judge_color = [<?php
-	foreach ($judge_color as $result) {
-		echo "'$result',";
-	} ?>
-		''];
+window.OJ_JUDGE = {
+  result: <?php echo json_encode(array_merge(array_values($judge_result), array('')), JSON_UNESCAPED_UNICODE); ?>,
+  color: <?php echo json_encode(array_merge(array_values($judge_color), array(''))); ?>
+};
 </script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/judge-result.js"></script>
 <script src="<?php echo $OJ_CDN_URL ?>template/bs3/auto_refresh.js"></script>
 
 </html>

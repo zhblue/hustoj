@@ -21,7 +21,7 @@ $school = trim($_POST['school']);
 if (isset($OJ_VCODE) && $OJ_VCODE) $vcode = trim($_POST['vcode']);
 
 // 验证验证码是否正确
-if ($OJ_VCODE && ($vcode != $_SESSION[$OJ_NAME . '_' . "vcode"] || $vcode == "" || $vcode == null)) {
+if ($OJ_VCODE && ($vcode != ($_SESSION[$OJ_NAME . '_' . "vcode"] ?? null) || $vcode == "" || $vcode == null)) {
     $_SESSION[$OJ_NAME . '_' . "vcode"] = null;
     $err_str = $err_str . "Verification Code Wrong!\\n";
     $err_cnt++;

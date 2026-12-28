@@ -5,6 +5,10 @@ require_once('./include/memcache.php');
 require_once('./include/setlang.php');
 
 $view_title = $MSG_SUBMIT;
+$mark = 0;
+if (!file_exists(dirname(__FILE__) . "/template/" . $OJ_TEMPLATE . "/printer_add.php")) {
+    $OJ_TEMPLATE = "bs3";
+}
 
 // 检查用户是否已登录，未登录则跳转到登录页面
 if (!isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {

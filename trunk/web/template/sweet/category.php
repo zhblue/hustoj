@@ -38,6 +38,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
         <p>
 
             <?php
+            $my_category = "";
             if (!$result){
                 $my_category= "<h3>No Category Now!</h3>";
             }else{

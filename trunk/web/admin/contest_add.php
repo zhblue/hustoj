@@ -8,6 +8,8 @@
 if(!(isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'contest_creator']))){
     exit(1);
   }
+  $langmask = 0;
+  $private = 0;
   echo "<center><h3>".$MSG_CONTEST."-".$MSG_ADD."</h3></center>";
   
 ?>
@@ -23,11 +25,11 @@ if(isset($_POST['startdate'])){
   //echo $starttime;
   //echo $endtime;
 
-  $title = $_POST['title'];
-  $private = intval($_POST['private']);
+  $title = $_POST['title'] ?? '';
+  $private = intval($_POST['private'] ?? 0);
   if(!in_array($private, array(0,1,3), true)) $private = 0;
-  $password = $_POST['password'];
-  $description = $_POST['description'];
+  $password = $_POST['password'] ?? '';
+  $description = $_POST['description'] ?? '';
   
   if(false){
     $title = stripslashes($title);

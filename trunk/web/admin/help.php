@@ -4,6 +4,7 @@
   }
 $sql="select avg(usedtime) delay from (select judgetime-in_date usedtime from solution where result >=4  order by solution_id desc limit 10 ) c";
 $delay=pdo_query($sql);
+$cpu_load = function_exists('sys_getloadavg') ? sys_getloadavg() : array(0);
 
 ?>
 <html>
@@ -25,7 +26,7 @@ $delay=pdo_query($sql);
 <td id="watch" style="display:none;">
     <iframe src="watch.php?notext" width="100%" height="200"></iframe>
      Delay:<?php echo $delay[0][0] ?>s/judge &nbsp;&nbsp;  
-		    CPU:<?php echo sys_getloadavg()[0];?>tasks/1min  &nbsp;&nbsp; 
+		    CPU:<?php echo $cpu_load[0];?>tasks/1min  &nbsp;&nbsp; 
 	<?php if(function_exists('system')){  ?>
 		    FreeMem:<?php system(" free -h|grep Mem|awk '{print $7\"/\"$2 }'");?>&nbsp;&nbsp;  
 		    FreeDisk:<?php system("df -h|grep '/dev/'|grep -v 'shm'|awk '{print $4 \"/\" $2}'");?>&nbsp;&nbsp;  
@@ -34,7 +35,7 @@ $delay=pdo_query($sql);
 <td>
     <div id="serverInfo" style="display:block;">
        Delay:<?php echo $delay[0][0] ?>s/judge &nbsp;&nbsp;  
-		    CPU:<?php echo sys_getloadavg()[0];?>tasks/1min  &nbsp;&nbsp; 
+		    CPU:<?php echo $cpu_load[0];?>tasks/1min  &nbsp;&nbsp; 
 	<?php if(function_exists('system')){  ?>
 		    FreeMem:<?php system(" free -h|grep Mem|awk '{print $7\"/\"$2 }'");?>&nbsp;&nbsp;  
 		    FreeDisk:<?php system("df -h|grep '/dev/'|grep -v 'shm'|awk '{print $4 \"/\" $2}'");?>&nbsp;&nbsp;  

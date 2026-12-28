@@ -15,43 +15,20 @@ $show_title="$MSG_BBS - $OJ_NAME"; ?>
 <?php include("include/bbcode.php");?>
 <script src="<?php echo "template/$OJ_TEMPLATE/js/"?>marked.min.js"></script>
 <div class="padding">
-    <h1><?php echo $news_title ?></h1>
+    <h1><?php echo isset($news_title) ? $news_title : (isset($MSG_BBS) ? $MSG_BBS : ""); ?></h1>
     <div class="ui existing segment">
         <?php echo $view_discuss?>
     </div>
 </div>
 <script>
-  $(document).ready(function(){
-                marked.use({
-                  // 开启异步渲染
-                  async: true,
-                  pedantic: false,
-                  gfm: true,
-                  mangle: false,
-                  headerIds: false
-                });
-                $("pre").each(function(){
-                        $(this).html(marked.parse($(this).text()));
-                });
-                // adding note for ```input1  ```output1 in description
-                for(let i=1;i<10;i++){
-                        $(".language-input"+i).parent().before("<div><?php echo $MSG_Input?>"+i+":</div>");
-                        $(".language-output"+i).parent().before("<div><?php echo $MSG_Output?>"+i+":</div>");
-                }
-        $(".md table tr td").css({
-            "border": "1px solid grey",
-            "text-align": "center",
-            "width": "200px",
-            "height": "30px"
-        });
-
-        $(".md table th").css({
-            "border": "1px solid grey",
-            "width": "200px",
-            "height": "30px",
-            "background-color": "#9e9e9ea1",
-            "text-align": "center"
-        });
-  });
+window.OJ_MARKDOWN = {
+  selector: "pre",
+  useText: true,
+  async: true,
+  sampleInputLabel: <?php echo json_encode($MSG_Input, JSON_UNESCAPED_UNICODE); ?>,
+  sampleOutputLabel: <?php echo json_encode($MSG_Output, JSON_UNESCAPED_UNICODE); ?>,
+  tableStyle: "md"
+};
 </script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/markdown-render.js"></script>
 <?php include("template/$OJ_TEMPLATE/footer.php");?>

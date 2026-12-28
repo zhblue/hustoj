@@ -86,26 +86,16 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
         
       </form>
      <script>
-	function check(){
-		if($("#user_id").val().length<3) {
-			alert("<?php echo $MSG_WARNING_USER_ID_SHORT?>");
-			$("#user_id").focus();
-			return false;
-		}
-		if($("#password").val().length<6) {
-			alert("<?php echo $MSG_WARNING_PASSWORD_SHORT?>");
-			$("#password").focus();
-			return false;
-		}
-		
-		if($("#password").val()!=$("#rptpassword").val()) {
-			alert("<?php echo $MSG_WARNING_REPEAT_PASSWORD_DIFF?>");
-			$("#rptpassword").focus();
-			return false;
-		}
-	}
-
-     </script> 
+window.OJ_REGISTER_CHECK = {
+  alert: "native",
+  messages: {
+    userIdShort: <?php echo json_encode($MSG_WARNING_USER_ID_SHORT, JSON_UNESCAPED_UNICODE); ?>,
+    passwordShort: <?php echo json_encode($MSG_WARNING_PASSWORD_SHORT, JSON_UNESCAPED_UNICODE); ?>,
+    repeatDiff: <?php echo json_encode($MSG_WARNING_REPEAT_PASSWORD_DIFF, JSON_UNESCAPED_UNICODE); ?>
+  }
+};
+     </script>
+     <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/register-validate.js"></script>
     </div>
   </div> <!-- /container -->
 
@@ -114,8 +104,6 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     ================================================== -->
     <!-- Placed at the end of the document so the pages load faster -->
     <?php include("template/$OJ_TEMPLATE/js.php");?>	    
-   <script>
-         $("input").attr("class","form-control");
-   </script>
+   <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/register-form.js"></script>
   </body>
 </html>

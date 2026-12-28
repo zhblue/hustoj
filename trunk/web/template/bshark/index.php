@@ -232,52 +232,15 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 
     <?php if ($THEME_HOME_STATISTICS == "show") { ?>
         <script>
-            var ctx = document.getElementById("myChart").getContext('2d');
-            var myChart = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: [<?php for ($i = 1; $i <= 7; ++$i) {
-                        echo '\'' . date('Y-m-d', $day[8 - $i]) . '\'';
-                        if ($i != 7)
-                            echo ',';
-                    }
-                    ?>],
-            datasets: [{
-                label: '提交',
-                data: [<?php for ($i = 1; $i <= 7; ++$i) {
-                    echo $subcount[8 - $i];
-                    if ($i != 7)
-                        echo ',';
-                }
-                ?>],
-                backgroundColor: '#2185d0',
-                    borderColor: '#2185d0',
-                        borderWidth: 1
-                                        },
-            {
-                label: '正确',
-                    data: [<?php for ($i = 1; $i <= 7; ++$i) {
-                        echo $account[8 - $i];
-                        if ($i != 7)
-                            echo ',';
-                    }
-                    ?>],
-                backgroundColor: '#4caf50',
-                    borderColor: '#4caf50',
-                        borderWidth: 1
-            }]
-                                    },
-            options: {
-                scales: {
-                    yAxes: [{
-                        ticks: {
-                            beginAtZero: true
-                        }
-                    }]
-                }
-            }
-                                });
-        </script>
+window.OJ_WEEKLY_CHART = {
+  labels: [<?php $labels = array(); for ($i = 7; $i >= 1; --$i) $labels[] = date('Y-m-d', $day[$i]); echo implode(',', array_map('json_encode', $labels)); ?>],
+  submit: [<?php $vals = array(); for ($i = 7; $i >= 1; --$i) $vals[] = intval($subcount[$i]); echo implode(',', $vals); ?>],
+  ac: [<?php $vals = array(); for ($i = 7; $i >= 1; --$i) $vals[] = intval($account[$i]); echo implode(',', $vals); ?>],
+  labelSubmit: "提交",
+  labelAc: "正确"
+};
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/weekly-submission-chart.js"></script>
     <?php } ?>
     <?php if ($THEME_AUTO_GET_LATEST_INFO == "yes") { ?>
         <script>

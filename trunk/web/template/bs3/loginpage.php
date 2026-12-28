@@ -54,13 +54,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 </form>					
       </div>
 	<script src="<?php echo $OJ_CDN_URL?>include/md5-min.js"></script>
-	<script>
-		function jsMd5(){
-			if($("input[name=password]").val()=="") return false;
-			$("input[name=password]").val(hex_md5($("input[name=password]").val()));
-			return true;
-		}
-	</script>
+	<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/login-form.js"></script>
     </div> <!-- /container -->
 
 
@@ -69,12 +63,5 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     <!-- Placed at the end of the document so the pages load faster -->
     <?php include("template/$OJ_TEMPLATE/js.php");?>	
     
-<?php if ($OJ_VCODE) { ?>
-    <script>
-        $(document).ready(function () {
-            $("#vcode-img").attr("src", "vcode.php?" + Math.random());
-        })
-    </script>
-<?php } ?>
-  </body>
+</body>
 </html>

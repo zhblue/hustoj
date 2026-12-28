@@ -35,12 +35,13 @@ if ($_FILES ["fps"] ["error"] > 0) {
 }
 else {
   $tempdir = sys_get_temp_dir()."/import_syzoj".time();	
-  mkdir($tempdir);
+  if (!is_dir($tempdir)) mkdir($tempdir, 0777, true);
   $tempfile = $_FILES ["fps"] ["tmp_name"];
   if (get_extension( $_FILES ["fps"] ["name"])=="zip") {
     echo "&nbsp;&nbsp;- zip file, only SYZOJ exported file is supported<hr>\n";
     $resource = new ZipArchive;
     if ($resource->open($tempfile) === TRUE) {
+      $pid = 0; $source = ""; $input = ""; $output = ""; $sample_input = ""; $sample_output = ""; $hint = ""; $spj = 0;
       for ($i = 0; $i < $resource->numFiles; $i++) {
         $file_name = $resource->getNameIndex($i);
         try {

@@ -8,7 +8,8 @@ $user_id = $_SESSION[$OJ_NAME.'_'.'user_id'];
 $sql = 'SELECT * FROM `mail` WHERE `from_user`=? OR `to_user`=? ORDER BY unix_timestamp(in_date) DESC';
 $chats = pdo_query($sql, $user_id, $user_id);
 $friend="请选择一个人聊天";
-if ($_GET["friend"]) {
+$is_friend = 0;
+if (!empty($_GET["friend"])) {
     $friend = $_GET['friend'];
     $is_friend = count(pdo_query('SELECT * FROM `users` WHERE `user_id`=?',$friend))>0?1:0;
     if ($is_friend) $friend = pdo_query('SELECT * FROM `users` WHERE `user_id`=?',$friend)[0]['user_id'];
@@ -94,7 +95,7 @@ a:hover {
                     <div class="card-body" style="padding: 0">
                         <div>
                             <?php 
-                                if ($_POST["content"]) {
+                                if (!empty($_POST["content"])) {
                                     $from_user = $user_id;
                                     $to_user = $_POST["friend"];
                                     $content = $_POST["content"];
@@ -137,7 +138,7 @@ a:hover {
                                             <li><?php 
                                                 if ($row['from_user']==$user_id) $this_f = $row['to_user'];
                                                 else $this_f = $row['from_user'];
-                                                if ($kkk[strtolower($this_f)]=='666') continue;
+                                                if (($kkk[strtolower($this_f)] ?? '') == '666') continue;
                                                 else $kkk[strtolower($this_f)]='666';
                                                 ?>
                                                 <a href="?friend=<?php echo htmlentities($this_f);?>" class="<?php if ($this_f==$friend) echo 'active';?>"><div style="position:relative;width:42px;height:42px;display:inline;"><img src="<?php $logopng = 'http://q.qlogo.cn/headimg_dl?dst_uin=1440169768&spec=160';echo $logopng;?>" width=42 height=42 style="border:1px solid #222;display:inline;border-radius:50%;float:left;">

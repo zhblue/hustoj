@@ -9,7 +9,7 @@ echo "<center><h3>".$MSG_NEWS."-".$MSG_SETMESSAGE."</h3></center>";
 $msgfile="msg/".$domain.".txt";
 if(isset($_POST['do'])){
   require_once("../include/check_post_key.php");
-  mkdir("msg");
+  if (!is_dir("msg")) mkdir("msg");
   $fp = fopen($msgfile,"w");
   $msg = $_POST['msg'];
 
@@ -26,6 +26,7 @@ if(isset($_POST['do'])){
   fclose($fp);
   echo "<center><h4 class='text-danger'>Message Updated At ".date('Y-m-d h:i:s')."</h4></center>";
 }
+$msg = '';
 if(file_exists($msgfile))
     $msg = file_get_contents($msgfile);
 

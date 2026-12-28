@@ -119,23 +119,13 @@ $lg_logged = isset($_SESSION[$OJ_NAME.'_user_id']);
 </div>
 
 <script>
-(function () {
-    var showTag = document.getElementById('show_tag');
-    var style = document.getElementById('show_tag_style');
-    if (!showTag || !style) return;
-    var wantShow = localStorage.getItem('show_tag') !== '0';
-
-    function apply(on) {
-        showTag.classList.toggle('is-on', on);
-        showTag.setAttribute('aria-pressed', on ? 'true' : 'false');
-        style.innerHTML = on ? '' : '.show_tag_controled{display:none!important}';
-        localStorage.setItem('show_tag', on ? '1' : '0');
-    }
-
-    apply(wantShow);
-    showTag.addEventListener('click', function () {
-        apply(!showTag.classList.contains('is-on'));
-    });
-})();
+window.OJ_TAG_TOGGLE = {
+  containerClass: "is-on",
+  styleOn: "",
+  styleOff: ".show_tag_controled{display:none!important}",
+  ariaPressed: true,
+  noTransition: false
+};
 </script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/problem-tag-toggle.js"></script>
 <?php include("template/$OJ_TEMPLATE/footer.php");?>

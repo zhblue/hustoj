@@ -5,10 +5,12 @@ $view_title = "Welcome To Online Judge";
 
 require_once("./include/const.inc.php");
 require_once("./include/my_func.inc.php");
-$lost_user_id = $_POST['user_id'];
-$lost_email = $_POST['email'];
+$lost_user_id = isset($_POST['user_id']) ? $_POST['user_id'] : '';
+$lost_email = isset($_POST['email']) ? $_POST['email'] : '';
+$vcode = '';
+$error_msg = '';
 if (isset($_POST['vcode'])) $vcode = trim($_POST['vcode']);
-if ($lost_user_id && ($vcode != $_SESSION[$OJ_NAME . '_' . "vcode"] || $vcode == "" || $vcode == null)) {
+if ((isset($OJ_VCODE) && $OJ_VCODE) && $lost_user_id && ($vcode != ($_SESSION[$OJ_NAME . '_' . "vcode"] ?? '') || $vcode == "" || $vcode == null)) {
     echo "<script language='javascript'>\n";
     echo "alert('Verify Code Wrong!');\n";
     echo "history.go(-1);\n";
@@ -21,7 +23,7 @@ if (false) {
 }
 $sql = "SELECT `email` FROM `users` WHERE `user_id`=? and defunct='N' ";
 $result = pdo_query($sql, $lost_user_id);
-$row = $result[0];
+$row = isset($result[0]) ? $result[0] : null;
 if ($row && $row['email'] == $lost_email && strpos($lost_email, '@')) {
     $_SESSION[$OJ_NAME . '_' . 'lost_user_id'] = $lost_user_id;
     $_SESSION[$OJ_NAME . '_' . 'lost_key'] = getToken(16);
@@ -58,7 +60,7 @@ if ($row && $row['email'] == $lost_email && strpos($lost_email, '@')) {
     require("template/" . $OJ_TEMPLATE . "/lostpassword2.php");
 
 } else {
-    if ($row['email'] != $lost_email) $error_msg = "用户名与Email不匹配";
+    if ($row && $row['email'] != $lost_email) $error_msg = "用户名与Email不匹配";
 /////////////////////////Template
     require("template/" . $OJ_TEMPLATE . "/lostpassword.php");
 

@@ -227,7 +227,7 @@ if ($_FILES["fps"]["error"] > 0) {
     echo "&nbsp;&nbsp;- Error: " . $_FILES["fps"]["error"] . " File size is too big, change in PHP.ini<br />";
 } else {
     $tempdir = sys_get_temp_dir() . "/import_markdown" . time();
-    mkdir($tempdir, 0777, true);
+    if (!is_dir($tempdir)) mkdir($tempdir, 0777, true);
     $tempfile = $_FILES["fps"]["tmp_name"];
     if (get_extension($_FILES["fps"]["name"]) == "zip") {
         echo "&nbsp;&nbsp;- zip file, only Markdown .md file is supported<hr>\n";
@@ -249,7 +249,7 @@ if ($_FILES["fps"]["error"] > 0) {
         foreach ($output_files as $file) {
             if (pathinfo($file['filename'], PATHINFO_EXTENSION) == 'md') {
                 $hydrop = explode("\n", $file['content']);
-                $title = str_replace("#", "", $hydrop[0]);
+                $title = trim(str_replace("#", "", $hydrop[0]));
                 $title = str_replace("\r", "", $title);
                 $source = "";
                 echo "<hr>" . htmlentities($file['filename'] . " $title $source");
@@ -278,7 +278,7 @@ if ($_FILES["fps"]["error"] > 0) {
                 }
                 echo "PID:<a href='../problem.php?id=$pid' >" . htmlentities($title, ENT_QUOTES, "UTF-8") . "</a>";
 
-                $basename=basename($file['filename']);
+                $basename=basename($file['filename'], ".md");
 
                 // 根据基文件名匹配对应的 .cpp 文件，并重命名为 题目编号-std.cpp
                 if (isset($cpp_files[$basename])) {

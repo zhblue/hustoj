@@ -111,11 +111,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                                 onclick="this.src='vcode.php?'+Math.random()" height="30px">
                         </div>
                     </div>
-                    <script>
-                    document.addEventListener('DOMContentLoaded', (event) => {
-                        $("#vcode-img").attr("src", "vcode.php?" + Math.random());
-                    })
-                    </script>
+                    <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/login-form.js"></script>
                     <?php } ?>
                     <div class="mdui-card-actions mdui-m-t-4">
                         <div class="mdui-float-right">
@@ -128,41 +124,19 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
         </div>
     </div>
     <script>
-    function check() {
-        if ($("#user_id").val().length < 3) {
-            mdui.alert("用户名过短！");
-            $("#user_id").trigger('focus');
-            return;
-        }
-        if ($("#password").val().length < 6) {
-            mdui.alert("密码过短！");
-            $("#password").trigger('focus');
-            return;
-        }
-
-        if ($("#password").val() !== $("#rptpassword").val()) {
-            mdui.alert("两次输入的密码不一致");
-            if(!$('#rptpasswordf').hasClass('mdui-textfield-invalid')) {
-                $('#rptpasswordf').addClass('mdui-textfield-invalid');
-            }
-            $('#rptpasswordf>.mdui-textfield-error').text("两次输入的密码不一致");
-            $("#rptpassword").trigger('focus');
-            return;
-        }
-        document.getElementById('register').submit();
-    }
-    $('#rptpassword').on('input', function() {
-        if ($("#password").val() != $("#rptpassword").val()) {
-            if(!$('#rptpasswordf').hasClass('mdui-textfield-invalid')) {
-                $('#rptpasswordf').addClass('mdui-textfield-invalid');
-            }
-            $('#rptpasswordf>.mdui-textfield-error').text('两次输入的密码不一致');
-        } else {
-            $('#rptpasswordf').removeClass('mdui-textfield-invalid');
-            $('#rptpasswordf>.mdui-textfield-error').text('请输入至少 6 位，且包含大小写字母的密码');
-        }
-    });
+window.OJ_REGISTER_CHECK = {
+  alert: "mdui",
+  submitId: "register",
+  liveRptCheck: true,
+  messages: {
+    userIdShort: "用户名过短！",
+    passwordShort: "密码过短！",
+    repeatDiff: "两次输入的密码不一致"
+  },
+  rptErrorText: "请输入至少 6 位，且包含大小写字母的密码"
+};
     </script>
+    <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/register-validate.js"></script>
 </body>
 
 </html>

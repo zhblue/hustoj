@@ -159,10 +159,11 @@ echo "<title>$MSG_BBS</title>";
                     echo "<td align='left'><a href=\"thread.php?tid={$row['tid']}\">" . htmlentities($row['title'], ENT_QUOTES, "UTF-8") . "</a></td>";
 
 
-                $timestamp = strtotime($row['lastupdate']);
+                $lastupdate_str = $row['lastupdate'] ?? ($row['posttime'] ?? '');
+                $timestamp = $lastupdate_str ? strtotime($lastupdate_str) : time();
                 $oldstamp = strtotime("-1 days");
                 if ($oldstamp >= $timestamp) {
-                    $dateouts = date("m-d", strtotime($row['lastupdate']));
+                    $dateouts = date("m-d", $timestamp);
                     echo "<td>{$dateouts}</td>";
                 } else {
                     $dateouts = "new!!";

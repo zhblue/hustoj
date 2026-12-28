@@ -73,7 +73,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 						echo "\t".$table_cell;
 						if($i==2){
                                                         $l = $location->getlocation( $table_cell );
-                                                        echo "<br>".$l['country'].$l['area']??"";
+                                                        echo "<br>" . (is_array($l) ? (($l['country'] ?? '') . ($l['area'] ?? '')) : $l);
                                                 }
 						$i++;
 						echo "</td>";

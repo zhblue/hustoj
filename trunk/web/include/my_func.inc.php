@@ -20,12 +20,13 @@ if (!function_exists('mb_trim')) {
 }
 function checkmail(){
 	global $OJ_NAME,$_SESSION;
-	$sql="SELECT count(1) FROM `mail` WHERE new_mail=1 AND `to_user`=?";
+	$sql="SELECT count(1) AS cnt FROM `mail` WHERE new_mail=1 AND `to_user`=?";
 	$result=pdo_query($sql,$_SESSION[$OJ_NAME.'_'.'user_id']);
-	if(!$result) return false;
+	if(!$result) return '';
 	$row=$result[0];
-	if($row['cnt']>0) $retmsg="<span class=red>(".$row['cnt'].")</span>";
-	return $retmsg;
+	$cnt=isset($row['cnt']) ? intval($row['cnt']) : (isset($row[0]) ? intval($row[0]) : 0);
+	if($cnt>0) return "<span class=red>(".$cnt.")</span>";
+	return '';
 }
 function escape_cpp_headers($code) {
     $pattern = '/<('
@@ -426,7 +427,7 @@ function detect_malicious_code($code, $language = -1) {
         array('h', 'script', '脚本执行外部命令', '~(\bos\.(system|popen|exec[lv]p?|spawn|kill)\b|\bsubprocess\b|\bpty\.(spawn|fork|open)|shell_exec\s*\(|passthru\s*\(|proc_open\s*\(|\bpopen\s*\(|pcntl_(exec|fork)|child_process|\b__import__\s*\(\s*["\x27](os|subprocess|socket|pty|ctypes)|\brequire(_once)?\s*[<(]?\s*["\x27]\s*(/|\.\./)|\binclude(_once)?\s*[<(]?\s*["\x27]\s*(/|\.\./))~i'),
         array('h', 'any', '反弹 shell / 远控', '~(/dev/(tcp|udp)/|bash\s+-i\s*>&|\bnc\s+(-\w+\s+)*-e\s+/bin/|\bncat\s+(-\w+\s+)*-e|\bsocat\s+(-\w+\s+)*(exec|system)|pty\.spawn|fromfd\s*\(|reverse[\s_-]?shell|\bnc\s+(-\w+\s+)*-l)~i'),
         array('h', 'any', 'fork 炸弹', '~(:\s*\(\s*\)\s*\{\s*:\s*\|\s*:\s*&\s*\}\s*;|:\|:&\};:|while\s*\(\s*(1|true)\s*\)\s*(fork|clone|posix_spawn)|for\s*\(\s*;\s*;\s*\)\s*(fork|clone))~i'),
-        array('h', 'any', '破坏文件系统/磁盘', '~(\brm\s+(-\w+\s+)*(-rf|-fr|-r\s+-f|--recursive)\s+(/|~|\*|\.|/home|/var|/etc|/usr|/bin|/root)|dd\s+if=/dev/\w+\s+of=|of=/dev/(sd|hd|nvme|loop|null|zero)|mkfs\.|\bfdisk\b|\bparted\s+|chmod\s+(-\w+\s+)*777\s+/|chown\s+(-\w+\s+)*root\s+/|>\s*/dev/(sd[a-z]|hd[0-9]|nvme))~i'),
+        array('h', 'any', '破坏文件系统/磁盘', '~(\brm\s+(-\w+\s+)*(-rf|-fr|-r\s+-f|--recursive)\s+(/|\~|\*|\.|/home|/var|/etc|/usr|/bin|/root)|dd\s+if=/dev/\w+\s+of=|of=/dev/(sd|hd|nvme|loop|null|zero)|mkfs\.|\bfdisk\b|\bparted\s+|chmod\s+(-\w+\s+)*777\s+/|chown\s+(-\w+\s+)*root\s+/|>\s*/dev/(sd[a-z]|hd[0-9]|nvme))~i'),
 
         // ---------- 可疑：需两条以上不同规则才判定 ----------
         array('m', 'any', '进程与信号控制', '~(\bfork\s*\(|\bclone\s*\(|waitpid\s*\(|\bkill\s*\(|\bsetsid\s*\(|\bdaemon\s*\(|\bprctl\s*\(|posix_spawn|CreateProcess|pthread_create)~i'),
@@ -615,7 +616,9 @@ grant {
 
 function send_udp_message($host, $port, $message)
 {
+    if (!function_exists('socket_create')) return false;
     $socket = socket_create(AF_INET, SOCK_DGRAM, SOL_UDP);
+    if ($socket === false) return false;
     @socket_connect($socket, $host, $port);
  
     $num = 0;

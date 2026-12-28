@@ -12,7 +12,15 @@ require_once("./include/const.inc.php");
 require_once("./include/my_func.inc.php");
 
 // 当前用户的user_id
-$user_id = $_SESSION[$OJ_NAME . '_' . 'user_id'];
+$user_id = isset($_SESSION[$OJ_NAME . '_' . 'user_id']) ? $_SESSION[$OJ_NAME . '_' . 'user_id'] : '';
+$sid = 0;
+$author = "";
+$title = "";
+$language = 1;
+$share_time = "";
+$view_src = "";
+$readOnly = false;
+$isOwner = false;
 
 /************************  数据库  *******************************/
 
@@ -156,6 +164,9 @@ if (isset($_GET['sid'])) {
         } else {
             $readOnly = true;
         }
+        if (!file_exists(dirname(__FILE__) . "/template/" . $OJ_TEMPLATE . "/sharecodepage.php")) {
+            $OJ_TEMPLATE = "bs3";
+        }
         require("template/" . $OJ_TEMPLATE . "/sharecodepage.php");
     }
     exit(0);
@@ -169,8 +180,9 @@ if (isset($_POST['code'])) {
     } else {
         header('Content-Type:application/json');
 
-        $vcode = $_POST['vcode'];
-        if ($_SESSION[$OJ_NAME . '_' . "vcode"] == null || $vcode != $_SESSION[$OJ_NAME . '_' . "vcode"] || $vcode == "" || $vcode == null) {
+        $vcode = isset($_POST['vcode']) ? trim($_POST['vcode']) : '';
+        $sess_vcode = isset($_SESSION[$OJ_NAME . '_' . "vcode"]) ? $_SESSION[$OJ_NAME . '_' . "vcode"] : null;
+        if ((isset($OJ_VCODE) && $OJ_VCODE) && ($sess_vcode == null || $vcode != $sess_vcode || $vcode == "")) {
             $_SESSION[$OJ_NAME . '_' . "vcode"] = null;
             echo '{
             "status": "error",
@@ -180,9 +192,9 @@ if (isset($_POST['code'])) {
             if (isset($_POST['sid'])) {
                 $sid = $_POST['sid'];
             }
-            $title = $_POST['title'];
+            $title = $_POST['title'] ?? '';
             $code = $_POST['code'];
-            $language = $_POST['language'];
+            $language = $_POST['language'] ?? 0;
             try {
                 if (isset($_POST['sid'])) {
                     $new_id = updateShareCodeBySid($sid, $title, $code, $language, $user_id);
@@ -217,36 +229,14 @@ if (empty($_GET)) {
         require("template/" . $OJ_TEMPLATE . "/error.php");
     } else {
         $readOnly = false;
+        if (!file_exists(dirname(__FILE__) . "/template/" . $OJ_TEMPLATE . "/sharecodepage.php")) {
+            $OJ_TEMPLATE = "bs3";
+        }
         require("template/" . $OJ_TEMPLATE . "/sharecodepage.php");
     }
     exit(0);
 }
 
-
-// json 请求时
-if (isset($_GET['type']) && $_GET['type'] == 'json') {
-    header('Content-Type:application/json');
-    if (isset($_GET['list']) && $_GET['list'] == 'submit') {
-
-        $subList = getSubmitByCid($OJ_MEMCACHE, $cid);
-        $problemMap = getProblemMapByCid($OJ_MEMCACHE, $cid);
-
-        $arr = array();
-        for ($i = 0; $i < count($subList); $i++) {
-            $arr[$i] = submit2Array($subList[$i], $problemMap);
-        }
-        echo json_encode($arr);
-
-    } else if (isset($_GET['list']) && $_GET['list'] == 'team') {
-        $teamList = getTeamByCid($OJ_MEMCACHE, $cid);
-        $arr = array();
-        for ($i = 0; $i < count($teamList); $i++) {
-            $arr[$i] = team2Array($teamList[$i]);
-        }
-        echo json_encode($arr);
-    }
-    exit(0);
-}
 
 /////////////////////////Common foot
 if (file_exists('./include/cache_end.php'))

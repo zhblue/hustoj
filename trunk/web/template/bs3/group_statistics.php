@@ -1,4 +1,9 @@
 <?php
+$__gs_group = isset($group_name) ? (string)$group_name : (isset($_GET['group_name']) ? basename((string)$_GET['group_name']) : '');
+$group_name = $__gs_group;
+$pids = isset($pids) ? (string)$pids : '';
+if (!isset($_GET['keyword'])) $_GET['keyword'] = '';
+
 if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     // 当前文件就是用户直接请求的入口脚本
     http_response_code(403);
@@ -33,7 +38,6 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 	<div class="container">
 		<?php include("template/$OJ_TEMPLATE/nav.php");?>
 <?php $show_title="$view_title - $OJ_NAME"; ?>
-<?php include("template/$OJ_TEMPLATE/header.php");?>
 <hr>
 <hr>
 <hr>
@@ -46,7 +50,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 			$groups=pdo_query("select distinct group_name from users");
 			$groups=array_column($groups,'group_name');
 			foreach($groups as $group){
-				echo "<option value='".htmlentities($group)."' ". ($group==$_GET['group_name']?"selected":"") ."   >$group</option>";
+				echo "<option value='".htmlentities($group)."' ". ($group===$group_name?"selected":"") ."   >$group</option>";
 			
 			}
 		?>
@@ -110,13 +114,6 @@ if(!empty($result)){
 	<!-- Placed at the end of the document so the pages load faster -->
 	<?php include("template/$OJ_TEMPLATE/js.php");?>
       <script src="<?php echo $OJ_CDN_URL?>include/sortTable.js"></script>
-      <script>
-      	  $(document).ready(function(){
-	  	console.log("sort");
-    		sortTable('statistics', 2, 'int');	
-    		sortTable('statistics', 2, 'int');	
-    
-    	  });
-      </script>
+      <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/group-table.js"></script>
 </body>
 </html>

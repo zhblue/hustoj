@@ -16,7 +16,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 ?>
 	<div class="ui <?php echo $ui_class?> icon message">
 
-    <?php include("template/$OJ_TEMPLATE/nav.php");?>	    
+    <?php if (file_exists(dirname(__FILE__) . "/nav.php")) include(dirname(__FILE__) . "/nav.php"); ?>	    
       <!-- Main component for a primary marketing message or call to action -->
       <div class="container">
 	 <form action="printer.php" method="post"  onsubmit="return confirm('Delete All Tasks?');">

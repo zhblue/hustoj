@@ -100,89 +100,17 @@ $show_title="$MSG_PROBLEMS $MSG_STATISTICS - $OJ_NAME"; ?>
 
 
 <script>
-$(function () {
-  $('#user_card .image').dimmer({
-    on: 'hover'
-  });
-
-
-  var pie = new Chart(document.getElementById('pie_chart').getContext('2d'), {
-    aspectRatio: 1,
-    type: 'pie',
-    data: {
-      datasets: [
-        {
-          data: [
-            <?php foreach($view_problem_number as $row){
-              echo $row.",";
-            }
-            ?>
-          ],
-          backgroundColor: [
-            "#32CD32",
-            "#FA8072",
-            "#DC143C",
-            "#FF9912",
-            "#8A2BE2",
-            "#4169E1",
-            "#DB7093",
-            "#082E54",
-            "#FFFF00",
-          ]
-        }
-      ],
-      labels: [
-        <?php foreach($view_problem_title as $row){
-              echo "\"".$row."\",";
-            }
-            ?>
-      ]
-    },
-    options: {
-      responsive: true,
-      legend: {
-        display: false
-      },
-      legendCallback: function (chart) {
-  			var text = [];
-        text.push('<ul style="list-style: none; padding-left: 20px; margin-top: 0; " class="' + chart.id + '-legend">');
-            text.push('<li style="font-size: 12px; width: 50%; display: inline-block; color: #666; "><span style="width: 10px; height: 10px; display: inline-block; border-radius: 50%; margin-right: 5px; background-color: #32CD32 ; "></span>');
-                text.push('<?php echo "$MSG_SUBMIT_RECORD: ".$view_problem[0][1]; ?>');
-            text.push('</li>');
-            text.push('<li style="font-size: 12px; width: 50%; display: inline-block; color: #666; "><span style="width: 10px; height: 10px; display: inline-block; border-radius: 50%; margin-right: 5px; background-color: #32CD32 ; "></span>');
-                text.push('<?php echo "$MSG_USER ($MSG_SUBMIT): ".$view_problem[1][1]; ?>');
-            text.push('</li>');
-            text.push('<li style="font-size: 12px; width: 50%; display: inline-block; color: #666; "><span style="width: 10px; height: 10px; display: inline-block; border-radius: 50%; margin-right: 5px; background-color: #32CD32 ; "></span>');
-                text.push('<?php echo "$MSG_USER ($MSG_SOVLED): ".$view_problem[2][1]; ?>');
-            text.push('</li>');
-        text.push('</ul>');
-
-  			text.push('<ul style="list-style: none; padding-left: 20px; margin-top: 0; " class="' + chart.id + '-legend">');
-
-  			var data = chart.data;
-  			var datasets = data.datasets;
-  			var labels = data.labels;
-        
-  			if (datasets.length) {
-  				for (var i = 0; i < datasets[0].data.length; ++i) {
-  					text.push('<li style="font-size: 12px; width: 50%; display: inline-block; color: #666; "><span style="width: 10px; height: 10px; display: inline-block; border-radius: 50%; margin-right: 5px; background-color: ' + datasets[0].backgroundColor[i] + '; "></span>');
-  					if (labels[i]) {
-  						text.push(labels[i]);
-              text.push(' : ' + datasets[0].data[i]);
-  					}
-  					text.push('</li>');
-  				}
-  			}
-
-  			text.push('</ul>');
-  			return text.join('');
-  		}
-    },
-  });
-
-  document.getElementById('pie_chart_legend').innerHTML = pie.generateLegend();
-});
+window.OJ_PROBLEM_STATUS_CHART = {
+  data: [<?php foreach ($view_problem_number as $row) { echo $row . ","; } ?>],
+  labels: [<?php foreach ($view_problem_title as $row) { echo json_encode($row, JSON_UNESCAPED_UNICODE) . ","; } ?>],
+  legendTexts: <?php echo json_encode(array(
+    "$MSG_SUBMIT_RECORD: " . $view_problem[0][1],
+    "$MSG_USER ($MSG_SUBMIT): " . $view_problem[1][1],
+    "$MSG_USER ($MSG_SOVLED): " . $view_problem[2][1]
+  ), JSON_UNESCAPED_UNICODE); ?>
+};
 </script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/problem-status-chart.js"></script>
 
 <?php include("template/$OJ_TEMPLATE/footer.php");?>
 

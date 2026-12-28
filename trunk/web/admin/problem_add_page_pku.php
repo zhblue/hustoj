@@ -18,9 +18,8 @@ if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']))){
 include_once("kindeditor.php") ;
 ?>
 <?php require_once("../include/simple_html_dom.php");
-  $url=$_POST ['url'];
-  $remote_id=mb_substr($url,mb_strpos($url,"=")+1);  
-  if (!$url) $url=$_GET['url'];
+  $url = $_POST['url'] ?? ($_GET['url'] ?? '');
+  $remote_id=mb_substr($url,mb_strpos($url,"=")+1);
   if (strpos($url, "http") === false){
 	echo "Please Input like http://poj.org/problem?id=1000";
 	exit(1);

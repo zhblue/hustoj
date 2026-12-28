@@ -30,10 +30,9 @@ include_once("kindeditor.php") ;
 <hr>
 <h1>Add New problem</h1>
 <?php require_once("../include/simple_html_dom.php");
+require_once("../include/curl.php");
 
-  $url=$_POST ['url'];
-
-  if (!$url) $url=$_GET['url'];
+  $url = $_POST['url'] ?? ($_GET['url'] ?? '');
   if (strpos($url, "http") === false){
 	echo "Please Input like http://hustoj.com/oj/problem.php?id=1000";
 	exit(1);
@@ -50,7 +49,7 @@ include_once("kindeditor.php") ;
   $element=$html->find('h2',0);
   $title=$element->plaintext;
   $i=1;
-  $sample_output=$sample_input=$descriptionHTML="";
+  $sample_output=$sample_input=$inputHTML=$outputHTML=$descriptionHTML="";
   
   $html=$html->innertext;
  // echo $i."-".strlen($html);

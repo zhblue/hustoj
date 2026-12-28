@@ -30,9 +30,7 @@ include_once("kindeditor.php") ;
 <hr>
 <h1>Add New problem</h1>
 <?php require_once("../include/simple_html_dom.php");
-  $url=$_POST ['url'];
-
-  if (!$url) $url=$_GET['url'];
+  $url = $_POST['url'] ?? ($_GET['url'] ?? '');
   if (strpos($url, "http") === false){
 	echo "Please Input like http://acm.student.cs.uwaterloo.ca/~acm00";
 	exit(1);

@@ -94,7 +94,8 @@ class Logger
         foreach ($data as $key => $val)
             $message = str_replace("%{$key}%", $val, $message);
         $message .= PHP_EOL;
-        $handle = fopen($this->logfile, "a");
+        $handle = @fopen($this->logfile, "a");
+        if ($handle === false) return;
         fwrite($handle, $message);
         fclose($handle);
     }

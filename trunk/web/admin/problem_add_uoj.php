@@ -44,40 +44,35 @@ if (false) {
 //echo "->".$OJ_DATA."<-"; 
 $pid=addproblem ( $title, $time_limit, $memory_limit, $description, $input, $output, $sample_input, $sample_output, $hint, $source, $spj, $OJ_DATA );
 $basedir = "$OJ_DATA/$pid";
-mkdir ( $basedir );
-chdir($basedir);
+if (!is_dir($basedir)) mkdir ( $basedir );
 $loj_id=intval($_POST['loj_id']);
 if(strstr($url,"uoj")){ 
-	$fileCon = file_get_contents("https://uoj.ac/download.php?type=problem&id=$loj_id");
+	$fileCon = @file_get_contents("https://uoj.ac/download.php?type=problem&id=$loj_id");
+	if ($fileCon === false) $fileCon = "";
 	file_put_contents($basedir."/data.zip",$fileCon);
     $tempfile=$basedir."/data.zip";
     echo "unzip files ... <br>";
-    $resource = zip_open($tempfile);
-
-    $i = 1;
-    $tempfile = tempnam("/tmp", "fps");
-    while ($dir_resource = zip_read($resource)) {
-      if (zip_entry_open($resource,$dir_resource)) {
-        $file_name = zip_entry_name($dir_resource);
-	echo "<br>".$file_name;
-	if(pathinfo($file_name)['extension']=="ans") {
-		$file_name=pathinfo($file_name)['filename'].".out";
-		echo "->".$file_name;
-	}
-        $file_path = substr($file_name,0,strrpos($file_name, "/"));
-        if (!is_dir($file_name)) {
-          $file_size = zip_entry_filesize($dir_resource);
-          $file_content = zip_entry_read($dir_resource,$file_size);
-	  if($file_name)
-          	file_put_contents($basedir."/".$file_name,$file_content);
+    $resource = new ZipArchive();
+    if ($resource->open($tempfile) === true) {
+        for ($i = 0; $i < $resource->numFiles; $i++) {
+            $file_name = $resource->getNameIndex($i);
+            echo "<br>".$file_name;
+            if (pathinfo($file_name)['extension'] == "ans") {
+                $file_name = pathinfo($file_name)['filename'].".out";
+                echo "->".$file_name;
+            }
+            if (!is_dir($basedir . "/" . $file_name)) {
+                $file_content = $resource->getFromIndex($i);
+                if ($file_name)
+                    file_put_contents($basedir."/".$file_name, $file_content);
+            }
         }
-       zip_entry_close($dir_resource);
-      }
+        $resource->close();
     }
-    zip_close($resource);
-    unlink ($basedir."/data.zip");
+    if (file_exists($tempfile)) unlink($tempfile);
 }else{
-	$fileCon = file_get_contents("https://darkbzoj.tk/data/$loj_id.zip");
+	$fileCon = @file_get_contents("https://darkbzoj.tk/data/$loj_id.zip");
+	if ($fileCon === false) $fileCon = "";
 	file_put_contents($basedir."/data.zip",$fileCon);
 }
 //var_dump($fileCon);

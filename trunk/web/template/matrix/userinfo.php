@@ -177,15 +177,10 @@ $show_title="$MSG_USERINFO - $OJ_NAME"; ?>
 
                             </h4>
                             <div class="ui bottom attached segment">
-                                <script language='javascript'>
-                                    function p(id, c) {
-                                        if(c>0)document.write("<a title=\"U've Passed!\" href=problem.php?id=" + id + " class=\"ui green basic label\" id=\"show-problem-id\">" + id + " </a>");
-                                        else document.write("<a title=\"U've Not Passed Yet!\" href=problem.php?id=" + id + " class=\"ui red basic label\" id=\"show-problem-id\">" + id + " </a>");
-                                    }
-                                    function ptot(len) {
-                                        document.write("<div style='text-align:right;margin-bottom:10px'><div class='ui green small horizontal statistic'><div class='value'>" + len + "</div><div class='label'>AC</div></div></div>")
-                                    }
-                                    <?php
+                                <script>window.OJ_PROBLEM_LABELS = {fancy: true};</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/user-problem-labels.js"></script>
+<script>
+<?php
 				    $ac=array();
                                     $sql = "select `problem_id`,count(1) from solution where `user_id`=? and result=4 and problem_id != 0 $not_in_noip group by `problem_id` ORDER BY `problem_id` ASC";
                                     if ($ret = mysql_query_cache($sql, $user)) {
@@ -200,7 +195,7 @@ $show_title="$MSG_USERINFO - $OJ_NAME"; ?>
                                         }
                                     }
                                     ?>
-                                </script>
+</script>
                             </div>
 
                         </div>
@@ -209,19 +204,17 @@ $show_title="$MSG_USERINFO - $OJ_NAME"; ?>
                         <div class="column">
                             <h4 class="ui top attached block header">未通过的题目</h4>
                             <div class="ui bottom attached segment">
-                                <script language='javascript'>
-                                    function p(id, c) {
-                                        document.write("<a href=problem.php?id=" + id + " class=\"ui basic label\" id=\"show-problem-id\">" + id +
-                                            " </a>");
-                                    }
-                                    <?php
+                                <script>window.OJ_PROBLEM_LABELS = {fancy: false};</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/user-problem-labels.js"></script>
+<script>
+<?php
                                     $sql = "select `sol`.`problem_id`, count(1) from solution sol where `sol`.`user_id`=? and `sol`.`result`!=4 and sol.problem_id != 0  $not_in_noip group by `sol`.`problem_id` ORDER BY `sol`.`problem_id` ASC";
                                     if ($result = mysql_query_cache($sql, $user)) {
                                         foreach ($result as $row)
                                             if(!in_array($row[0],$ac))echo "p($row[0],$row[1]);";
                                     }
                                     ?>
-                                </script>
+</script>
                             </div>
                         </div>
                     </div>
@@ -239,7 +232,7 @@ foreach($plista as $plist){
 	$list=explode(",",$plist['list']);
 	foreach($list as $pid){
 		if (in_array($pid,$ac)) $color="green"; else $color="red";
-	 	echo "<td class='ui $color basic label'><a href=problem.php?id=$pid>".$bible[$pid]."</a></td>";
+	 	echo "<td class='ui $color basic label'><a href=problem.php?id=$pid>".($bible[$pid] ?? '')."</a></td>";
 	}
 	echo "</tr>";
 }
@@ -293,78 +286,12 @@ echo "</table>";
 </div>
 
 <script>
-    $(function() {
-        $('#user_card .image').dimmer({
-            on: 'hover'
-        });
-        var pie = new Chart(document.getElementById('pie_chart').getContext('2d'), {
-            aspectRatio: 1,
-            type: 'pie',
-            data: {
-                datasets: [{
-                    data: [
-                        <?php
-                        foreach ($view_userstat as $row) {
-                            echo $row[1] . ",\n";
-                        }
-                        ?>
-                    ],
-                    backgroundColor: [
-                        "#32CD32",
-                        "#FA8072",
-                        "#DC143C",
-                        "#FF9912",
-                        "#8A2BE2",
-                        "#4169E1",
-                        "#DB7093",
-                        "#082E54",
-                        "#FFFF00",
-                    ]
-                }],
-                labels: [
-                    <?php
-                    foreach ($view_userstat as $row) {
-                        echo "\"" . $jresult[$row[0]] . "\",\n";
-                    }
-                    ?>
-                ]
-            },
-            options: {
-                responsive: true,
-                legend: {
-                    display: false
-                },
-                legendCallback: function(chart) {
-                    var text = [];
-                    text.push(
-                        '<ul style="list-style: none; padding-left: 20px; margin-top: 0; " class="' +
-                        chart.id + '-legend">');
-
-                    var data = chart.data;
-                    var datasets = data.datasets;
-                    var labels = data.labels;
-
-                    if (datasets.length) {
-                        for (var i = 0; i < datasets[0].data.length; ++i) {
-                            text.push(
-                                '<li style="font-size: 15px; color: #666; margin:10px 20px"><span style="width: 12px; height: 12px; display: inline-block; border-radius: 50%; margin-right: 5px; background-color: ' +
-                                datasets[0].backgroundColor[i] + '; "></span>');
-                            if (labels[i]) {
-                                text.push(labels[i]);
-                                text.push(' : ' + datasets[0].data[i]);
-                            }
-                            text.push('</li>');
-                        }
-                    }
-
-                    text.push('</ul>');
-                    return text.join('');
-                }
-            },
-        });
-        document.getElementById('pie_chart_legend').innerHTML = pie.generateLegend();
-    });
+window.OJ_USER_PIE_CHART = {
+  data: [<?php foreach ($view_userstat as $row) { echo json_encode($row[1]) . ","; } ?>],
+  labels: [<?php foreach ($view_userstat as $row) { echo json_encode($jresult[$row[0]], JSON_UNESCAPED_UNICODE) . ","; } ?>]
+};
 </script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/user-info-chart.js"></script>
 
 <?php 
 $sub_data = [];
@@ -384,77 +311,14 @@ $beg_time = date('Y-m-d', strtotime("-6 month"));
 <script  src="<?php echo $OJ_CDN_URL.$path_fix."template/$OJ_TEMPLATE"?>/js/echarts.min.js"></script>
 <!--<script src="https://cdn.staticfile.org/echarts/5.1.2/echarts.min.js"></script>-->
 
-<script type="text/javascript">
-    var chartDom = document.getElementById('sub_date_chart');
-    var myChart = echarts.init(chartDom);
-    var option;
-    var today = new Date();
-    console.log(today.getFullYear() + '-' + today.getMonth() + '-' + today.getDay());
-    option = {
-        title: {
-            top: 30,
-            left: 'center',
-        },
-        tooltip: {
-            formatter: function(params) {
-                return params.value[0] + '<br>提交数：' + params.value[1];
-            }
-        },
-        visualMap: {
-            min: 0,
-            max: <?php echo $max_count ?>,
-            show: false,
-            type: 'piecewise',
-            orient: 'horizontal',
-            left: 'center',
-            top: 10,
-            inRange: {
-                color: ['#80d596', '#156344']
-            }
-        },
-        calendar: {
-            top: 30,
-            left: 40,
-            right: 30,
-            cellSize: [20, 20],
-            range: ['<?php echo $beg_time ?>', '<?php echo $today ?>'],
-            itemStyle: {
-                borderWidth: 0.5,
-                
-            },
-            lineStyle: {
-                color: '#D10E00',
-                width: 1,
-                opacity: 1
-            },
-            yearLabel: {
-                show: false
-            },
-            dayLabel: {
-                firstDay: 1,
-                nameMap: 'cn',
-                margin: '8px'
-            },
-            monthLabel: {
-                nameMap: 'cn',
-                margin: 15,
-                fontSize: 14,
-                color: 'gray'
-            },
-            splitLine: {
-                show: false
-            },
-            
-        },
-        series: {
-            name: '提交次数',
-            type: 'heatmap',
-            coordinateSystem: 'calendar',
-            data: <?php echo json_encode($sub_data, false); ?>,
-        }
-    };
-
-    option && myChart.setOption(option);
+<script>
+window.OJ_USER_CALENDAR_CHART = {
+  data: <?php echo json_encode($sub_data, false); ?>,
+  maxCount: <?php echo intval($max_count); ?>,
+  startDate: <?php echo json_encode($beg_time); ?>,
+  endDate: <?php echo json_encode($today); ?>
+};
 </script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/user-calendar-chart.js"></script>
 
 <?php include("template/$OJ_TEMPLATE/footer.php");?>

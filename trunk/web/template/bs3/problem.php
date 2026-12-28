@@ -29,10 +29,9 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 <?php if (isset($OJ_MATHJAX)&&$OJ_MATHJAX){?>
     <!--以下为了加载公式的使用而既加入-->
 <script>
-  MathJax = {
-    tex: {inlineMath: [['$', '$'], ['\\(', '\\)']]}
-  };
-</script> 
+window.OJ_MATHJAX = {};
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/mathjax-config.js"></script> 
 
 <script id="MathJax-script" async src="template/<?php echo $OJ_TEMPLATE?>/tex-chtml.js"></script>
 <style>
@@ -240,188 +239,52 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
   ================================================== -->
 	<!-- Placed at the end of the document so the pages load faster -->
 	<?php include("template/$OJ_TEMPLATE/js.php");?>
-	<script>
-		function phpfm( pid ) {
-			//alert(pid);
-			$.post( "admin/phpfm.php", {
-				'frame': 3,
-				'pid': pid,
-				'pass': ''
-			}, function ( data, status ) {
-				if ( status == "success" ) {
-					document.location.href = "admin/phpfm.php?frame=3&pid=" + pid;
-				}
-			} );
-		}
-               function selectOne( num, answer){
-		          let editor = $("iframe")[0].contentWindow.$("#source");
-		          let old=editor.text();
-		          let key= num+".*";
-		          console.log(key);
-		          let rep=old.replace(new RegExp(key),num+" "+answer);
-		          editor.text(rep);
-  		}
-		function selectMulti( num, answer){
-			  let editor = $("iframe")[0].contentWindow.$("#source");
-			  let old=editor.text();
-			  let key= num+".*";
-			  console.log(key);
-			  let rep=old.replace(new RegExp(key),num+" "+answer);
-			  editor.text(rep);
-		}
-		$( document ).ready( function () {
-			$( "#creator" ).load( "problem-ajax.php?pid=<?php echo $id?>" );
-<?php if(isset($OJ_MARKDOWN)&&$OJ_MARKDOWN){ ?>
-                        $(".md").each(function(){
-                                $(this).html(marked.parse($(this).html()));
-                        });
-<?php } ?>
-	//单纯文本1. A. B. C. D. 自动变控件
-	$('span[class=auto_select]').each(function(){
-                let i=1;
-                let start=0;
-                let raw=$(this).html();
-                let options=['A','B','C','D'];
-                while(start>=0){
-                        start=raw.indexOf(i+".",start);
-                        if(start<0) break;
-                        let end=start;
-                        let type="radio"
-                        for(let j=0;j<4;j++){
-                                let option=options[j];
-                                end=raw.indexOf(option+".",start);
-                                if(j==0&&raw.substring(start,end).indexOf("多选")>0) type="checkbox";
-                                if (end<0) break;
-                                let disp="<input type=\""+type+"\" name=\""+i+"\" value=\""+option+"\" />"+option+".";
-                                //console.log(disp);
-                                raw= raw.substring(0,end-1)+disp+raw.substring(end+2);
-                                start+=disp.length;
-                        }
-                        start=end+1;
-                        i++;
-                }
-                //console.log(raw);
-                $(this).html(raw);
-        });
-        $('input[type="radio"]').click(function(){
-                if ($(this).is(':checked'))
-                {
-                   selectOne($(this).attr("name"),$(this).val());
-                }
-        });
-	$('input[type="checkbox"]').click(function(){
-                let num=$(this).attr("name");
-                let answer="";
-                $("input[type=checkbox][name="+num+"]").each(function(){
-                        if ($(this).is(':checked'))
-                                answer+=$(this).val();
-                });
-                selectMulti(num,answer);
-        });
-<?php if ($row['spj']>1 || isset($_GET['sid']) || (isset($OJ_AUTO_SHOW_OFF)&&$OJ_AUTO_SHOW_OFF)){ ?>
-    transform();
-<?php }?>
-
-
-		} );
-		function CopyToClipboard (input) {
-			var textToClipboard = input;
-			 
-			var success = true;
-			if (window.clipboardData) { // Internet Explorer
-			    window.clipboardData.setData ("Text", textToClipboard);
-			}
-			else {
-				// create a temporary element for the execCommand method
-			    var forExecElement = CreateElementForExecCommand (textToClipboard);
-			 
-				    /* Select the contents of the element 
-					(the execCommand for 'copy' method works on the selection) */
-			    SelectContent (forExecElement);
-			 
-			    var supported = true;
-			 
-				// UniversalXPConnect privilege is required for clipboard access in Firefox
-			    try {
-				if (window.netscape && netscape.security) {
-				    netscape.security.PrivilegeManager.enablePrivilege ("UniversalXPConnect");
-				}
-			 
-				    // Copy the selected content to the clipboard
-				    // Works in Firefox and in Safari before version 5
-				success = document.execCommand ("copy", false, null);
-			    }
-			    catch (e) {
-				success = false;
-			    }
-			 
-				// remove the temporary element
-			    document.body.removeChild (forExecElement);
-			}
-			 
-			if (success) {
-			    alert ("The text is on the clipboard, try to paste it!");
-			}
-			else {
-			    alert ("Your browser doesn't allow clipboard access!");
-			}
-			}
-			 
-			function CreateElementForExecCommand (textToClipboard) {
-			var forExecElement = document.createElement ("pre");
-			    // place outside the visible area
-			forExecElement.style.position = "absolute";
-			forExecElement.style.left = "-10000px";
-			forExecElement.style.top = "-10000px";
-			    // write the necessary text into the element and append to the document
-			forExecElement.textContent = textToClipboard;
-			document.body.appendChild (forExecElement);
-			    // the contentEditable mode is necessary for the  execCommand method in Firefox
-			forExecElement.contentEditable = true;
-			 
-			return forExecElement;
-			}
-			 
-			function SelectContent (element) {
-			    // first create a range
-			var rangeToSelect = document.createRange ();
-			rangeToSelect.selectNodeContents (element);
-			 
-			    // select the contents
-			var selection = window.getSelection ();
-			selection.removeAllRanges ();
-			selection.addRange (rangeToSelect);
-			}
-			function transform(){
-        let height=document.body.clientHeight;
-			let width=parseInt(document.body.clientWidth*0.6);
-			let width2=parseInt(document.body.clientWidth*0.4);
-        let submitURL=$("#submit")[0].href;
-		<?php
-                 if(isset($_GET['sid'])) echo "submitURL+='&sid=".intval($_GET['sid'])."';";
-         ?>
-        console.log(width);
-        let main=$("#main");
-        let problem=main.html();   
-        
-        if (window.screen.width < 500){
-        	main.parent().append("<div id='submitPage' class='container' style='opacity:0.8;z-index:88;top:49px;'></div>");
-                $("#submitPage").html("<iframe id='ansFrame' src='"+submitURL+"&spa' width='100%' height='"+window.innerHeight+"px' ></iframe>");
-                window.setTimeout('$("#ansFrame")[0].scrollIntoView()',1000);
-	}else{
-		main.css("width",width2);
-		main.css("margin-left","0px");
-       	 	main.parent().append("<div id='submitPage' class='container' style='opacity:0.8;position:fixed;z-index:1000;top:49px;right:-"+width2+"px'></div>");
-		$("#submitPage").html("<iframe src='"+submitURL+"&spa' width='"+width*0.96+"px' height='"+window.innerHeight*0.9+"px' ></iframe>");
-	}
-	$("#submit").remove();      
-        <?php if ($row['spj']>1){ ?>
-            window.setTimeout('$("iframe")[0].contentWindow.$("#TestRun").remove();',1000);
-        <?php }?>
-
-  }
-
-	</script>
+	<?php
+if (!isset($_SESSION[$OJ_NAME . '_' . 'administrator']) && !isset($_SESSION[$OJ_NAME . '_' . 'contest_creator']) && $OJ_AINO) {
+?>
+<textarea id="hiddenCopy" style="position:absolute; left:-9999px; top:-9999px;"></textarea>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/problem-clipboard-guard.js"></script>
+<?php
+}
+?>
+<script>
+window.OJ_CLIPBOARD_MSG = {
+  ok: "The text is on the clipboard, try to paste it!",
+  fail: "Your browser doesn't allow clipboard access!"
+};
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/copy-to-clipboard.js"></script>
+<script>
+window.OJ_PROBLEM_TRANSFORM = {
+  spj: <?php echo intval($row['spj']); ?>,
+  sid: <?php echo isset($_GET['sid']) ? intval($_GET['sid']) : -1; ?>,
+  spa: <?php echo isset($_GET['spa']) ? 'true' : 'false'; ?>
+};
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/problem-transform.js"></script>
+<script>
+window.OJ_PHPFM_CFG = { dialog: false };
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/problem-phpfm.js"></script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/problem-auto-select.js"></script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/mathjax-render.js"></script>
+<script>
+window.OJ_PROBLEM_PAGE = <?php echo json_encode(array(
+  'id' => intval($id),
+  'spj' => intval($row['spj']),
+  'markdown' => (isset($OJ_MARKDOWN) && $OJ_MARKDOWN) ? true : false,
+  'markdownEngine' => isset($OJ_MARKDOWN) ? $OJ_MARKDOWN : '',
+  'sampleInputLabel' => $MSG_Sample_Input,
+  'sampleOutputLabel' => $MSG_Sample_Output,
+  'callTransform' => (($row['spj'] > 1 || isset($_GET['sid']) || (isset($OJ_AUTO_SHOW_OFF) && $OJ_AUTO_SHOW_OFF)) && !isset($_GET['spa'])),
+  'autoSelectOnReady' => ($row['spj'] > 1),
+  'markdownAutoSelectOnReady' => false,
+  'markdownAutoSelectAfterParse' => ($row['spj'] > 1),
+  'notesDelay' => 0,
+  'autoSelectDelay' => 0
+), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/problem-page.js"></script>
 
 </body>
 </html>

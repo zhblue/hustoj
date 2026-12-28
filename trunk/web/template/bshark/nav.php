@@ -190,27 +190,7 @@ if (
             <a href="/"><img src="/template/bshark/logo.png" height="120" id="bannerlogo" style="display:inline"></a>
         </div>
     </div>
-    <script>
-        var tac = 0;
-        var ooottt = window.setInterval(function () {
-            var pps = window.pageYOffset;
-            $('.topmenu').mouseover(function (e) {
-                tac = 1;
-            }).mouseout(function (e) {
-                tac = 0;
-            });
-            if (tac == 1) {
-                $('.topmenu').css('backgroundColor', '#fff');
-                document.getElementById("navbarstyles").innerHTML = ".topmenu .item{color:#212223 !important;}";
-            } else if (pps > 150) {
-                $('.topmenu').css('backgroundColor', '#fff');
-                document.getElementById("navbarstyles").innerHTML = ".topmenu .item{color:#212223 !important;}";
-            } else {
-                $('.topmenu').css('backgroundColor', 'transparent');
-                document.getElementById("navbarstyles").innerHTML = ".topmenu .item{color:#fff !important;}";
-            }
-        }, 200);
-    </script>
+    <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/navbar-scroll-color.js"></script>
 <?php } ?>
 <div class="ui borderless top fixed menu bsharkMiniMenu topmenu">
     <a class="item" id="logolink" href="/">
@@ -298,7 +278,7 @@ if (
                                 <?php echo $MSG_LOGOUT; ?>
                             </a>
                             <?php
-                            if ($_SESSION[$OJ_NAME . '_' . 'administrator']) {
+                            if (isset($_SESSION[$OJ_NAME . '_' . 'administrator'])) {
                                 ?>
 
                                 <a class="item" href="./admin">

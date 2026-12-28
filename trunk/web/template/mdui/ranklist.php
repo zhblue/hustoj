@@ -19,7 +19,7 @@ if(stripos($_SERVER['REQUEST_URI'],"template"))exit(); ?>
         <form action="ranklist.php">
             <div class="mdui-textfield" align="center" style="width: 100%">
                 <input class="mdui-textfield-input" type="text" name="prefix" placeholder="用户"
-                    value="<?php echo htmlentities($_GET["prefix"], ENT_QUOTES, "UTF-8")?>"
+                    value="<?php echo htmlentities($_GET["prefix"] ?? '', ENT_QUOTES, "UTF-8")?>"
                     style="width: calc(50% - 40px); display: inline-block;">
                 <button class="mdui-btn mdui-btn-icon" type="sumbit">
                     <i class="mdui-icon material-icons" style="top: 35%; left: 40%;">search</i>

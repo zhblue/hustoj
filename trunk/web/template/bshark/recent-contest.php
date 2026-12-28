@@ -16,7 +16,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     <link rel="icon" href="../../favicon.ico">
 
     <title><?php echo $OJ_NAME?></title>  
-    <?php include("template/$OJ_TEMPLATE/css.php");?>	    
+    <?php require("./template/bshark/header-files.php"); ?>	    
 
 
     <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
@@ -71,19 +71,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     <!-- Bootstrap core JavaScript
     ================================================== -->
     <!-- Placed at the end of the document so the pages load faster -->
-    <?php include("template/$OJ_TEMPLATE/js.php");?>	  
-	<script>
-		var contestList = $("#contest-list");
-		$.get("https://algcontest.rainng.com/contests.json",function(response){
-			response.map(function(val){
-				var item = "<tr><td class='column-1'>"+val.oj+"</td>"+
-					"<td class='column-2'><a target='_blank' href='"+val.link+"'>"+val.name+"</a></td>"+
-					"<td class='column-3'>"+val.start_time+"</td>"+
-					"<td class='column-4'>"+val.week+"</td>"+
-					"<td class='column-5'>"+val.access+"</td></tr>"
-				contestList.append(item); 
-			});
-		});
-	</script>		
+    <?php require("./template/bshark/footer-files.php"); ?>	  
+	<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/recent-contest.js"></script>		
   </body>
 </html>

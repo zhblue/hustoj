@@ -130,6 +130,26 @@
   </div>
 <script src="<?php echo $OJ_CDN_URL."/template/bs3/"?>marked.min.js"></script>
 <script>
+// 与 include/marked-setup.js 的 htmlDecode 保持一致：
+// textarea 经浏览器序列化后 `<` `>` 会变成 &lt; &gt;，marked 会再次转义，
+// 导致 C++ 代码里的 << >> 在预览中显示成 &lt;&lt; / &gt;&gt;。
+function htmlDecode(str) {
+  if (typeof str !== 'string') return str;
+  return str
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+// 与 include/my_func.inc.php 的 escape_cpp_headers 保持一致，避免 <stdio.h>
+// 在把题面写入预览 DOM 时被浏览器当成未知标签解析。
+function escapeCppHeaders(code) {
+  var pattern = /<([a-z0-9_+\/]+\.(?:h|hpp|hh|hxx)|vector|string|iostream|fstream|sstream|algorithm|map|set|unordered_map|unordered_set|queue|stack|deque|list|array|bitset|utility|tuple|memory|functional|chrono|thread|mutex|future|numeric|complex|valarray|exception|stdexcept|c(?:stdio|stdlib|string|math|ctype|assert|errno|float|limits|locale|setjmp|signal|stdarg|stddef|stdint|time|wchar|wctype|uchar|iso646|inttypes|stdbool|stdalign))>/gi;
+  return code.replace(pattern, '&lt;$1&gt;');
+}
+</script>
+<script>
   function transform(){
         let height=document.body.clientHeight;
         let width=parseInt(document.body.clientWidth*0.6);
@@ -171,24 +191,25 @@
 	preFrame.find("span.ui.label").eq(1).html("<?php echo $MSG_Memory_Limit ?>："+memory);
 	
 	let description=$("textarea").eq(1).val();
+	if(description.includes("md auto_select") || description.includes("<svg")) description=escapeCppHeaders(description);
 	console.log("description:"+description);
 	preFrame.find("#description").html(description);
 	preFrame.find("#description .md").each(function(){
 		if($("#previewFrame")[0] != undefined) $("#previewFrame")[0].contentWindow.MathJax.typeset();
-		$(this).html(marked.parse($(this).html()));
+		$(this).html(htmlDecode(marked.parse($(this).html())));
 	});
   
 	let input=$("textarea").eq(3).val();
 	preFrame.find("#input").html(input);
 	preFrame.find("#input .md").each(function(){
 		if($("#previewFrame")[0] != undefined) $("#previewFrame")[0].contentWindow.MathJax.typeset();
-		$(this).html(marked.parse($(this).html()));
+		$(this).html(htmlDecode(marked.parse($(this).html())));
 	});
 	let output=$("textarea").eq(5).val();
 	preFrame.find("#output").html(output);
 	preFrame.find("#output .md").each(function(){
 		if($("#previewFrame")[0] != undefined) $("#previewFrame")[0].contentWindow.MathJax.typeset();
-		$(this).html(marked.parse($(this).html()));
+		$(this).html(htmlDecode(marked.parse($(this).html())));
 	});
 
 	let sinput=$("textarea").eq(6).val();
@@ -199,7 +220,7 @@
 	preFrame.find("#hint").html(hint);
 	preFrame.find("#hint .md").each(function(){
 		if($("#previewFrame")[0] != undefined) $("#previewFrame")[0].contentWindow.MathJax.typeset();
-		$(this).html(marked.parse($(this).html()));
+		$(this).html(htmlDecode(marked.parse($(this).html())));
 	});
 	if($("#previewFrame")[0] != undefined && $("#previewFrame")[0].contentWindow.MathJax != undefined ) $("#previewFrame")[0].contentWindow.MathJax.typeset();
   }

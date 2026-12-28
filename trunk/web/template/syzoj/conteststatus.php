@@ -147,22 +147,15 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 </div>
 
 <script>
-        var i = 0;
-        var judge_result = [<?php
-        foreach ($judge_result as $result) {
-                echo "'$result',";
-        } ?>
-        ''];
-
-        var judge_color = [<?php
-        foreach ($judge_color as $result) {
-                echo "'$result',";
-        } ?>
-        ''];
-        var oj_mark= <?php echo "'$OJ_MARK'";?>;
-        var user_id="<?php if (isset($_SESSION[$OJ_NAME."_user_id"])&& $OJ_FANCY_RESULT ) echo htmlentities($_SESSION[$OJ_NAME."_user_id"]); ?>";
-        var fancy_mp3="<?php if (isset($_SESSION[$OJ_NAME."_user_id"]) && $OJ_FANCY_RESULT ) echo $OJ_FANCY_MP3; ?>";
+window.OJ_JUDGE = {
+  result: <?php echo json_encode(array_merge(array_values($judge_result), array('')), JSON_UNESCAPED_UNICODE); ?>,
+  color: <?php echo json_encode(array_merge(array_values($judge_color), array(''))); ?>,
+  mark: <?php echo json_encode($OJ_MARK); ?>,
+  userId: <?php echo json_encode((isset($_SESSION[$OJ_NAME."_user_id"]) && $OJ_FANCY_RESULT) ? htmlentities($_SESSION[$OJ_NAME."_user_id"]) : ''); ?>,
+  fancyMp3: <?php echo json_encode((isset($_SESSION[$OJ_NAME."_user_id"]) && $OJ_FANCY_RESULT) ? $OJ_FANCY_MP3 : ''); ?>
+};
 </script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/judge-result.js"></script>
         <script src="template/<?php echo $OJ_TEMPLATE?>/auto_refresh.js?v=0.52" ></script>
 
 <?php include("template/$OJ_TEMPLATE/footer.php");?>

@@ -141,20 +141,9 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
   ================================================== -->
   <!-- Placed at the end of the document so the pages load faster -->
   <?php include("template/$OJ_TEMPLATE/js.php");?>  
-  <script>
-  function phpfm(pid){
-    //alert(pid);
-    $.post("admin/phpfm.php",{'frame':3,'pid':pid,'pass':''},function(data,status){
-      if(status=="success"){
-        document.location.href="admin/phpfm.php?frame=3&pid="+pid;
-      }
-    });
-  }
-
-  $(document).ready(function(){
-    $("#creator").load("problem-ajax.php?pid=<?php echo $id?>");
-  });
-  </script>   
+  <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/problem-admin-edit.js"></script>
+<script>window.OJ_PROBLEM_CREATOR = {id: <?php echo intval($id); ?>};</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/problem-creator-ajax.js"></script>   
 
 </body>
 </html>

@@ -60,7 +60,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                 
                 $lang=(~((int)$langmask))&((1<<($lang_count))-1);
                 
-                $lastlang=$_COOKIE['lastlang'];
+                $lastlang=isset($_COOKIE['lastlang'])?$_COOKIE['lastlang']:1;
                 if($lastlang=="undefined") $lastlang=1;    // default C++ 
                 
                 for($i=0;$i<$lang_count;$i++){
@@ -123,275 +123,40 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
   <!-- Placed at the end of the document so the pages load faster -->
   <?php include("template/$OJ_TEMPLATE/js.php");?>      
   
-  <script>
-    var sid = 0;
-    var i = 0;
-    var using_blockly = false;
-    var judge_result = [<?php
-      foreach($judge_result as $result){
-        echo "'$result',";
-      }?>''];
-    
-    function print_result(solution_id)
-    {
-      sid = solution_id;
-      $("#out").load("status-ajax.php?tr=1&solution_id="+solution_id);
-    }
-    
-    function fresh_result(solution_id)
-    {
-      var tb = window.document.getElementById('result');
-      if (solution_id==undefined) {
-        tb.innerHTML="Vcode Error!";    
-        if($("#vcode")!=null) $("#vcode").click();
-        
-        return ;
-      }
-
-      sid=solution_id;
-      var xmlhttp;
-      if (window.XMLHttpRequest) {// code for IE7+, Firefox, Chrome, Opera, Safari
-        xmlhttp=new XMLHttpRequest();
-      } else {// code for IE6, IE5
-        xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
-      }
-
-      xmlhttp.onreadystatechange=function()
-      {
-        if (xmlhttp.readyState==4 && xmlhttp.status==200) {
-          var r=xmlhttp.responseText;
-          var ra=r.split(",");
-          //alert(r);
-          // alert(judge_result[r]);
-          var loader="<img width=18 src=image/loader.gif>";
-          var tag="span";
-
-          if(ra[0]<4)
-            tag="span disabled=true";
-          else
-          {
-            if(ra[0]==11)
-              tb.innerHTML="<a href='ceinfo.php?sid="+solution_id+"' class='badge badge-info' target=_blank>"+judge_result[ra[0]]+"</a>";
-            else
-              tb.innerHTML="<a href='reinfo.php?sid="+solution_id+"' class='badge badge-info' target=_blank>"+judge_result[ra[0]]+"AC:"+ra[4]+"</a>";
-          }
-
-          if(ra[0]<4)tb.innerHTML=loader;
-          
-          tb.innerHTML+="Memory:"+ra[1];
-          tb.innerHTML+="Time:"+ra[2];
-
-          if(ra[0]<4)
-            window.setTimeout("fresh_result("+solution_id+")",2000);
-          else {
-            window.setTimeout("print_result("+solution_id+")",2000);
-            count=1;
-          }
-        }
-      }
-
-      xmlhttp.open("GET","status-ajax.php?solution_id="+solution_id,true);
-      xmlhttp.send();
-    }
-
-    function getSID(){
-      var ofrm1 = document.getElementById("testRun").document;
-      var ret="0";
-      if (ofrm1==undefined)
-      {
-        ofrm1 = document.getElementById("testRun").contentWindow.document;
-        var ff = ofrm1;
-        ret=ff.innerHTML;
-      }
-      else
-      {
-        var ie = document.frames["frame1"].document;
-        ret=ie.innerText;
-      }
-      return ret+"";
-    }
-
-    var count=0;
-
-    function encoded_submit(){
-      var mark="<?php echo isset($id)?'problem_id':'cid';?>";
-      var problem_id=document.getElementById(mark);
-
-      if(typeof(editor) != "undefined")
-        $("#hide_source").val(editor.getValue());
-      if(mark=='problem_id')
-        problem_id.value='<?php if(isset($id)) echo $id?>';
-      else
-        problem_id.value='<?php if(isset($cid))echo $cid?>';
-
-      document.getElementById("frmSolution").target="_self";
-      document.getElementById("encoded_submit_mark").name="encoded_submit";
-      var source=$("#source").val();
-
-      if(typeof(editor) != "undefined") {
-        source=editor.getValue();
-        $("#hide_source").val(encode64(utf16to8(source)));
-      }else{
-        $("#source").val(encode64(utf16to8(source)));
-      }
-      //      source.value=source.value.split("").reverse().join("");
-      //      alert(source.value);
-      document.getElementById("frmSolution").submit();
-    }
-
-function do_submit(){
-	 $("#Submit").attr("disabled","true");   // mouse has a bad key1
-	if(using_blockly) 
-		 translate();
-	if(typeof(editor) != "undefined"){ 
-		$("#hide_source").val(editor.getValue());
-	}
-	var mark="<?php echo isset($id)?'problem_id':'cid';?>";
-	var problem_id=document.getElementById(mark);
-	if(mark=='problem_id')
-	problem_id.value='<?php if (isset($id))echo $id?>';
-	else
-	problem_id.value='<?php if (isset($cid))echo $cid?>';
-	document.getElementById("frmSolution").target="_self";
-	
-<?php if(isset($_GET['spa'])){?>
-        $.post("submit.php?ajax",$("#frmSolution").serialize(),function(data){fresh_result(data);});
-        $("#Submit").prop('disabled', true);
-        $("#TestRub").prop('disabled', true);
-        count=<?php echo $OJ_SUBMIT_COOLDOWN_TIME?> * 2 ;
-        handler_interval= window.setTimeout("resume();",1000);
-<?php }else{?>
-        document.getElementById("frmSolution").submit();
-<?php }?>
-
+  <?php
+$appendsource = "";
+if (isset($id)) {
+  $append_file = "$OJ_DATA/$id/append.sql";
+  if (isset($OJ_APPENDCODE) && $OJ_APPENDCODE && file_exists($append_file)) {
+    $appendsource .= "\n" . file_get_contents($append_file);
+  }
 }
-
-    var handler_interval;
-
-function do_test_run(){
-	if( handler_interval) window.clearInterval( handler_interval);
-	var loader="<img width=18 src=image/loader.gif>";
-	var tb=window.document.getElementById('result');
-        var source=$("#source").val();
-	if(typeof(editor) != "undefined") {
-		source=editor.getValue();
-        	$("#hide_source").val(source);
-	}
-	if(source.length<10) return alert("too short!");
-	if(tb!=null)tb.innerHTML=loader;
-
-	var mark="<?php echo isset($id)?'problem_id':'cid';?>";
-	var problem_id=document.getElementById(mark);
-	problem_id.value=-problem_id.value;
-	document.getElementById("frmSolution").target="testRun";
-	//$("#hide_source").val(editor.getValue());
-	//document.getElementById("frmSolution").submit();
-	$.post("submit.php?ajax",$("#frmSolution").serialize(),function(data){fresh_result(data);});
-  	$("#Submit").prop('disabled', true);
-  	$("#TestRub").prop('disabled', true);
-	problem_id.value=-problem_id.value;
-	count=<?php echo $OJ_SUBMIT_COOLDOWN_TIME?> * 2 ;
-	handler_interval= window.setTimeout("resume();",1000);
-}
-function resume(){
-	count--;
-	var s=$("#Submit")[0];
-	var t=$("#TestRub")[0];
-	if(count<0){
-		s.disabled=false;
-		if(t!=null)t.disabled=false;
-		 $("#Submit").text("<?php echo $MSG_SUBMIT?>");
-		if(t!=null)t.value="<?php echo $MSG_TR?>";
-		if( handler_interval) window.clearInterval( handler_interval);
-		if($("#vcode")!=null) $("#vcode").click();
-	}else{
-		 $("#Submit").text("<?php echo $MSG_SUBMIT?>("+count+")");
-		if(t!=null)t.value="<?php echo $MSG_TR?>("+count+")";
-		window.setTimeout("resume();",1000);
-	}
-}
-
-    function switchLang(lang){
-      var langnames=new Array("c_cpp","c_cpp","pascal","java","ruby","sh","python","php","perl","csharp","objectivec","vbscript","scheme","c_cpp","c_cpp","lua","javascript","golang");
-      editor.getSession().setMode("ace/mode/"+langnames[lang]);
-    }
-
-    function reloadtemplate(lang){
-      console.log("lang="+lang);
-      document.cookie="lastlang="+lang;
-      //alert(document.cookie);
-      var url=window.location.href;
-      var i=url.indexOf("sid=");
-      if(i!=-1) url=url.substring(0,i-1);
-      
-      <?php if (isset($OJ_APPENDCODE)&&$OJ_APPENDCODE){?>
-        if(confirm("<?php echo  $MSG_LOAD_TEMPLATE_CONFIRM?>"))
-          document.location.href=url;
-      <?php }?>
-      switchLang(lang);
-    }
-
-
-    function openBlockly(){
-      $("#source").hide();
-      $("#TestRun").hide();
-      $("#language")[0].scrollIntoView();
-      $("#language").val(6).hide();
-      //$("#language_span").hide();
-      $("#EditAreaArroundInfos_source").hide();
-      $('#blockly').html('<iframe name=\'frmBlockly\' width=90% height=580 src=\'blockly/demos/code/index.html\'></iframe>'); 
-      $("#blockly_loader").hide();
-      $("#transrun").show();
-      //$("#Submit").prop('disabled', true);
-      using_blockly=true;
-    }
-
-    function translate(){
-      var blockly=$(window.frames['frmBlockly'].document);
-      var tb=blockly.find('td[id=tab_python]');
-      var python=blockly.find('pre[id=content_python]');
-      tb.click();
-      blockly.find('td[id=tab_blocks]').click();
-      if(typeof(editor) != "undefined") editor.setValue(python.text());
-      else $("#source").val(python.text());
-      $("#language").val(6);
-    }
-
-    function loadFromBlockly(){
-      translate();
-      do_test_run();
-      $("#frame_source").hide();
-     //  $("#Submit").prop('disabled', false);
-    }
-   function autoSave(){
-        var mark="<?php echo isset($id)?'problem_id':'cid';?>";
-        var problem_id=$("#"+mark).val();
-	if(!!localStorage){
-		 let key="<?php echo htmlentities($_SESSION[$OJ_NAME.'_user_id'], ENT_QUOTES, 'UTF-8')?>source:"+location.href;
-		if(typeof(editor) != "undefined")
-			$("#hide_source").val(editor.getValue());
-		localStorage.setItem(key,$("#hide_source").val());
-		//console.log("autosaving "+key+"..."+new Date());
-	}
-   }
-   $(document).ready(function(){
-   	$("#source").css("height",window.innerHeight-180);  
-	if(!!localStorage){
-		let key="<?php echo htmlentities($_SESSION[$OJ_NAME.'_user_id'], ENT_QUOTES, 'UTF-8')?>source:"+location.href;
-		let saved=localStorage.getItem(key);
-		   if(saved!=null&&saved!=""&&saved.length>editor.getValue().length){
-                        //let load=confirm("发现自动保存的源码，是否加载？（仅有一次机会）");
-                        //if(load){
-                                console.log("loading "+saved.length);
-                                if(typeof(editor) != "undefined")
-                                        editor.setValue(saved);
-                        //}
-                }
-
-	}
-	window.setInterval('autoSave();',5000);
-   });
-  </script>
+?>
+<script>
+window.OJ_SUBMIT = {
+  judgeResult: <?php echo json_encode(array_merge(array_values($judge_result), array('')), JSON_UNESCAPED_UNICODE); ?>,
+  languageExt: <?php echo json_encode(isset($language_ext[$lastlang]) ? $language_ext[$lastlang] : (isset($language_ext[1]) ? $language_ext[1] : 'txt')); ?>,
+  lastlang: <?php echo intval(isset($lastlang) ? $lastlang : 0); ?>,
+  fancyMp3: <?php echo json_encode(isset($OJ_FANCY_MP3) ? $OJ_FANCY_MP3 : ''); ?>,
+  breakTimeMsg: <?php echo json_encode(str_replace("10", (isset($OJ_SUBMIT_COOLDOWN_TIME) ? $OJ_SUBMIT_COOLDOWN_TIME : 10), $MSG_BREAK_TIME), JSON_UNESCAPED_UNICODE); ?>,
+  noipKeyword: <?php echo json_encode(isset($OJ_NOIP_KEYWORD) ? $OJ_NOIP_KEYWORD : ''); ?>,
+  submitSuccessLockMsg: <?php echo json_encode($MSG_SUBMIT . $MSG_SUCCESS . (isset($contest_locks[4]) ? $contest_locks[4] : ''), JSON_UNESCAPED_UNICODE); ?>,
+  contestLockMsg: <?php echo json_encode(isset($contest_locks[4]) ? $contest_locks[4] : '', JSON_UNESCAPED_UNICODE); ?>,
+  fancyResult: <?php echo (isset($OJ_FANCY_RESULT) && $OJ_FANCY_RESULT) ? 'true' : 'false'; ?>,
+  isContest: <?php echo isset($id) ? 'false' : 'true'; ?>,
+  problemId: <?php echo isset($id) ? intval($id) : 0; ?>,
+  contestId: <?php echo isset($cid) ? intval($cid) : 0; ?>,
+  spa: <?php echo isset($_GET['spa']) ? 'true' : 'false'; ?>,
+  solutionName: <?php echo !empty($solution_name) ? 'true' : 'false'; ?>,
+  cooldown: <?php echo isset($OJ_SUBMIT_COOLDOWN_TIME) ? intval($OJ_SUBMIT_COOLDOWN_TIME) : 5; ?>,
+  remoteJudge: <?php echo (isset($OJ_REMOTE_JUDGE) && $OJ_REMOTE_JUDGE) ? 'true' : 'false'; ?>,
+  appendSQL: <?php echo json_encode($appendsource); ?>,
+  confirmReloadMsg: <?php echo (isset($OJ_APPENDCODE) && $OJ_APPENDCODE) ? json_encode($MSG_LOAD_TEMPLATE_CONFIRM, JSON_UNESCAPED_UNICODE) : '""'; ?>,
+  msgSubmit: <?php echo json_encode($MSG_SUBMIT, JSON_UNESCAPED_UNICODE); ?>,
+  msgTR: <?php echo json_encode(isset($MSG_TR) ? $MSG_TR : 'Test Run', JSON_UNESCAPED_UNICODE); ?>
+};
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/submit-page.js"></script>
 
   <script language="Javascript" type="text/javascript" src="<?php echo $OJ_CDN_URL?>include/base64.js"></script>
 
@@ -401,26 +166,24 @@ function resume(){
     <script src="<?php echo $OJ_CDN_URL?>ace/ext-language_tools.js"></script>
 
     <script>
-      ace.require("<?php echo $OJ_CDN_URL?>ace/ext/language_tools");
-      var editor = ace.edit("source");
-      editor.setTheme("ace/theme/chrome");
-      switchLang(<?php echo isset($lastlang)?$lastlang:0 ;  ?>);
-      editor.setOptions({
-        enableBasicAutocompletion: true,
-        enableSnippets: true,
-        enableLiveAutocompletion: false,
-        //fontFamily: "Consolas",
-        fontSize: "20px"
-      });
-    </script>
+window.OJ_SUBMIT_EDITOR = {
+  lastlang: <?php echo intval(isset($lastlang) ? $lastlang : 0); ?>,
+  isContest: <?php echo isset($id) ? 'false' : 'true'; ?>,
+  userId: <?php echo json_encode(isset($_SESSION[$OJ_NAME.'_user_id']) ? htmlentities($_SESSION[$OJ_NAME.'_user_id']) : ''); ?>,
+  theme: "ace/theme/chrome",
+  fontSize: "20px",
+  liveAutocompletion: false
+};
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/submit-editor.js"></script>
+<script>
+window.OJ_ACE_INDENT = <?php echo (isset($OJ_INDENT) && $OJ_INDENT) ? 'true' : 'false'; ?>;
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/submit-ace-tools.js"></script>
   <?php }?>
 
   <?php if ($OJ_VCODE) { ?>
-    <script>
-      $(document).ready(function () {
-        $("#vcode").attr("src", "vcode.php?" + Math.random());
-      })
-    </script>
+  <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/vcode-refresh.js"></script>
   <?php } ?>
   </body>
 </html>

@@ -29,7 +29,7 @@ if (isset($_SESSION[$OJ_NAME . '_' . 'balloon'])) {
 
     // 获取当前用户的学校信息
     $school = mysql_query_cache("select school from users where user_id=?", $_SESSION[$OJ_NAME . "_user_id"])[0][0];
-    $cid = intval($_GET['cid']);
+    $cid = intval($_GET['cid'] ?? 0);
     if ($cid == 0) $cid = 1000;
 
     // 处理气球ID参数，标记指定气球为已处理状态
@@ -76,7 +76,7 @@ if (isset($_SESSION[$OJ_NAME . '_' . 'balloon'])) {
         $mypid = chr(ord('A') + $row['pid']);
         $view_balloon[$i] = array();
         $view_balloon[$i][0] = $row['balloon_id'];
-        $view_balloon[$i][1] = htmlspecialchars($row['user_id'], ENT_QUOTES, 'UTF-8', false) . "_" . htmlspecialchars($row['nick'], ENT_QUOTES, 'UTF-8', false);
+        $view_balloon[$i][1] = htmlspecialchars($row['user_id'] ?? '', ENT_QUOTES, 'UTF-8', false) . "_" . htmlspecialchars($row['nick'] ?? '', ENT_QUOTES, 'UTF-8', false);
         $view_balloon[$i][2] = $mypid . " - <font color='" . $ball_color[$row['pid']] . "'>";
         $view_balloon[$i][2] .= $ball_name[$row['pid']];
         if ($first_blood[$row['pid']] == $row['user_id']) $view_balloon[$i][2] .= " First Blood!";

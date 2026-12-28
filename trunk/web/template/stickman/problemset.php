@@ -61,51 +61,7 @@ $show_title="$MSG_PROBLEMS - $OJ_NAME"; ?>
           <label><?php echo $MSG_SHOW_TAGS;?></label>
         </div>
 
-        <script>
-        (function() {
-          var container = document.getElementById('show_tag');
-          var input = document.getElementById('show_tag_input');
-          var style = document.getElementById('show_tag_style');
-          var wantShow = (localStorage.getItem('show_tag') !== '0');
-
-          if (wantShow) {
-            input.checked = true;
-            container.classList.add('checked');
-            style.innerHTML = ''; 
-          } else {
-            input.checked = false;
-            container.classList.remove('checked');
-            style.innerHTML = '.show_tag_controled { display: none !important; }';
-          }
-
-          setTimeout(function() {
-            container.classList.remove('no-transition');
-          }, 50);
-        })();
-
-        $(document).ready(function() {
-          $('#show_tag').on('click', function(e) {
-            e.preventDefault(); 
-            e.stopPropagation();
-
-            var $input = $('#show_tag_input');
-            var $container = $(this);
-            var $style = $('#show_tag_style');
-            var isNowChecked = !$input.prop('checked');
-            $input.prop('checked', isNowChecked);
-            
-            if (isNowChecked) {
-              $container.addClass('checked');
-              $style.html('');
-              localStorage.setItem('show_tag', '1');
-            } else {
-              $container.removeClass('checked');
-              $style.html('.show_tag_controled { display: none !important; }');
-              localStorage.setItem('show_tag', '0');
-            }
-          });
-        });
-        </script>
+        <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/problem-tag-toggle.js"></script>
 
         <div style="margin-left: 10px; display: inline-block; ">
                <a style="margin-left: 10px; " href="category.php" class="ui labeled icon mini green button"><i class="plus icon"></i> <?php echo $MSG_SHOW_ALL_TAGS;?></a>
