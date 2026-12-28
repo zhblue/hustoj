@@ -46,6 +46,7 @@ jobs:
       DB_PASS: root
       DB_NAME: jol
       MYSQL_BIN: mariadb
+      MYSQL_SKIP_SSL: "1"
 
     steps:
       - name: Checkout
@@ -72,14 +73,14 @@ jobs:
       - name: Initialize database schema
         run: |
           set +e
-          mariadb -h127.0.0.1 -P3306 -uroot -proot -e "SELECT VERSION();" > "$RUNNER_TEMP/db-check.log" 2>&1
+          mariadb --skip-ssl -h127.0.0.1 -P3306 -uroot -proot -e "SELECT VERSION();" > "$RUNNER_TEMP/db-check.log" 2>&1
           rc=$?
           if [ $rc -ne 0 ]; then
             echo "::error title=DB connection failed::$(tr '\n' ' ' < "$RUNNER_TEMP/db-check.log" | head -c 1200)"
             cat "$RUNNER_TEMP/db-check.log"
             exit 1
           fi
-          mariadb -h127.0.0.1 -P3306 -uroot -proot --default-character-set=utf8mb4 < trunk/install/db.sql > "$RUNNER_TEMP/db-schema.log" 2>&1
+          mariadb --skip-ssl -h127.0.0.1 -P3306 -uroot -proot --default-character-set=utf8mb4 < trunk/install/db.sql > "$RUNNER_TEMP/db-schema.log" 2>&1
           rc=$?
           if [ $rc -ne 0 ]; then
             echo "::error title=Schema init failed::$(tail -c 1200 "$RUNNER_TEMP/db-schema.log" | tr '\n' ' ')"
@@ -87,7 +88,7 @@ jobs:
             exit 1
           fi
           # Keep MariaDB session time aligned with PHP/Node (Asia/Shanghai) without relying on container tzdata.
-          mariadb -h127.0.0.1 -P3306 -uroot -proot -e "SET GLOBAL time_zone = '+08:00'; SELECT @@global.time_zone, NOW();"
+          mariadb --skip-ssl -h127.0.0.1 -P3306 -uroot -proot -e "SET GLOBAL time_zone = '+08:00'; SELECT @@global.time_zone, NOW();"
 
       - name: Write test configuration (global.php)
         run: |
