@@ -510,6 +510,7 @@ if ($case === 'pdo_extra') {
     $res['rdo_select'] = count(rdo_query("SELECT 1")) > 0;
     $res['rdo_insert'] = rdo_query("INSERT INTO mail (to_user,from_user,title,content,in_date) VALUES ('admin','admin','e2e_rdo','x',NOW())");
     $res['rdo_update'] = rdo_query("UPDATE mail SET new_mail=0 WHERE title='e2e_rdo'");
+    $res['rdo_inserted'] = count(pdo_query("SELECT * FROM mail WHERE title='e2e_rdo'")) > 0;
     $res['rdo_slow'] = rdo_query("SELECT SLEEP(3.1)");
     $res['pdo_slow'] = pdo_query("SELECT SLEEP(3.1)");
     $res['pdo_create'] = pdo_query("CREATE TABLE e2e_tmp_pdo (id int)");

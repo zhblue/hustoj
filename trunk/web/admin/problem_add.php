@@ -91,7 +91,7 @@ if(isset($_POST['remote_oj'])){
 	$sql="update problem set remote_oj=?,remote_id=? where problem_id=?";
 	pdo_query($sql,$remote_oj,$remote_id,$pid);
 	?>
-<form method=POST action=problem_add_page_<?php echo $remote_oj?>.php>
+<form method=POST action=problem_add_page_<?php echo htmlspecialchars($remote_oj, ENT_QUOTES, 'UTF-8')?>.php>
 <?php 
 	if($remote_oj=="luogu"){
 		$pre=mb_strpos($source,"P");

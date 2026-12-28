@@ -44,7 +44,7 @@ if(isset($_POST['idlist']) && isset($_POST['pwdlist']) && isset($_POST['nicklist
 				$ok=false;
 			}
 			if (!is_valid_user_name($idPieces[$i])){
-				echo "<h3>user id \"".$idPieces[$i]."\" is not valid. all of the users is not inserted.</h3>";
+				echo "<h3>user id \"".htmlspecialchars($idPieces[$i], ENT_QUOTES, 'UTF-8')."\" is not valid. all of the users is not inserted.</h3>";
 				$ok=false;				
 			}
 		}

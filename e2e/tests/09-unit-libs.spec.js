@@ -346,8 +346,10 @@ test.describe('include library unit harness', () => {
     expect(pdo.rdo_insert_ro).toBe(-1);
     expect(pdo.rdo_update_ro).toBe(-1);
     expect(pdo.rdo_select).toBe(true);
-    expect(parseInt(pdo.rdo_insert, 10)).toBeGreaterThan(0);
-    expect(pdo.rdo_update).toBe(1);
+    expect(pdo.rdo_insert).toBe(-1);
+    expect(pdo.rdo_update).toBe(-1);
+    expect(pdo.rdo_inserted).toBe(false);
+    expect(pdo.rdo_slow).toBe(-1);
     expect(pdo.pdo_sel_fail).toEqual([]);
     expect(pdo.pdo_upd_fail).toBe(-1);
     expect(pdo.rdo_sel_fail).toEqual([]);
@@ -357,7 +359,7 @@ test.describe('include library unit harness', () => {
     expect(pdo.rdo_sel_fail_admin).toEqual([]);
     expect(pdo.rdo_upd_fail_admin).toBe(-1);
     expect(pdo.echo_len).toBeGreaterThan(0);
-    expect(pdo.warns).toBeGreaterThanOrEqual(2);
+    expect(pdo.warns).toBeGreaterThanOrEqual(1);
 
     const online = await getJson(playwright, `${UNIT}?case=online_extra`);
     expect(online.rec).toBe(true);

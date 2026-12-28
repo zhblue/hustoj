@@ -82,7 +82,7 @@ Test Output:<textarea rows=2 name=test_output cols=80></textarea>
 <br>
 Hint:<textarea rows=3 name=hint cols=2 ><?php echo $hint ?></textarea>
 SpecialJudge: N<input type=radio name=spj value='0' checked>Y<input type=radio name=spj value='1'>
-Source:<textarea name=source rows=1 cols=3><?php echo $url ?></textarea>
+Source:<textarea name=source rows=1 cols=3><?php echo htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?></textarea>
 	<input type=hidden name=contest_id></input>
 <input type=hidden name=remote_oj value="pku" >	
 <?php require_once("../include/set_post_key.php");?>

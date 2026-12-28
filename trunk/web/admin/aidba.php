@@ -32,22 +32,29 @@ if(isset($_GET['id'])){
 			}
 		}
 	}
+    $rows = array();
     if(isset($sql))
     	$rows = rdo_query($sql);
-	// 如果结果集为空，直接提示
-    if (empty($rows)) {
+	// 如果查询被只读安全策略拒绝，明确提示
+    if ($rows === -1) {
+        echo '<div class="alert alert-danger">查询被安全策略拒绝：仅允许只读的 SELECT 查询，且不得访问密码等敏感字段。</div>';
+    } else if (empty($rows)) {
         echo "<p>查询成功，但未找到匹配的数据。</p>";
         //exit;
     }else if (!is_array($rows)){
-    	echo $rows;
+    	echo htmlspecialchars((string)$rows, ENT_QUOTES, 'UTF-8');
     }else{
 	// var_dump($rows);
 	    // 4. 动态渲染为 HTML 二维表格
 	    echo '<div><table id="result" border="1" cellpadding="8" cellspacing="0" style="border-collapse: collapse; text-align: left;">';
 
 	    // 表头：动态获取第一行的所有键名（列名）
+	    $is_sensitive_column = function($name) {
+		return preg_match('/(password|passwd|authentication_string)/i', (string)$name) === 1;
+	    };
 	    echo '<tr style="background-color: #f2f2f2;">';
 	    foreach (array_keys($rows[0]) as $columnName) {
+		if (is_int($columnName) || $is_sensitive_column($columnName)) continue;
 		// echo '<th>' . htmlspecialchars($columnName) . '</th>';
 		$displayName = isset($columnsMap[$columnName]) ? $columnsMap[$columnName] : $columnName;
 		echo '<th>' . htmlspecialchars($displayName) . '</th>';
@@ -58,6 +65,7 @@ if(isset($_GET['id'])){
 	    foreach ($rows as $row) {
 		echo '<tr>';
 		foreach (array_keys($row) as $columnName) {
+		    if (is_int($columnName) || $is_sensitive_column($columnName)) continue;
 		    // 处理 null 值，并防止 XSS 注入
 		    $value=$row[$columnName];
 		    if($columnName=='problem_id' || $columnName == "题目ID"  || $columnName == '题号' || $columnName == '题目编号' ){

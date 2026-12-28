@@ -228,7 +228,7 @@ function import_fps($tempfile,$tempData) {
           $ext = pathinfo($src);
           $ext = strtolower($ext['extension']);
 
-          if (!stristr(",jpeg,jpg,svg,png,gif,bmp",$ext)) {
+          if (!in_array($ext, array("jpeg", "jpg", "svg", "png", "gif", "bmp"), true)) {
             $ext = "bad";
             exit(1);
           }

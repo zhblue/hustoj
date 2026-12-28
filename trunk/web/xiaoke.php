@@ -97,7 +97,8 @@ $cur_user = '';           // 当前登录用户
 $is_privileged = false;
 
 if ($mode == 'parent' || ($mode == 'csv' && isset($_GET['phone']) && isset($_GET['student']))) {
-    $student = isset($_GET['student']) ? trim($_GET['student']) : '';
+    $phone = isset($_GET['phone']) ? trim((string)$_GET['phone']) : '';
+    $student = isset($_GET['student']) ? trim((string)$_GET['student']) : '';
     if (!preg_match('/^1[3-9]\d{9}$/', $phone)) {
         $err = "请输入 11 位有效手机号";
     } elseif (!rate_limit_check("$phone|$student")) {

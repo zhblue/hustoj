@@ -47,11 +47,10 @@ function saveShareCode($title, $code, $language, $user_id)
  */
 function getShareCodeBySid($OJ_MEMCACHE, $sid)
 {
+    $sql = "SELECT * FROM share_code where share_id = ?";
     if ($OJ_MEMCACHE) {
-        $sql = "SELECT * FROM share_code where share_id = '$sid';";
-        $share_info = mysql_query_cache($sql);
+        $share_info = mysql_query_cache($sql, $sid);
     } else {
-        $sql = "SELECT * FROM share_code where share_id = ?";
         $share_info = pdo_query($sql, $sid);
     }
     return $share_info;
