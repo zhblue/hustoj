@@ -1,5 +1,5 @@
 // Settings security branches (config integrity checks, literal building, append, SaaS guard)
-// and database backup success path with a Windows-friendly OJ_DATA override.
+// and database backup success path with a temporary OJ_DATA override.
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
@@ -139,7 +139,8 @@ test.describe('settings and backup extra branches', () => {
     const ctx = await adminCtx(playwright);
     const before = new Set(fs.existsSync(path.join(OJ_DATA, '0')) ? fs.readdirSync(path.join(OJ_DATA, '0')) : []);
     try {
-      await withGlobal("$OJ_DATA='C:/home/judge/data';", async () => {
+      const dataPhp = OJ_DATA.replace(/\\/g, '/').replace(/'/g, "\\'");
+      await withGlobal(`$OJ_DATA='${dataPhp}';`, async () => {
         const res = await ctx.post('/admin/backup.php', {
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           data: 'do=1',

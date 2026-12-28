@@ -22,6 +22,7 @@ const PDO_FILE = path.join(WEB_ROOT, 'include', 'pdo.php');
 const PHP_BIN = process.env.PHP_BIN || path.resolve(__dirname, '../../../phpbin/php.exe');
 const PHP_INI = process.env.PHP_INI || path.resolve(__dirname, '../../../php-local.ini');
 const ADMIN_HASH = 'UuBmHH15CttiaD5DQChCyPm2cxY0NTZi';
+const OJ_DATA = process.env.OJ_DATA_DIR || 'C:/home/judge/data';
 const EVIL_TITLE = '<img src=x onerror=alert(1)>';
 const EVIL_ESCAPED = '&lt;img src=x onerror=alert(1)&gt;';
 
@@ -212,6 +213,11 @@ test.describe('security hardening', () => {
   });
 
   test('phpfm config rejects unknown language values', async ({ playwright }) => {
+    const pid = 9502;
+    const fmDir = path.join(OJ_DATA, String(pid));
+    fs.mkdirSync(fmDir, { recursive: true });
+    exec(`DELETE FROM problem WHERE problem_id=${pid}`);
+    exec(`INSERT INTO problem (problem_id,title) VALUES (${pid},'PHPFM E2E SEC');`);
     const admin = await newCtx(playwright, 'admin');
     const saved = fs.readFileSync(PHPFM_FILE);
     try {
@@ -219,7 +225,7 @@ test.describe('security hardening', () => {
       const sess = st.cookies.find((c) => c.name === 'PHPSESSID');
       const csrf = crypto.createHmac('sha256', sess.value).update('hustoj-phpfm-csrf').digest('hex');
 
-      const r = await admin.post('/admin/phpfm.php?pid=1000&action=2', {
+      const r = await admin.post(`/admin/phpfm.php?pid=${pid}&action=2`, {
         form: {
           csrf,
           action: '2',
@@ -241,6 +247,8 @@ test.describe('security hardening', () => {
       expect(cfgLine).toMatch(/s:4:"lang";s:2:"(?:cn|en|fr1|fr2|fr3|de1|de2|de3|it1|it2|it3|it4|kr|pt|es|ru|tr|cat|nl)"/);
     } finally {
       fs.writeFileSync(PHPFM_FILE, saved);
+      exec(`DELETE FROM problem WHERE problem_id=${pid}`);
+      fs.rmSync(fmDir, { recursive: true, force: true });
       await admin.dispose();
     }
   });
