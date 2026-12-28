@@ -23,6 +23,7 @@ jobs:
         image: mariadb:10.6
         env:
           MARIADB_ROOT_PASSWORD: root
+          MARIADB_ROOT_HOST: "%"
           MARIADB_DATABASE: jol
         ports:
           - 3306:3306
@@ -70,7 +71,21 @@ jobs:
 
       - name: Initialize database schema
         run: |
-          mariadb -h127.0.0.1 -P3306 -uroot -proot --default-character-set=utf8mb4 < trunk/install/db.sql
+          set +e
+          mariadb -h127.0.0.1 -P3306 -uroot -proot -e "SELECT VERSION();" > "$RUNNER_TEMP/db-check.log" 2>&1
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            echo "::error title=DB connection failed::$(tr '\n' ' ' < "$RUNNER_TEMP/db-check.log" | head -c 1200)"
+            cat "$RUNNER_TEMP/db-check.log"
+            exit 1
+          fi
+          mariadb -h127.0.0.1 -P3306 -uroot -proot --default-character-set=utf8mb4 < trunk/install/db.sql > "$RUNNER_TEMP/db-schema.log" 2>&1
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            echo "::error title=Schema init failed::$(tail -c 1200 "$RUNNER_TEMP/db-schema.log" | tr '\n' ' ')"
+            cat "$RUNNER_TEMP/db-schema.log"
+            exit 1
+          fi
           # Keep MariaDB session time aligned with PHP/Node (Asia/Shanghai) without relying on container tzdata.
           mariadb -h127.0.0.1 -P3306 -uroot -proot -e "SET GLOBAL time_zone = '+08:00'; SELECT @@global.time_zone, NOW();"
 
@@ -148,5 +163,7 @@ jobs:
           path: |
             e2e/test-results/
             ${{ runner.temp }}/php-server.log
+            ${{ runner.temp }}/db-schema.log
+            ${{ runner.temp }}/db-check.log
           if-no-files-found: ignore
           retention-days: 14
