@@ -61,18 +61,19 @@ jobs:
 
       - name: Disable optional PHP extensions absent from the reference environment
         run: |
-          # 测试基线环境没有 php-yaml / bz2（对应代码里“未安装扩展”的分支与降级逻辑），
-          # setup-php 预装的镜像里可能带上它们，这里显式卸载以保持行为一致。
-          for ext in yaml bz2 apcu; do
+          # 测试基线环境没有 php-yaml / bz2 / apcu / memcache / redis，
+          # setup-php 预装的镜像里可能带上它们（会走到真实服务连接分支而报错），
+          # 这里显式卸载以保持行为一致。
+          for ext in yaml bz2 apcu memcache memcached redis; do
             sudo phpdismod -v 8.2 "$ext" || true
             sudo phpdismod "$ext" || true
           done
-          for ini in /etc/php/8.2/*/conf.d/*yaml*.ini /etc/php/8.2/*/conf.d/*bz2*.ini /etc/php/8.2/*/conf.d/*apcu*.ini; do
+          for ini in /etc/php/8.2/*/conf.d/*yaml*.ini /etc/php/8.2/*/conf.d/*bz2*.ini /etc/php/8.2/*/conf.d/*apcu*.ini /etc/php/8.2/*/conf.d/*memcache*.ini /etc/php/8.2/*/conf.d/*redis*.ini; do
             if [ -e "$ini" ]; then sudo rm -f "$ini"; fi
           done
           echo "loaded: $(php -m | sort | tr '\n' ' ')"
-          # 退出码 0 表示仍有 yaml/bz2/apcu 被加载，直接报错
-          if php -r 'exit((function_exists("yaml_parse") || function_exists("bzopen") || (function_exists("apcu_enabled") && apcu_enabled())) ? 0 : 1);'; then
+          # 退出码 0 表示仍有上述扩展被加载，直接报错
+          if php -r 'exit((function_exists("yaml_parse") || function_exists("bzopen") || (function_exists("apcu_enabled") && apcu_enabled()) || class_exists("Memcache") || class_exists("Memcached") || class_exists("Redis")) ? 0 : 1);'; then
             echo "::error title=Optional extensions still loaded::$(php -m | sort | tr '\n' ' ')"
             php --ini
             exit 1
