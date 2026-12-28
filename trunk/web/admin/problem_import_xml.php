@@ -46,7 +46,7 @@ function getLang($language) {
       return $i;
     }
   }
-  return $i;
+  return 0;
 }
 
 function submitSolution($pid,$solution,$language) {

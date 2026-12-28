@@ -44,7 +44,7 @@ function getLang($language) {
       return $i;
     }
   }
-  return $i;
+  return 0;
 }
 
 function submitSolution($pid,$solution,$language) {
@@ -95,7 +95,6 @@ function getAttribute($Node, $TagName,$attribute) {
 
 function hasRemoteProblem($remote_oj,$remote_id) {
   if($remote_oj=="" || $remote_id=="")return false;	
-  $md5 = md5($title);
   $sql = "SELECT 1 FROM problem WHERE remote_oj=? and remote_id=?";  
   $result = pdo_query($sql,$remote_oj,$remote_id);
   $rows_cnt = count($result);		

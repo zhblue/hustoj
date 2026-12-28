@@ -15,7 +15,7 @@ if(isset($_POST['do'])){
 require_once(dirname(__FILE__)."/../include/backup.php");
 
 // 安全时间字符串，避免冒号
-$time_str = date('Y-m-d_H:i:s');
+$time_str = date('Y-m-d_H-i-s');
 $target = $OJ_DATA."/0/".$DB_NAME."_".$time_str.".sql";
 $db_file = basename($target);
 $dirpath = dirname($target);
