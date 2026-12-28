@@ -11,3 +11,6 @@ HUSTOJ安装说明
 
     wget http://dl.hustoj.com/install-centos7.sh
     sudo bash install-centos7.sh
+
+Windows 10/11 可通过 WSL2 一键安装完整 HUSTOJ（含判题机）：
+在 trunk\install 目录以管理员身份运行 install_windows.bat，详见 WINDOWS-WSL.md。
