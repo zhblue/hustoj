@@ -210,7 +210,8 @@ function cfg_detect_injection($content) {
 
         // 分号之后到行尾，只允许空白与注释
         $after_off = $offsets[$end_idx] + 1;
-        $nl = strpos($content, "\n", $after_off);
+        if ($after_off > strlen($content)) continue;
+        $nl = ($after_off === strlen($content)) ? false : strpos($content, "\n", $after_off);
         $tail = ($nl === false) ? substr($content, $after_off) : substr($content, $after_off, $nl - $after_off);
         $tail_clean = trim($tail);
         if ($tail_clean === '') continue;

@@ -59,6 +59,21 @@ jobs:
           extensions: bcmath, curl, fileinfo, gd, mbstring, mysqli, openssl, pdo_mysql, sockets, sqlite3, xml, zip
           coverage: none
 
+      - name: Disable optional PHP extensions absent from the reference environment
+        run: |
+          # 测试基线环境没有 php-yaml / bz2（对应代码里“未安装扩展”的分支与降级逻辑），
+          # setup-php 预装的镜像里可能带上它们，这里显式卸载以保持行为一致。
+          sudo phpdismod -v 8.2 yaml bz2 || true
+          for ini in /etc/php/8.2/*/conf.d/*yaml*.ini /etc/php/8.2/*/conf.d/*bz2*.ini; do
+            if [ -e "$ini" ]; then sudo rm -f "$ini"; fi
+          done
+          php -m | sort | tr '\n' ' '; echo
+          if php -r 'exit((function_exists("yaml_parse") || function_exists("bzopen")) ? 1 : 0);'; then
+            echo "::error title=Optional extensions still loaded::yaml or bz2 is still enabled"
+            php --ini
+            exit 1
+          fi
+
       - name: Install MariaDB client
         run: |
           sudo apt-get update
@@ -69,6 +84,20 @@ jobs:
         run: |
           sudo mkdir -p /home/judge/data
           sudo chown -R "$USER":"$(id -gn)" /home/judge
+
+      - name: Prepare OJ_DATA fixtures
+        run: |
+          # 与本地基线数据目录一致：problem 1000 带一个大样例压缩包 sample.zip
+          mkdir -p /home/judge/data/1000 /home/judge/data/0
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('/home/judge/data/1000/sample.zip', 'w', zipfile.ZIP_STORED) as z:
+              z.writestr('1.in', '1 2\n')
+              z.writestr('1.out', '3\n')
+          with open('/home/judge/data/1000/1.sample.in', 'w') as f:
+              f.write('1 2\n')
+          PY
+          ls -la /home/judge/data/1000
 
       - name: Initialize database schema
         run: |
@@ -155,6 +184,21 @@ jobs:
       - name: Run Playwright E2E tests
         working-directory: e2e
         run: npx playwright test
+
+      - name: Report E2E failures (1/3)
+        if: failure()
+        working-directory: e2e
+        run: node scripts/report-failures.js test-results/results.json 0 3
+
+      - name: Report E2E failures (2/3)
+        if: failure()
+        working-directory: e2e
+        run: node scripts/report-failures.js test-results/results.json 1 3
+
+      - name: Report E2E failures (3/3)
+        if: failure()
+        working-directory: e2e
+        run: node scripts/report-failures.js test-results/results.json 2 3
 
       - name: Upload test artifacts
         if: always()

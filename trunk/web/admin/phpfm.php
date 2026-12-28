@@ -6006,7 +6006,7 @@ class bzip_file extends tar_file
         {
             $Pwd = getcwd();
             chdir($this->options['basedir']);
-            if($fp = bzopen($this->options['name'],"wb"))
+            if(function_exists('bzopen') && ($fp = @bzopen($this->options['name'],"w")))
             {
                 fseek($this->archive,0);
                 while($temp = fread($this->archive,1048576))
@@ -6033,7 +6033,12 @@ class bzip_file extends tar_file
 
     function open_archive()
     {
-        return @bzopen($this->options['name'],"rb");
+        if(!function_exists('bzopen')) return false;
+        try {
+            return @bzopen($this->options['name'],"r");
+        } catch (Throwable $e) {
+            return false;
+        }
     }
 }
 
