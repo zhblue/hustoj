@@ -8,6 +8,8 @@ require_once('./include/setlang.php');
 require_once('./include/bbcode.php');
 $view_title = "$MSG_PROBLEM$MSG_LIST - $MSG_GROUP_NAME$MSG_STATISTICS";
 $result = false;
+$group_name = isset($_GET['group_name']) ? basename((string)$_GET['group_name']) : (isset($_SESSION[$OJ_NAME . '_group_name']) ? (string)$_SESSION[$OJ_NAME . '_group_name'] : '');
+$pids = '';
 if (isset($OJ_ON_SITE_CONTEST_ID)) {
     header("location:contest.php?cid=" . $OJ_ON_SITE_CONTEST_ID);
     exit();
@@ -27,7 +29,7 @@ if (isset($OJ_NOIP_KEYWORD) && $OJ_NOIP_KEYWORD && !isset($_SESSION[$OJ_NAME . "
 
 if (isset($_GET['list'])) {
     if (isset($_GET['group_name'])) $group_name = basename($_GET['group_name']);
-    else                             $group_name = $_SESSION[$OJ_NAME . '_group_name'];
+    else                             $group_name = isset($_SESSION[$OJ_NAME . '_group_name']) ? (string)$_SESSION[$OJ_NAME . '_group_name'] : '';
     if (isset($_GET['down'])) {
         header("Content-type:   application/excel");
         header("content-disposition:   attachment;   filename=$MSG_GROUP_NAME.$MSG_STATISTICS" . "_" . $group_name . ".xls");

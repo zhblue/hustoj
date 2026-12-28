@@ -235,7 +235,8 @@ function import_fps($tempfile,$tempData) {
           }
 
         $testno++;
- 	$ymd =$domain."/". date("Ymd");
+ 	$domain_dir = preg_replace('/[^A-Za-z0-9._-]+/', '_', (string)$domain);
+	$ymd =$domain_dir."/". date("Ymd");
 	$save_path = $ymd . "/";
 	//新文件名
 	$new_file_name = date("YmdHis") . '_' . rand(10000, 99999) . '.' . $ext;
@@ -352,38 +353,32 @@ else {
   $tempfile = $_FILES ["fps"] ["tmp_name"];
   if (get_extension( $_FILES ["fps"] ["name"])=="zip") {
     echo "&nbsp;&nbsp;- zip file, only fps/xml files in root dir are supported";
-    $resource = zip_open($tempfile);
-
-    $i = 1;
-    $tempfile = tempnam("/tmp", "tyvj");
-    $tempData = tempnam("/tmp","tyvjData");
-    unlink($tempData);
-    mkdir($tempData);
-    while ($dir_resource = zip_read($resource)) {
-      if (zip_entry_open($resource,$dir_resource)) {
-        $file_name = $path.zip_entry_name($dir_resource);
+    $resource = new ZipArchive();
+    if ($resource->open($tempfile) === TRUE) {
+      $i = 1;
+      $tempfile = tempnam(sys_get_temp_dir(), "tyvj");
+      $tempData = tempnam(sys_get_temp_dir(),"tyvjData");
+      unlink($tempData);
+      if (!is_dir($tempData)) mkdir($tempData, 0777, true);
+      for ($idx = 0; $idx < $resource->numFiles; $idx++) {
+        $file_name = $resource->getNameIndex($idx);
+        if ($file_name === false || substr($file_name, -1) === '/') continue;
         try {
             getSafeZipPath(sys_get_temp_dir(), $file_name);
         } catch (Exception $e) {
-            zip_entry_close($dir_resource);
             continue;
         }
-        $file_path = substr($file_name,0,strrpos($file_name, "/"));
-        if (!is_dir($file_name)) {
-          $file_size = zip_entry_filesize($dir_resource);
-          $file_content = zip_entry_read($dir_resource,$file_size);
-	  if(get_extension(basename($file_name))=="xml"){
-          	file_put_contents($tempfile,$file_content);
-	  	import_fps($tempfile,$tempData);
-	  }else{
-          	file_put_contents($tempData."/".basename($file_name),$file_content);
-	  	//echo basename($file_name)."<br>";
-	  }
+        $file_content = $resource->getFromIndex($idx);
+        if ($file_content === false) continue;
+        if(get_extension(basename($file_name))=="xml"){
+          file_put_contents($tempfile,$file_content);
+          import_fps($tempfile,$tempData);
+        }else{
+          file_put_contents($tempData."/".basename($file_name),$file_content);
         }
-       zip_entry_close($dir_resource);
       }
+      $resource->close();
     }
-    zip_close($resource);
     unlink ( $_FILES ["fps"] ["tmp_name"] );
   }
   else {
@@ -402,6 +397,7 @@ if (isset($OJ_UDP) && $OJ_UDP) {
   $JUDGE_SERVERS = explode(",",$OJ_UDPSERVER);
   $JUDGE_TOTAL = count($JUDGE_SERVERS);
 
+  $insert_id = isset($insert_id) ? $insert_id : 0;
   $select = $insert_id%$JUDGE_TOTAL;
   $JUDGE_HOST = $JUDGE_SERVERS[$select];
 

@@ -102,6 +102,15 @@
  */
 
 (function ($) {
+    /* jQuery 4 compatibility shims: tablesorter 2.0.5b uses jQuery 1.x APIs */
+    if (typeof $.trim !== 'function') {
+        $.trim = function (text) {
+            return text == null ? '' : String(text).replace(/^[\s\uFEFF\xA0]+|[\s\uFEFF\xA0]+$/g, '');
+        };
+    }
+    if (typeof $.browser === 'undefined') {
+        $.browser = { msie: false };
+    }
     $.extend({
         tablesorter: new
         function () {

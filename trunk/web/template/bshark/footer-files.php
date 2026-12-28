@@ -4,6 +4,9 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     http_response_code(403);
     exit('Direct access is not allowed.');
 }
+if (!isset($path_fix)) {
+    $path_fix = (basename(getcwd()) == "discuss3") ? "../" : "";
+}
 ?>
 <!-- KaTeX核心js -->
 <!--script src="https://cdn.bootcss.com/KaTeX/0.10.2/katex.min.js"></script-->

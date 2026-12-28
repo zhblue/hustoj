@@ -119,92 +119,39 @@ $show_title="Contest".$view_cid." - ".$view_title." - $OJ_NAME"; ?>
 </div>
 
 <script>
-$(function() {
-    $('#timer-progress').progress({
-        value: Date.now() / 1000 - <?php echo strtotime($view_start_time)?>,
-        total: <?php echo (strtotime($view_end_time)- strtotime($view_start_time))?>
-    });
-});
-
-$(function() {
-    setInterval(function() {
-        $('#timer-progress').progress({
-            value: Date.now() / 1000 - <?php echo strtotime($view_start_time)?>,
-            total: <?php echo (strtotime($view_end_time)- strtotime($view_start_time))?>
-        });
-    }, 5000);
-});
+window.OJ_CONTEST_TIMER = {
+  start: <?php echo intval(strtotime($view_start_time)); ?>,
+  total: <?php echo intval(strtotime($view_end_time) - strtotime($view_start_time)); ?>
+};
 </script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/contest-timer.js"></script>
 <script src="include/sortTable.js"></script>
 <script src="<?php echo $OJ_CDN_URL.$path_fix."template/bs3/"?>marked.min.js"></script>
 <script>
-var diff = new Date("<?php echo date("Y/m/d H:i:s")?>").getTime() - new Date().getTime();
-//alert(diff);
-function clock() {
-    var x, h, m, s, n, xingqi, y, mon, d;
-    var x = new Date(new Date().getTime() + diff);
-    y = x.getYear() + 1900;
-    if (y > 3000) y -= 1900;
-    mon = x.getMonth() + 1;
-    d = x.getDate();
-    xingqi = x.getDay();
-    h = x.getHours();
-    m = x.getMinutes();
-    s = x.getSeconds();
-    n = y + "-" + mon + "-" + d + " " + (h >= 10 ? h : "0" + h) + ":" + (m >= 10 ? m : "0" + m) + ":" + (s >= 10 ? s :
-        "0" + s);
-    //alert(n);
-    document.getElementById('nowdate').innerHTML = n;
-    setTimeout("clock()", 1000);
-}
-clock();
-    // show count down if $OJ_CONTEST_LIMIT_KEYWORD triggered 
-<?php if(isset($time_left)){    ?>
-    var time_left=<?php echo $time_left ;?> ;
-    function count_down(){
-        time_left--;
-        if(time_left>0){
-                let notice="<?php echo $MSG_LeftTime ?>"+":"+Math.floor(time_left/60))+
-                            "<?php echo $MSG_MINUTES ?>"+(time_left % 60)+
-                            "<?php echo $MSG_SECONDS ?>";
-            $("#time_left").html(notice);
-        }
-    }
-    setInterval("count_down()", 1000);
-<?php }?>
-    $(document).ready(function (){
-                marked.use({
-                  // 开启异步渲染
-                  async: true,
-                  pedantic: false,
-                  gfm: true,
-                  mangle: false,
-                  headerIds: false
-                });
-
-                $(".md").each(function(){
-                        $(this).html(marked.parse($(this).html()));
-                });
-                // adding note for ```input1  ```output1 in description
-                for(let i=1;i<10;i++){
-                        $(".language-input"+i).parent().before("<div><?php echo $MSG_Input?>"+i+":</div>");
-                        $(".language-output"+i).parent().before("<div><?php echo $MSG_Output?>"+i+":</div>");
-                }
-        $(".md table tr td").css({
-            "border": "1px solid grey",
-            "text-align": "center",
-            "width": "200px",
-            "height": "30px"
-        });
-        $(".md table th").css({
-            "border": "1px solid grey",
-            "width": "200px",
-            "height": "30px",
-            "background-color": "#9e9e9ea1",
-            "text-align": "center"
-        });
-    });
-
+window.OJ_SERVER_TIME = "<?php echo date("Y/m/d H:i:s")?>";
 </script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/server-clock.js"></script>
+<?php if(isset($time_left)){ ?>
+<script>
+window.OJ_CONTEST_COUNTDOWN = {
+  timeLeft: <?php echo intval($time_left); ?>,
+  msgLeft: <?php echo json_encode($MSG_LeftTime, JSON_UNESCAPED_UNICODE); ?>,
+  msgMinutes: <?php echo json_encode($MSG_MINUTES, JSON_UNESCAPED_UNICODE); ?>,
+  msgSeconds: <?php echo json_encode($MSG_SECONDS, JSON_UNESCAPED_UNICODE); ?>
+};
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/contest-countdown.js"></script>
+<?php } ?>
+<script>
+window.OJ_MARKDOWN = {
+  selector: ".md",
+  useText: false,
+  async: true,
+  sampleInputLabel: <?php echo json_encode($MSG_Input, JSON_UNESCAPED_UNICODE); ?>,
+  sampleOutputLabel: <?php echo json_encode($MSG_Output, JSON_UNESCAPED_UNICODE); ?>,
+  tableStyle: "md"
+};
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/markdown-render.js"></script>
 
 <?php include("template/$OJ_TEMPLATE/footer.php");?>

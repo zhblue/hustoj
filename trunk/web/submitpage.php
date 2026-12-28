@@ -154,10 +154,10 @@ if (isset($_GET['sid'])) {
         $sql = "select language from solution where solution_id=?";
         $result = pdo_query($sql, $sid);
         $row = $result[0];
-        if ($row && str_contains($_SERVER['HTTP_REFERER'], "status.php"))
+        if ($row && isset($_SERVER['HTTP_REFERER']) && str_contains($_SERVER['HTTP_REFERER'], "status.php"))
             $lastlang = intval($row['language']);   //Click on Edit from status.php
         else
-            $lastlang = intval($_COOKIE['lastlang']);  // Switch Language from submitpage.php
+            $lastlang = intval($_COOKIE['lastlang'] ?? 1);  // Switch Language from submitpage.php
     }
 }
 
@@ -229,11 +229,11 @@ if (!$view_src) {
 	if(($view_src=="") && isset($_SESSION[$OJ_NAME.'_administrator']) && file_exists("$OJ_DATA/$problem_id/Main.c")){
 			//管理员自动加载可能的c标程
 			$view_src = file_get_contents( "$OJ_DATA/$problem_id/Main.c" );
-		    $lastlang = intval($_COOKIE['lastlang']);
+		    $lastlang = intval($_COOKIE['lastlang'] ?? 0);
 	}else if(($view_src=="") && isset($_SESSION[$OJ_NAME.'_administrator']) && file_exists("$OJ_DATA/$problem_id/Main.cc")){
 			//管理员自动加载可能的c++标程
 			$view_src = file_get_contents( "$OJ_DATA/$problem_id/Main.cc" );
-		    $lastlang = intval($_COOKIE['lastlang']);
+		    $lastlang = intval($_COOKIE['lastlang'] ?? 1);
 	}
 
 }

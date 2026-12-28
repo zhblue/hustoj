@@ -9,7 +9,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 <html lang="cn">
 
 <head>
-    <?php $page_title = '修改信息: '.$user; ?>
+    <?php $page_title = '修改信息'; ?>
     <?php include('_includes/head.php'); ?>
 </head>
 

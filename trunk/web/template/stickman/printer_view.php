@@ -22,13 +22,10 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 <link href='<?php echo $OJ_CDN_URL?>highlight/styles/shThemeDefault.css' rel='stylesheet' type='text/css'/>
 <script src='<?php echo $OJ_CDN_URL?>highlight/scripts/shCore.js' type='text/javascript'></script>
 <script src='<?php echo $OJ_CDN_URL?>highlight/scripts/shBrushCpp.js' type='text/javascript'></script>
-<script language='javascript'>
-function draw(){
-	SyntaxHighlighter.config.bloggerMode = false;
-	SyntaxHighlighter.config.clipboardSwf = '<?php echo $OJ_CDN_URL?>highlight/scripts/clipboard.swf';
-	SyntaxHighlighter.highlight();
-}
+<script>
+window.OJ_HIGHLIGHT_SWF = "<?php echo $OJ_CDN_URL?>highlight/scripts/clipboard.swf";
 </script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/printer-view.js"></script>
 
 <input onclick="draw()" type="button" value="Line Number">
 <input onclick="window.print();" type="button" value="<?php echo $MSG_PRINTER?>">

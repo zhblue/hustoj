@@ -182,93 +182,17 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
             </div>
         </div>
         <script>
-        function phpfm(pid) {
-            $.ajax({
-                async: false,
-                url: "admin/phpfm.php",
-                data: {
-                    'frame': 3,
-                    'pid': pid,
-                    'pass': '',
-                    'csrf': '<?php echo $token; ?>'
-                },
-                success: function(data) {
-                    $('#testdata-iframe').attr("src", "admin/phpfm.php?frame=3&pid="+pid);
-                    testdata_dialog.open();
-                }
-            });
-        }
-
-        document.addEventListener('DOMContentLoaded', (event) => {
-            $("#creator").html("problem-ajax.php?pid=<?php echo $id?>");
-        });
-
-        function CopyToClipboard(input) {
-            var textToClipboard = input;
-
-            var success = true;
-            if (window.clipboardData) { // Internet Explorer
-                window.clipboardData.setData("Text", textToClipboard);
-            } else {
-                // create a temporary element for the execCommand method
-                var forExecElement = CreateElementForExecCommand(textToClipboard);
-
-                /* Select the contents of the element 
-                    (the execCommand for 'copy' method works on the selection) */
-                SelectContent(forExecElement);
-
-                var supported = true;
-
-                // UniversalXPConnect privilege is required for clipboard access in Firefox
-                try {
-                    if (window.netscape && netscape.security) {
-                        netscape.security.PrivilegeManager.enablePrivilege("UniversalXPConnect");
-                    }
-
-                    // Copy the selected content to the clipboard
-                    // Works in Firefox and in Safari before version 5
-                    success = document.execCommand("copy", false, null);
-                } catch (e) {
-                    success = false;
-                }
-
-                // remove the temporary element
-                document.body.removeChild(forExecElement);
-            }
-
-            if (success) {
-                mdui.snackbar("复制成功！", { position: 'right-bottom' });
-            } else {
-                mdui.snackbar("复制失败！", { position: 'right-bottom' });
-            }
-        }
-
-        function CreateElementForExecCommand(textToClipboard) {
-            var forExecElement = document.createElement("pre");
-            // place outside the visible area
-            forExecElement.style.position = "absolute";
-            forExecElement.style.left = "-10000px";
-            forExecElement.style.top = "-10000px";
-            // write the necessary text into the element and append to the document
-            forExecElement.textContent = textToClipboard;
-            document.body.appendChild(forExecElement);
-            // the contentEditable mode is necessary for the  execCommand method in Firefox
-            forExecElement.contentEditable = true;
-
-            return forExecElement;
-        }
-
-        function SelectContent(element) {
-            // first create a range
-            var rangeToSelect = document.createRange();
-            rangeToSelect.selectNodeContents(element);
-
-            // select the contents
-            var selection = window.getSelection();
-            selection.removeAllRanges();
-            selection.addRange(rangeToSelect);
-        }
-        </script>
+window.OJ_CLIPBOARD_MSG = { ok: "复制成功！", fail: "复制失败！", display: "snackbar" };
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/copy-to-clipboard.js"></script>
+<script>
+window.OJ_PHPFM_CFG = { dialog: true, csrf: <?php echo json_encode(isset($token) ? $token : ''); ?> };
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/problem-phpfm.js"></script>
+<script>
+window.OJ_PROBLEM_CREATOR = { id: <?php echo intval($id); ?> };
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/problem-creator-ajax.js"></script>
 
 </body>
 

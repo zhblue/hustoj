@@ -99,7 +99,11 @@ function getValue($Node, $TagName) {
 }
 
 function getAttribute($Node, $TagName,$attribute) {
-  return $Node->children()->$TagName->attributes()->$attribute;
+  $child = $Node->children()->$TagName;
+  if ($child === null || count($child) === 0) return null;
+  $attrs = $child->attributes();
+  if ($attrs === null) return null;
+  return $attrs->$attribute ?? null;
 }
 
 function hasRemoteProblem($remote_oj,$remote_id) {
@@ -271,7 +275,8 @@ function import_fps($tempfile) {
           }
 
         $testno++;
- 	$ymd =$domain."/". date("Ymd");
+ 	$domain_dir = preg_replace('/[^A-Za-z0-9._-]+/', '_', (string)$domain);
+	$ymd =$domain_dir."/". date("Ymd");
 	$save_path = $ymd . "/";
 	//新文件名
 	$new_file_name = date("YmdHis") . '_' . rand(10000, 99999) . '.' . $ext;
@@ -405,7 +410,7 @@ else {
     echo "&nbsp;&nbsp;- zip file, only fps/xml files in root dir are supported";
     $resource = new ZipArchive;
     if ($resource->open($tempfile) === TRUE) {
-        $tempfile_extract = tempnam("/tmp", "fps");
+        $tempfile_extract = tempnam(sys_get_temp_dir(), "fps");
         for ($i = 0; $i < $resource->numFiles; $i++) {
             $file_name = $resource->getNameIndex($i);
             if (substr($file_name, -1) == '/') continue;

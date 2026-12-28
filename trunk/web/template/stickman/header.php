@@ -5,6 +5,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     exit('Direct access is not allowed.');
 }
         require_once(dirname(__FILE__)."/../../include/memcache.php");
+        require_once(dirname(__FILE__)."/stickman_icons.php");
 
         function get_menu_news() {
             $result = "";
@@ -76,7 +77,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     <meta charset="utf-8">
     <meta content="IE=edge" http-equiv="X-UA-Compatible">
     <meta name="viewport" content="width=device-width, initial-scale=0.5">
-    <title><?php echo $show_title ?></title>
+    <title><?php echo isset($show_title) ? $show_title : (isset($view_title) ? $view_title : $OJ_NAME); ?></title>
     <?php include(dirname(__FILE__)."/css.php");?>
         <style>
 @media (max-width: 991px) {
@@ -94,11 +95,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     <script src="<?php echo "$OJ_CDN_URL/template/syzoj/js/"?>jquery.min.js"></script>
 
 <!-- Scripts -->
-<script>
-    console.log('\n %c HUSTOJ %c https://github.com/zhblue/hustoj %c\n', 'color: #fadfa3; background: #000000; padding:5px 0;', 'background: #fadfa3; padding:5px 0;', '');
-    console.log('\n %c Theme By %c Baoshuo ( @renbaoshuo ) %c https://baoshuo.ren %c\n', 'color: #fadfa3; background: #000000; padding:5px 0;', 'background: #fadfa3; padding:5px 0;', 'background: #ffbf33; padding:5px 0;', '');
-    console.log('\n GitHub Homepage: https://github.com/zhblue/hustoj \n Document: https://zhblue.github.io/hustoj \n Bug report URL: https://github.com/zhblue/hustoj/issues \n \n%c ★ Please give us a star on GitHub! ★ %c \n', 'color: red;', '')
-</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/header-console.js"></script>
 </head>
 
 <?php
@@ -119,7 +116,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
             }
 
                 
-             if( !isset($OJ_ON_SITE_CONTEST_ID) && (!isset($_GET['cid'])||$cid==0) ){
+             if( !isset($OJ_ON_SITE_CONTEST_ID) && (!isset($_GET['cid'])||intval($_GET['cid'])==0) ){
           ?>
             <!-- 问题 -->
             <a class="item <?php if ($url=="problemset.php") echo "active";?>"

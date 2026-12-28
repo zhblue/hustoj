@@ -109,10 +109,11 @@ if ($_FILES ["fps"] ["error"] > 0) {
 else {
   $tempdir = sys_get_temp_dir()."/import_hoj".time();	
   echo  $tempdir ;
-  mkdir($tempdir);
+  if (!is_dir($tempdir)) mkdir($tempdir, 0777, true);
   $tempfile = $_FILES ["fps"] ["tmp_name"];
   if (get_extension( $_FILES ["fps"] ["name"])=="zip") {
     echo "&nbsp;&nbsp;- zip file, only HOJ exported file is supported";
+    $pending = array();
     $resource = new ZipArchive;
     if ($resource->open($tempfile) === TRUE) {
         for ($i = 0; $i < $resource->numFiles; $i++) {
@@ -125,8 +126,8 @@ else {
                 if($ext=="json") {
                     // import_json($file_content);
                 } else if($ext=="in"||$ext=="out") {
-			if(!file_exists($tempdir."/".basename(dirname($file_name)))) {
-				mkdir($tempdir."/".basename(dirname($file_name)),0755,true);
+			$subdir = dirname($file_name); if(!is_dir($subdir)) {
+				mkdir($subdir,0777,true);
 			//	echo "mkdir ->".$tempdir."/".basename(dirname($file_name))."<br>\n";
 			}
 			file_put_contents($file_name,$file_content);
@@ -144,20 +145,18 @@ else {
                 echo "skip1:".$file_name."<br>\n";
             }
         }
-        $cmds=array();
+        $pending = array();
         for ($i = 0; $i < $resource->numFiles; $i++) {
             $file_name = $resource->getNameIndex($i);
             try { $file_name = getSafeZipPath($tempdir,$file_name); } catch (Exception $e) { continue; }
-            $file_path = substr($file_name,0,strrpos($file_name, "/"));
             if (substr($file_name, -1) != "/") {
                 $file_content = $resource->getFromIndex($i);
                 if(get_extension($file_name)=="json") {
                     $pid=import_json($file_content);
                     mkdir("$OJ_DATA/$pid");
                     $data_dir=basename($file_name,".json");
-                    array_push ($cmds,"mv $tempdir/$data_dir/* $OJ_DATA/$pid/");
+                    $pending[] = array('pid' => $pid, 'dir' => $tempdir . "/" . $data_dir);
                     echo "mv $tempdir/$data_dir/* $OJ_DATA/$pid/"."<br>\n";
-                    array_push ($cmds,"rmdir $tempdir/$data_dir/");
                 }
             } else {
                 echo "skip2:$file_name<br>\n";
@@ -166,12 +165,26 @@ else {
         $resource->close();
     }
     unlink ( $_FILES ["fps"] ["tmp_name"] );
-    foreach($cmds as $cmd){
-//	echo $cmd."<br>";
-    	system($cmd);
-    
+    foreach($pending as $p){
+        $dir = $p['dir'];
+        if (!is_dir($dir)) continue;
+        foreach (glob($dir . '/*') as $item) {
+            if (is_dir($item)) {
+                foreach (glob($item . '/*') as $sub) {
+                    @rename($sub, "$OJ_DATA/{$p['pid']}/" . basename($sub));
+                }
+                @rmdir($item);
+            } else {
+                @rename($item, "$OJ_DATA/{$p['pid']}/" . basename($item));
+            }
+        }
+        @rmdir($dir);
     }
-    rmdir ($tempdir);
+    if (is_dir($tempdir)) {
+        $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($tempdir, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+        foreach ($it as $f) { $f->isDir() ? @rmdir($f->getPathname()) : @unlink($f->getPathname()); }
+        @rmdir($tempdir);
+    }
   }
   else {
   echo ($tempfile);

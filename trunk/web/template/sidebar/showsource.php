@@ -22,11 +22,10 @@ $show_title=$id." - $MSG_SOURCE_CODE - $OJ_NAME"; ?>
 <script src='<?php echo $OJ_CDN_URL?>highlight/scripts/shBrushCSharp.js' type='text/javascript'></script>
 <script src='<?php echo $OJ_CDN_URL?>highlight/scripts/shBrushVb.js' type='text/javascript'></script>
 <script src='<?php echo $OJ_CDN_URL?>highlight/scripts/shBrushSql.js' type='text/javascript'></script>
-<script language='javascript'>
-SyntaxHighlighter.config.bloggerMode = false;
-SyntaxHighlighter.config.clipboardSwf = 'highlight/scripts/clipboard.swf';
-SyntaxHighlighter.all();
+<script>
+window.OJ_HIGHLIGHT_SWF = "highlight/scripts/clipboard.swf";
 </script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/showsource-highlight.js"></script>
 <?php
 if ($ok==true){
 $brush=strtolower($language_name[$slanguage]);

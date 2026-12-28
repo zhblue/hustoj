@@ -4,7 +4,11 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     http_response_code(403);
     exit('Direct access is not allowed.');
 }
-require_once("./template/bshark/theme.conf.php");?>
+require_once("./template/bshark/theme.conf.php");
+if (!isset($path_fix)) {
+    $path_fix = (basename(getcwd()) == "discuss3") ? "../" : "";
+}
+?>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0" />
 

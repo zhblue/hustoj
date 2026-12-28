@@ -108,67 +108,51 @@ if ($_FILES ["fps"] ["error"] > 0) {
 else {
   $tempdir = sys_get_temp_dir()."/import_qduoj".time();	
   echo  $tempdir ;
-  mkdir($tempdir);
+  if (!is_dir($tempdir)) mkdir($tempdir, 0777, true);
   $tempfile = $_FILES ["fps"] ["tmp_name"];
   if (get_extension( $_FILES ["fps"] ["name"])=="zip") {
     echo "&nbsp;&nbsp;- zip file, only QDUOJ exported file is supported";
-    $resource = zip_open($tempfile);
-
+    $resource = new ZipArchive();
+    $resource->open($tempfile);
     $i = 1;
-    while ($dir_resource = zip_read($resource)) {
-      if (zip_entry_open($resource,$dir_resource)) {
-        $file_name = $path.zip_entry_name($dir_resource);
-		try { $file_name = getSafeZipPath($tempdir,$file_name); } catch (Exception $e) { zip_entry_close($dir_resource); continue; }
-        $file_path = substr($file_name,0,strrpos($file_name, "/"));
-        if (!is_dir($file_name)) {
-          $file_size = zip_entry_filesize($dir_resource);
-          $file_content = zip_entry_read($dir_resource,$file_size);
-	  if(get_extension($file_name)=="json")
-	  {
-//		  import_json($file_content);
-	  }else{
-	  	//echo "$file_name"."<br>";
-		mkdir($tempdir."/".dirname($file_name));
-		file_put_contents($tempdir."/".$file_name,$file_content);
-	  }
-	}else{
-	  echo $file_name;
-	}
-       zip_entry_close($dir_resource);
-      }
+    for ($idx = 0; $idx < $resource->numFiles; $idx++) {
+        $file_name = $resource->getNameIndex($idx);
+        if ($file_name === false || substr($file_name, -1) === '/') continue;
+        try { $file_name = getSafeZipPath($tempdir,$file_name); } catch (Exception $e) { continue; }
+        $file_content = $resource->getFromIndex($idx);
+        if ($file_content === false) continue;
+        if(get_extension($file_name)=="json")
+        {
+//          import_json($file_content);
+        }else{
+          $subdir = dirname($file_name); if (!is_dir($subdir)) mkdir($subdir, 0777, true);
+          file_put_contents($file_name,$file_content);
+        }
     }
-    zip_close($resource);
-    $resource = zip_open($tempfile);
+    $resource->close();
+    $resource = new ZipArchive();
+    $resource->open($tempfile);
     $cmds=array();
     $i = 1;
-    while ($dir_resource = zip_read($resource)) {
-      if (zip_entry_open($resource,$dir_resource)) {
-        $file_name = $path.zip_entry_name($dir_resource);
-		try { $file_name = getSafeZipPath($tempdir,$file_name); } catch (Exception $e) { zip_entry_close($dir_resource); continue; }
-        $file_path = substr($file_name,0,strrpos($file_name, "/"));
-        if (!is_dir($file_name)) {
-          $file_size = zip_entry_filesize($dir_resource);
-          $file_content = zip_entry_read($dir_resource,$file_size);
-	  if(get_extension($file_name)=="json")
-	  {
-		  $pid=import_json($file_content);
-		 // $dir=$tempdir."/".basename($file_name,".json");
-		  mkdir("$OJ_DATA/$pid");
-		  array_push ($cmds,"mv $tempdir/$i/testcase/* $OJ_DATA/$pid/");
-		  array_push ($cmds,"rmdir $tempdir/$i/testcase");
-		  $i++;
-	  }else{
-	  	//echo "$file_name"."<br>";
-		mkdir($tempdir."/".dirname($file_name),0755,true);
-		file_put_contents($tempdir."/".$file_name,$file_content);
-	  }
-	}else{
-	  echo $file_name;
-	}
-       zip_entry_close($dir_resource);
-      }
+    for ($idx = 0; $idx < $resource->numFiles; $idx++) {
+        $file_name = $resource->getNameIndex($idx);
+        if ($file_name === false || substr($file_name, -1) === '/') continue;
+        try { $file_name = getSafeZipPath($tempdir,$file_name); } catch (Exception $e) { continue; }
+        $file_content = $resource->getFromIndex($idx);
+        if ($file_content === false) continue;
+        if(get_extension($file_name)=="json")
+        {
+          $pid=import_json($file_content);
+          mkdir("$OJ_DATA/$pid");
+          array_push ($cmds,"mv $tempdir/$i/testcase/* $OJ_DATA/$pid/");
+          array_push ($cmds,"rmdir $tempdir/$i/testcase");
+          $i++;
+        }else{
+          $subdir = dirname($file_name); if (!is_dir($subdir)) mkdir($subdir, 0777, true);
+          file_put_contents($file_name,$file_content);
+        }
     }
-    zip_close($resource);
+    $resource->close();
     unlink ( $_FILES ["fps"] ["tmp_name"] );
     foreach($cmds as $cmd){
 //	echo $cmd."<br>";

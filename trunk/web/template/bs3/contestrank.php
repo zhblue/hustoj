@@ -306,167 +306,35 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 	<?php include("template/$OJ_TEMPLATE/js.php");?>	    
 	<script type="text/javascript" src="include/jquery.tablesorter.js"></script>
 
-	<script type="text/javascript">
-    function syncScrolls()
-    {
-        document.getElementById('header').scrollTop= document.getElementById('data').scrollTop
-    }
-		$(document).ready(function(){
-			
-			<?php if (isset($OJ_CONTEST_RANK_FIX_HEADER)&&$OJ_CONTEST_RANK_FIX_HEADER){?>
-			$("#data")[0].style.width=($("#main")[0].clientWidth-300)+"px";		
-			$("#tbheader")[0].style.height=($("#main")[0].clientHeight)+"px";		
-			console.log("data:"+$("#data")[0].clientWidth);
-			console.log("main:"+$("#main")[0].clientWidth);
-			<?php } ?>
-			$.tablesorter.addParser({
-				//set a unique id
-				id: 'punish',
-				is: function(s) {
-					//return false so this parser is not auto detected
-					return false;
-				},format: function(s) {
-					//format your data for normalization
-					var v = s.toLowerCase().replace(/\:/,'').replace(/\:/,'').replace(/\(-/,'.').replace(/\)/,'');
-					//alert(v);
-					v = parseFloat('0'+v);
-					return v>1?v:v+Number.MAX_VALUE-1;
-				},
-					// set type, either numeric or text
-					type: 'numeric'
-			});
-
-			$("#rank").tablesorter({
-				headers: {
-					4: {
-						sorter:'punish'
-					}
-					<?php
-					for ($i=0; $i<$pid_cnt; $i++) {
-						echo ",".($i+5).": { sorter:'punish'}";
-					}
-					?>
-				}
-			});
-			
-			<?php if($OJ_SHOW_METAL) { ?>
-				metal();
-			<?php } ?>
-
-			setTimeout(function(){document.location.href='/contestrank.php?cid=<?php echo $cid?>'},60000);
-		});
-	</script>
+	<script>
+window.OJ_CONTEST_RANK_SYNC = {
+  cid: <?php echo intval($cid); ?>,
+  fixHeader: <?php echo (isset($OJ_CONTEST_RANK_FIX_HEADER) && $OJ_CONTEST_RANK_FIX_HEADER) ? 'true' : 'false'; ?>,
+  reloadMs: 60000
+};
+</script>
+	<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/contest-rank-sync.js"></script>
 
 	<script>
-		function getTotal(rows) {
-			var total = 0;
-			for (var i=0; i<rows.length && total==0; i++) {
-				try {
-					total = parseInt(rows[rows.length-i].cells[0].innerHTML);
-					if (isNaN(total))
-						total = 0;
-				}
-				catch (e) {
-				}
-			}
-			return total;
-		}
-
-		function metal() {
-			var tb = window.document.getElementById('rank');
-			var rows = tb.rows;
-			var header="";
-			try {
-				<?php 
-				//若有队伍从未进行过任何提交，数据库solution表里不会有数据，榜单上该队伍不存在，总rows数量不等于报名参赛队伍数量，奖牌比例的计算会出错
-				//解决办法：可以为现场赛采用人为设定有效参赛队伍数$OJ_ON_SITE_TEAM_TOTAL，值为0时则采用榜单计算。详情见db_info.inc.php
-				if (isset($OJ_ON_SITE_TEAM_TOTAL) && $OJ_ON_SITE_TEAM_TOTAL!=0)
-					echo "var total=".$OJ_ON_SITE_TEAM_TOTAL.";";
-				else
-					echo "var total=getTotal(rows);";
-				?>
-
-				//alert(total);
-				for (var i=1; i<rows.length; i++) {
-					var cell = rows[i].cells[0];
-					var acc = rows[i].cells[3];
-					var ac = parseInt(acc.innerText);
-
-					if (isNaN(ac))
-						ac = parseInt(acc.textContent);
-					
-					if (cell.innerHTML!="*" && ac>0) {
-						var r = parseInt(cell.innerHTML);
-						if (r==1) {
-							cell.innerHTML = "Winner";
-							//cell.style.cssText="background-color:gold;color:red";
-							cell.className = "badge btn-warning center-block";
-						}
-
-						if (r>1 && r<=total*.05+1)
-							cell.className = "badge btn-warning center-block";
-
-						if (r>total*.05+1 && r<=total*.20+1)
-							cell.className = "badge btn-success center-block";
-
-						if(r>total*.20+1 && r<=total*.45+1)
-							cell.className = "badge btn-danger center-block";
-
-						if(r>total*.45+1 && ac>0)
-							cell.className = "badge badge-info center-block";
-					}
-
-				}
-
-				<?php if (isset($OJ_CONTEST_RANK_FIX_HEADER)&&$OJ_CONTEST_RANK_FIX_HEADER){?>
-				for (var i=0; i<rows.length; i++) {
-				    header+="<tr style='height:23px'>";
-				    for(var j=0;j<5;j++){
-					  header+=rows[i].cells[j].outerHTML;
-					  rows[i].cells[j].hidden=true;
-					  rows[i].cells[j].innerHTML="";
-				    }
-				    header+="</tr>";
-				}
-				$("#tbheader").append("<table class=oddrow >"+header+"</table>");
-				<?php } ?>
-
-			}
-			catch (e) {
-				//alert(e);
-			}
-		}
-
-		<?php if($OJ_SHOW_METAL) { ?>
-			metal();
-		<?php } ?>		
-	</script>
+window.OJ_RANK_MEDAL = {
+  teamTotal: <?php echo isset($OJ_ON_SITE_TEAM_TOTAL) ? intval($OJ_ON_SITE_TEAM_TOTAL) : 0; ?>,
+  classes: {top: "badge btn-warning center-block", second: "badge btn-success center-block", third: "badge btn-danger center-block", rest: "badge badge-info center-block"},
+  fixHeader: <?php echo (isset($OJ_CONTEST_RANK_FIX_HEADER) && $OJ_CONTEST_RANK_FIX_HEADER) ? 'true' : 'false'; ?>
+};
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/rank-medal.js"></script>
+<script>
+window.OJ_RANK = {
+  pidCnt: <?php echo intval($pid_cnt); ?>,
+  callMetal: <?php echo (isset($OJ_SHOW_METAL) && $OJ_SHOW_METAL) ? 'true' : 'false'; ?>
+};
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/rank-tablesorter.js"></script>
 
 	<script>
-		var diff = new Date("<?php echo date("Y/m/d H:i:s")?>").getTime()-new Date().getTime();
-		//alert(diff);
-		function clock() {
-			var x,h,m,s,n,xingqi,y,mon,d;
-			var x = new Date(new Date().getTime()+diff);
-			y = x.getYear()+1900;
-
-			if (y>3000)
-				y -= 1900;
-
-			mon = x.getMonth()+1;
-			d = x.getDate();
-			xingqi = x.getDay();
-			h = x.getHours();
-			m = x.getMinutes();
-			s = x.getSeconds();
-			n = y+"-"+(mon>=10?mon:"0"+mon)+"-"+(d>=10?d:"0"+d)+" "+(h>=10?h:"0"+h)+":"+(m>=10?m:"0"+m)+":"+(s>=10?s:"0"+s);
-
-			//alert(n);
-			document.getElementById('nowdate').innerHTML = n;
-			setTimeout("clock()",1000);
-		}
-		clock();
-	</script>
+window.OJ_SERVER_TIME = "<?php echo date("Y/m/d H:i:s")?>";
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/server-clock.js"></script>
 
 	<style>
 		.well {

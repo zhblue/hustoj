@@ -41,6 +41,15 @@ if (isset($_GET['cid'])) {
 
     if ($rows_cnt == 0) {
         $view_title = "比赛已经关闭!";
+        $view_description = "";
+        $view_start_time = "";
+        $view_end_time = "";
+        $user_id = "";
+        $view_private = 0;
+        $now = time();
+        $start_time = 0;
+        $end_time = 0;
+        $view_lock_time = 0;
     } else {
         $row = $result[0];
         $view_private = $row['private'];
@@ -64,6 +73,7 @@ if (isset($_GET['cid'])) {
         $view_title = $row['title'];
         $view_start_time = $row['start_time'];
         $view_end_time = $row['end_time'];
+        $view_lock_time = $start_time + ($end_time - $start_time) * (1 - $OJ_RANK_LOCK_PERCENT);
 
         if (!isset($_SESSION[$OJ_NAME . '_' . 'administrator']) && $now < $start_time) {
             $view_errors = "<center>";

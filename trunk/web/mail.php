@@ -25,6 +25,7 @@ if (isset($OJ_MAIL) && !$OJ_MAIL) {
 $view_title = $MSG_MAIL;
 $to_user = "";
 $title = "";
+$from_user = isset($_SESSION[$OJ_NAME . '_' . 'user_id']) ? $_SESSION[$OJ_NAME . '_' . 'user_id'] : "";
 if (isset($_GET['to_user'])) {
     $to_user = $_GET['to_user'];
 }
@@ -55,11 +56,13 @@ if (isset($_GET['vid'])) {
     $sql = "SELECT * FROM `mail` WHERE `mail_id`=?
 								and (to_user=? or from_user=?)";
     $result = pdo_query($sql, $vid, $_SESSION[$OJ_NAME . '_' . 'user_id'], $_SESSION[$OJ_NAME . '_' . 'user_id']);
-    $row = $result[0];
-    $from_user = $row['from_user'];
-    $to_user = $row['to_user'];
-    $view_title = $row['title'];
-    $view_content = $row['content'];
+    if (!empty($result)) {
+        $row = $result[0];
+        $from_user = $row['from_user'];
+        $to_user = $row['to_user'];
+        $view_title = $row['title'];
+        $view_content = $row['content'];
+    }
 
 
     $sql = "update `mail` set new_mail=0 WHERE `mail_id`=?";

@@ -15,11 +15,12 @@ $location = new IpLocation();
 $users = $on->getAll();
 
 $view_online = array();
+$i = 0;
 
 if (isset($_SESSION[$OJ_NAME . '_' . 'administrator'])) {
 
     $sql = "SELECT user_id,password,ip,time FROM `loginlog`";
-    $search = $_GET['search'];
+    $search = isset($_GET['search']) ? $_GET['search'] : '';
     if ($search != '') {
         $sql = $sql . " WHERE ip like ? ";
         $search = "%$search%";

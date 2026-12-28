@@ -11,6 +11,7 @@ if($dir=="discuss3") $path_fix="../";
 else $path_fix="";
 
 require_once("../../include/db_info.inc.php");
+require_once("../../include/my_func.inc.php");
 
 if(isset($_SESSION[$OJ_NAME.'_'.'profile_csrf'])&&$_GET['profile_csrf']!=$_SESSION[$OJ_NAME.'_'.'profile_csrf']){
 //    echo "<!--".$_SESSION[$OJ_NAME.'_'.'profile_csrf']."-->";

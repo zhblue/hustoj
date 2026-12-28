@@ -29,9 +29,13 @@ if ($OJ_MENU_NEWS) {
         . "ORDER BY `importance` ASC,`time` DESC "
         . "LIMIT 50";
 }
+$news_title = "";
+$news_content = "";
+$news_writer = "";
+$news_date = "";
 $result = mysql_query_cache($sql, $news_id); //mysql_escape_string($sql));
 if (!$result) {
-    $new_title = $news_content = "公告不存在!";
+    $news_title = $news_content = "公告不存在!";
 } else {
     foreach ($result as $row) {
         $news_title = $row['title'];

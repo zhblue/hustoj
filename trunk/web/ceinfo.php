@@ -53,6 +53,11 @@ $id = intval($_GET['sid']);
 // 查询解决方案信息
 $sql = "SELECT * FROM `solution` WHERE `solution_id`=?";
 $result = pdo_query($sql, $id);
+if (empty($result)) {
+    $view_errors = "No such code!\n";
+    require("template/" . $OJ_TEMPLATE . "/error.php");
+    exit(0);
+}
 $row = $result[0];
 
 // 检查比赛是否被锁定
@@ -73,7 +78,7 @@ if ($ok == true) {
     // 获取编译错误信息
     $sql = "SELECT `error` FROM `compileinfo` WHERE `solution_id`=?";
     $result = pdo_query($sql, $id);
-    $row = $result[0];
+    $row = isset($result[0]) ? $result[0] : null;
     if ($row && is_valid($row['error']))
         $view_reinfo = htmlentities(str_replace("\n\r", "\n", $row['error']), ENT_QUOTES, "UTF-8");
 

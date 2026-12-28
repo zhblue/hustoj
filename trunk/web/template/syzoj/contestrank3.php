@@ -29,23 +29,17 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 <?php include("template/$OJ_TEMPLATE/js.php");?>
 <script type="text/javascript" src="include/jquery.tablesorter.js?v=0.1"></script>
 <script type="text/javascript" src="template/<?php echo $OJ_TEMPLATE?>/scrollboard.js?v=0.09"></script>
-<script type="text/javascript">
-
-    var board = new Board(<?php echo $problem_num?>, new Array(<?php echo $gold_num?>, <?php echo $silver_num?>, <?php echo $bronze_num?>),StringToDate("<?php echo  $start_time_str?>"), StringToDate("<?php echo $lock_time_str?>"),<?php echo $cid?>);
-
-    board.showInitBoard();
-    $('html').click(function(e) {
-            board.keydown();
-    });
-    $('html').keydown(function(e) {
-	if(e.keyCode==13){
-                if(e.shiftKey)
-                        window.setInterval("board.keydown()",3000);
-                else
-                board.keydown();
-        }
-
-    });
+<script>
+window.OJ_SCROLLBOARD = {
+  problemNum: <?php echo intval($problem_num); ?>,
+  gold: <?php echo intval($gold_num); ?>,
+  silver: <?php echo intval($silver_num); ?>,
+  bronze: <?php echo intval($bronze_num); ?>,
+  startTime: "<?php echo $start_time_str; ?>",
+  lockTime: "<?php echo $lock_time_str; ?>",
+  cid: <?php echo intval($cid); ?>
+};
 </script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/scroll-board.js"></script>
 </body>
 </html>

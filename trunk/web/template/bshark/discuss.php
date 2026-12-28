@@ -31,7 +31,7 @@ require_once(dirname(__FILE__) . "/../../lang/$OJ_LANG.php");
             <div class="card-body">
                 <?php include("include/bbcode.php"); ?>
                 <h2>
-                    <?php echo $news_title ?>
+                    <?php echo isset($news_title) ? $news_title : (isset($MSG_BBS) ? $MSG_BBS : ""); ?>
                 </h2>
                 <div class="ui existing segment">
                     <?php echo $view_discuss ?>

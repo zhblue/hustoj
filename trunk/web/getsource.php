@@ -16,6 +16,11 @@ $ok = false;
 $id = intval($_GET['id']);
 $sql = "SELECT * FROM `solution` WHERE `solution_id`=?";
 $result = pdo_query($sql, $id);
+if (empty($result)) {
+    $view_errors = "No such code!\n";
+    require("template/" . $OJ_TEMPLATE . "/error.php");
+    exit(0);
+}
 $row = $result[0];
 $slanguage = $row['language'];
 $sresult = $row['result'];
@@ -39,7 +44,7 @@ if (isset($_SESSION[$OJ_NAME . '_' . 'source_browser'])) $ok = true;
 
 $sql = "SELECT `source` FROM `source_code_user` WHERE `solution_id`=?";
 $result = pdo_query($sql, $id);
-$row = $result[0];
+$row = isset($result[0]) ? $result[0] : null;
 if ($row)
     $view_source = $row['source'];
 

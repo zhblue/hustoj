@@ -161,19 +161,14 @@ echo "[<a href='status.php?".$str2."&top=".$bottom."&prevtop=$top'>Next Page</a>
     ================================================== -->
     <!-- Placed at the end of the document so the pages load faster -->
     <?php include("template/$OJ_TEMPLATE/js.php");?>	    
-	<script>var i=0;
-		var judge_result=[<?php
-		foreach($judge_result as $result){
-		echo "'$result',";
-		}
-		?>''];
+	<script>
+window.OJ_JUDGE = {
+  result: <?php echo json_encode(array_merge(array_values($judge_result), array('')), JSON_UNESCAPED_UNICODE); ?>,
+  color: <?php echo json_encode(array_merge(array_values($judge_color), array(''))); ?>
 
-		var judge_color=[<?php
-		 foreach($judge_color as $result){
-		 echo "'$result',";
-		 }
-		?>''];
-	</script>
+};
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/judge-result.js"></script>
 	<script src="template/<?php echo $OJ_TEMPLATE?>/auto_refresh.js?v=0.34" ></script>
 
   </body>

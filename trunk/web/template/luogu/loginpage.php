@@ -46,19 +46,6 @@ $show_title="$MSG_LOGIN - $OJ_NAME"; ?>
 </div>
 
 <script src="<?php echo $OJ_CDN_URL?>include/md5-min.js"></script>
-<script>
-  function jsMd5(){
-    if($("input[name=password]").val()=="") return false;
-    $("input[name=password]").val(hex_md5($("input[name=password]").val()));
-    return true;
-  }
-</script>
-<?php if ($OJ_VCODE) { ?>
-    <script>
-        $(document).ready(function () {
-            $("#vcode-img").attr("src", "vcode.php?" + Math.random());
-        })
-    </script>
-<?php } ?>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/login-form.js"></script>
 <iframe id="sk" src="session.php" height=0px width=0px style="display:none"></iframe>
 <?php include("template/$OJ_TEMPLATE/footer.php");?>

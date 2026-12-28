@@ -80,105 +80,14 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     <script src="ace/ace.js"></script>
     <script src="ace/ext-language_tools.js"></script>
     <script>
-        $("#language").on("change",changeLanguage);
-        //初始化对象
-        editor = ace.edit("code");
-
-        //设置风格和语言（更多风格和语言，请到github上相应目录查看）
-        theme = "clouds"
-        language = "c_cpp"
-        editor.setTheme("ace/theme/" + theme);
-        editor.session.setMode("ace/mode/" + language);
-
-        //字体大小
-        editor.setFontSize(18);
-
-        //设置只读（true时只读，用于展示代码）
-        editor.setReadOnly(<?php echo $readOnly ?>);
-
-        //自动换行,设置为off关闭
-        editor.setOption("wrap", "free")
-
-        //启用提示菜单
-        ace.require("ace/ext/language_tools");
-        editor.setOptions({
-            enableBasicAutocompletion: true,
-            enableSnippets: true,
-            enableLiveAutocompletion: true
-        });
-        function changeLanguage(){
-            var lan = $("#language").val();
-            editor.session.setMode("ace/mode/" + lan);
-        }
-
-        <?php if(!$readOnly){?>
-        function submitCode() {
-            var code = editor.getValue();
-            var title=$("#title").val().trim();
-            var vcode = $("#vcode").val().trim();
-            var language = $("#language").val();
-            if(vcode.length===0){
-                alert("请输入验证码！");
-                return;
-            }
-            if(code.length===0){
-                alert("请输入代码！");
-                return;
-            }
-            console.log(code);
-            $.ajax({
-                type: "POST",
-                url: "./sharecodepage.php",
-                data: {
-                    <?php if($isOwner){
-                    echo '"sid": '.$sid.',';
-                    }?>
-                    "title":title,
-                    "code": code,
-                    "vcode": vcode,
-                    "language": language
-                },
-                success: function(data){
-                    console.log(data);
-                    if(data.status=="success"){
-                        window.location.href = "./sharecodepage.php?sid="+data.data.sid;
-                    }else {
-                        $("#vcode").val('')
-                        $("#vimg").click();
-                        alert(data.msg);
-                    }
-                }
-            });
-        }
-        <?php }?>
-        <?php if($isOwner){?>
-        <?php //如果是作者本人浏览代码，会显示选择语言的selector 这个时候就要初始化一下selector了 ?>
-        editor.session.setMode("ace/mode/<?php echo htmlentities($language, ENT_QUOTES, 'UTF-8')?>");
-        $("#language").val("<?php echo htmlentities($language, ENT_QUOTES, 'UTF-8')?>");
-        function deleteCode(sid) {
-            if(isNaN(sid)){
-                return;
-            }
-            if(!confirm("您确定要删除此代码？")){
-                return;
-            }
-            $.ajax({
-                type: "POST",
-                url: "./sharecodepage.php",
-                data: {
-                    "delete": sid,
-                },
-                success: function(data){
-                    console.log(data);
-                    alert(data.msg);
-                    if(data.status=="success"){
-                        window.location.href = "./sharecodelist.php";
-                    }
-                }
-            });
-        }
-        <?php } ?>
-    </script>
+window.OJ_SHARE_CFG = {
+  readOnly: <?php echo $readOnly ? 'true' : 'false'; ?>,
+  isOwner: <?php echo $isOwner ? 'true' : 'false'; ?>,
+  sid: <?php echo isset($sid) ? intval($sid) : 0; ?>,
+  language: <?php echo json_encode(isset($language) ? $language : 'c_cpp'); ?>
+};
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/share-code-editor.js"></script>
 
   </body>
 </html>

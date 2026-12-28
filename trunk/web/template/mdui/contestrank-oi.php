@@ -64,6 +64,7 @@ if (isset($_GET['cid'])) {
     <?php include('_includes/head.php'); ?>
 
     <?php
+        if (!function_exists('formatTimeLength')) {
         function formatTimeLength($length) {
         $hour = 0;
         $minute = 0;
@@ -132,6 +133,7 @@ if (isset($_GET['cid'])) {
             $result = $length.' '.$MSG_SECONDS;
         }
         return $result;
+        }
         }
     ?>
 
@@ -399,100 +401,18 @@ if (isset($_GET['cid'])) {
     </div>
 
     <script>
-        function getTotal(rows) {
-            var total = 0;
-            for (var i=0; i<rows.length && total==0; i++) {
-                try {
-                    total = parseInt(rows[rows.length-i].cells[0].innerHTML);
-                    if (isNaN(total))
-                        total = 0;
-                }
-                catch (e) {
-                }
-            }
-            return total;
-        }
-
-        function metal() {
-            var tb = window.document.getElementById('rank');
-            var rows = tb.rows;
-            try {
-                <?php 
-                //若有队伍从未进行过任何提交，数据库solution表里不会有数据，榜单上该队伍不存在，总rows数量不等于报名参赛队伍数量，奖牌比例的计算会出错
-                //解决办法：可以为现场赛采用人为设定有效参赛队伍数$OJ_ON_SITE_TEAM_TOTAL，值为0时则采用榜单计算。详情见db_info.inc.php
-                if ($OJ_ON_SITE_TEAM_TOTAL!=0)
-                    echo "var total=".$OJ_ON_SITE_TEAM_TOTAL.";";
-                else
-                    echo "var total=getTotal(rows);";
-                ?>
-
-                //alert(total);
-                for (var i=1; i<rows.length; i++) {
-                    var cell = rows[i].cells[0];
-                    var acc = rows[i].cells[3];
-                    var ac = parseInt(acc.innerText);
-                    
-                    if (isNaN(ac))
-                        ac = parseInt(acc.textContent);
-                    
-                    if (cell.innerHTML!="*" && ac>0) {
-                        var r = parseInt(cell.innerHTML);
-                        if (r==1) {
-                            cell.innerHTML = "Winner";
-
-                            //cell.style.cssText="background-color:gold;color:red";
-                            cell.className = "badge btn-warning center-block";
-                        }
-
-                        if (r>1 && r<=total*.05+1)
-                            cell.className = "badge btn-warning center-block";
-
-                        if (r>total*.05+1 && r<=total*.20+1)
-                            cell.className = "badge center-block";
-
-                        if(r>total*.20+1 && r<=total*.45+1)
-                            cell.className = "badge btn-danger center-block";
-
-                        if(r>total*.45+1 && ac>0)
-                            cell.className = "badge badge-info center-block";
-                    }
-                }
-            }
-            catch (e) {
-                //alert(e);
-            }
-        }
-
-        <?php if($OJ_SHOW_METAL) { ?>
-            metal();
-        <?php } ?>
-    </script>
+window.OJ_RANK_MEDAL = {
+  teamTotal: <?php echo isset($OJ_ON_SITE_TEAM_TOTAL) ? intval($OJ_ON_SITE_TEAM_TOTAL) : 0; ?>,
+  classes: {top: "badge btn-warning center-block", second: "badge center-block", third: "badge btn-danger center-block", rest: "badge badge-info center-block"},
+  fixHeader: <?php echo (false) ? 'true' : 'false'; ?>
+};
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/rank-medal.js"></script>
 
     <script>
-        var diff = new Date("<?php echo date("Y/m/d H:i:s")?>").getTime()-new Date().getTime();
-        //alert(diff);
-        function clock() {
-            var x,h,m,s,n,xingqi,y,mon,d;
-            var x = new Date(new Date().getTime()+diff);
-            y = x.getYear()+1900;
-
-            if (y>3000)
-                y -= 1900;
-
-            mon = x.getMonth()+1;
-            d = x.getDate();
-            xingqi = x.getDay();
-            h = x.getHours();
-            m = x.getMinutes();
-            s = x.getSeconds();
-            n = y+"-"+(mon>=10?mon:"0"+mon)+"-"+(d>=10?d:"0"+d)+" "+(h>=10?h:"0"+h)+":"+(m>=10?m:"0"+m)+":"+(s>=10?s:"0"+s);
-
-            //alert(n);
-            document.getElementById('nowdate').innerHTML = n;
-            setTimeout("clock()",1000);
-        }
-        clock();
-    </script>
+window.OJ_SERVER_TIME = "<?php echo date("Y/m/d H:i:s")?>";
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/server-clock.js"></script>
 
     <style>
         .well {

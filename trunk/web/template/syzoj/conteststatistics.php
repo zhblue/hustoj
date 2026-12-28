@@ -201,7 +201,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 							 //	if (!isset($R[$i][$j]))
 							 //		$R[$i][$j]="";
 								if ($j<11 || isset($R[$pid_cnt][$j]) )	
-									echo "<td class='text-center'>".$R[$i][$j]."</td>";
+									echo "<td class='text-center'>".(isset($R[$i][$j]) ? $R[$i][$j] : '')."</td>";
 							}
 							echo "</tr>";
 						}
@@ -214,7 +214,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 							//		$R[$i][$j]="";
 										
 								if ($j<11 || isset($R[$pid_cnt][$j]) )	
-									echo "<td class='text-center'>".$R[$i][$j]."</td>";
+									echo "<td class='text-center'>".(isset($R[$i][$j]) ? $R[$i][$j] : '')."</td>";
 								
 							}
 						echo "</tr>";
@@ -237,84 +237,24 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 	<!-- Placed at the end of the document so the pages load faster -->
 	    
 	<script type="text/javascript" src="include/jquery.tablesorter.js"></script>
-	<script type="text/javascript">
-		$(document).ready(function()
-		{
-			$("#cs").tablesorter();
-		}
-		);
-	</script>
+	<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/contest-statistics-tablesorter.js"></script>
 
     <script  src="<?php echo $OJ_CDN_URL.$path_fix."template/$OJ_TEMPLATE"?>/js/echarts.min.js"></script>
-    <script type="text/javascript">
-        $( function () {
-            var all=<?php echo json_encode(array_column($chart_data_all,1))?> ;
-            var sub_echarts= echarts.init( $( "#submission" )[0]);
-            var maxY=Math.max(all);
-            var option = {
-                tooltip: {
-                    trigger: 'axis',
-                    formatter: '{b0}({a0}): {c0}<br />{b1}({a1}): {c1}'
-                },
-                legend: {
-                    data: ['<?php echo $MSG_SUBMIT?>','<?php echo $MSG_AC?>' ]
-                },
-                xAxis: {
-                    data: <?php echo json_encode(array_column($chart_data_ac,0))?>
-                    ,
-                    inverse:true
-                },
-                yAxis: [
-                    {
-                        type: 'value',
-                        name: '<?php echo $MSG_SUBMIT?>'
-                    }
-                ],
-                series: [
-                    {
-                        name: '<?php echo $MSG_SUBMIT?>',
-                        type: 'bar',
-                        data: all
-                    }
-                    ,
-                    {
-                        name: '<?php echo $MSG_AC?>',
-                        type: 'bar',
-                        data: <?php echo json_encode(array_column($chart_data_ac,1))?>
-                    }]
-            };
-            sub_echarts.setOption(option);
-
-
-        } );
-        //alert((new Date()).getTime());
-    </script>
+    <script>
+window.OJ_SUBMISSION_CHART = {
+  x: <?php echo json_encode(array_column($chart_data_ac, 0), JSON_UNESCAPED_UNICODE); ?>,
+  total: <?php echo json_encode(array_column($chart_data_all, 1)); ?>,
+  ac: <?php echo json_encode(array_column($chart_data_ac, 1)); ?>,
+  labelSubmit: <?php echo json_encode($MSG_SUBMIT, JSON_UNESCAPED_UNICODE); ?>,
+  labelAc: <?php echo json_encode($MSG_AC, JSON_UNESCAPED_UNICODE); ?>
+};
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/submission-chart.js"></script>
 
     <script>
-	var diff = new Date("<?php echo date("Y/m/d H:i:s")?>").getTime()-new Date().getTime();
-	//alert(diff);
-	function clock() {
-		var x,h,m,s,n,xingqi,y,mon,d;
-		var x = new Date(new Date().getTime()+diff);
-		y = x.getYear()+1900;
-
-		if (y>3000)
-			y -= 1900;
-
-		mon = x.getMonth()+1;
-		d = x.getDate();
-		xingqi = x.getDay();
-		h = x.getHours();
-		m = x.getMinutes();
-		s = x.getSeconds();
-		n = y+"-"+(mon>=10?mon:"0"+mon)+"-"+(d>=10?d:"0"+d)+" "+(h>=10?h:"0"+h)+":"+(m>=10?m:"0"+m)+":"+(s>=10?s:"0"+s);
-
-		//alert(n);
-		document.getElementById('nowdate').innerHTML = n;
-		setTimeout("clock()",1000);
-	}
-	clock();
+window.OJ_SERVER_TIME = "<?php echo date("Y/m/d H:i:s")?>";
 </script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/server-clock.js"></script>
 
 </div>
 

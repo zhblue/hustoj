@@ -68,6 +68,13 @@ $view_categories_json = str_replace('<', '\u003C', json_encode($categories, JSON
 // ---------- 4) 渲染同名视图（优先当前模板，缺省回退 syzoj） ----------
 $tpl = "template/" . $OJ_TEMPLATE . "/recommend.php";
 if (!file_exists($tpl)) {
+    // 当前模板没有推荐页视图时回退到 syzoj 视图；若当前模板连页面骨架
+    // （header.php/footer.php）都不存在（如 bs3/bshark/mdui/sweet），
+    // 则整体切到 syzoj 模板渲染，避免页面骨架缺失导致残缺或报错。
+    if (!file_exists("template/" . $OJ_TEMPLATE . "/header.php") ||
+        !file_exists("template/" . $OJ_TEMPLATE . "/footer.php")) {
+        $OJ_TEMPLATE = "syzoj";
+    }
     $tpl = "template/syzoj/recommend.php";
 }
 require($tpl);

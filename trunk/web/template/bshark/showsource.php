@@ -62,7 +62,7 @@ $color = array(
                         <tr>
                             <th width=20%>提交时间</th>
                             <td width=30%>
-                                <?php echo $sin_date; ?>
+                                <?php echo isset($s_in_date) ? htmlspecialchars($s_in_date, ENT_QUOTES, 'UTF-8') : ''; ?>
                             </td>
                             <th width=20%>空间</th>
                             <td width=30% id='smemory'>加载中</td>
@@ -74,7 +74,7 @@ $color = array(
                 if ($ok != true)
                     echo $MSG_WARNING_ACCESS_DENIED;
                 else
-                    echo htmlentities(str_replace("\n\r", "\n", $view_source), ENT_QUOTES, "utf-8") . "\n" . $auth;
+                    echo htmlentities(str_replace("\n\r", "\n", $view_source), ENT_QUOTES, "utf-8");
                 echo "</div></div></code></pre>";
                 ?>
             </div>
@@ -84,60 +84,15 @@ $color = array(
     <?php require("./template/bshark/footer-files.php"); ?>
 
     <script>
-        var judge_result = [<?php
-        foreach ($judge_result as $result) {
-            echo "'$result',";
-        }
-        ?> ''];
-        var color = [<?php
-        foreach ($color as $result) {
-            echo "'$result',";
-        }
-        ?> ''];
-        var fresh_res = <?php echo $sresult; ?>;
-        var is_look = 1;
-        if (is_look == 0) fresh_res = '----';
-        if (is_look == 1) {
-            document.getElementById("status_show").innerHTML = judge_result[fresh_res];
-            document.getElementById("stime").innerHTML = stime + '';
-            document.getElementById("smemory").innerHTML = smemory + '';
-            document.getElementById("status_show").className = "badge badge-" + color[fresh_res];
-        }
-        else {
-            document.getElementById("status_show").innerHTML = "----";
-            document.getElementById("stime").innerHTML = "----";
-            document.getElementById("smemory").innerHTML = "----";
-            document.getElementById("status_show").className = "badge badge-secondary";
-        }
-        var out = setInterval(getData, 500);
-        function getData() {
-            if (fresh_res >= 4) window.clearInterval(out);
-            $.ajax({
-                type: "GET",
-                url: "status-ajax.php",
-                data: "solution_id=<?php echo $id; ?>",
-                success: function (msg) {
-                    //alert(msg);
-                    fresh_res = msg.split(",")[0];
-                    stime = msg.split(",")[2];
-                    smemory = msg.split(",")[1];
-                    if (is_look == 1) {
-                        document.getElementById("status_show").innerHTML = judge_result[fresh_res];
-                        document.getElementById("stime").innerHTML = stime + '';
-                        document.getElementById("smemory").innerHTML = smemory + '';
-                        document.getElementById("status_show").className = "ui label " + color[fresh_res];
-                    }
-                    else {
-                        document.getElementById("status_show").innerHTML = "----";
-                        document.getElementById("stime").innerHTML = "----";
-                        document.getElementById("smemory").innerHTML = "----";
-                        document.getElementById("status_show").className = "ui label";
-                    }
-                    //alert(fresh_res);
-                }
-            });
-        }
+window.OJ_SHOWSOURCE_STATUS = {
+  result: [<?php foreach ($judge_result as $result) { echo json_encode($result, JSON_UNESCAPED_UNICODE) . ","; } ?>],
+  color: [<?php foreach ($color as $result) { echo json_encode($result) . ","; } ?>],
+  freshRes: <?php echo intval($sresult); ?>,
+  isLook: 1,
+  solutionId: <?php echo intval($id); ?>
+};
     </script>
+    <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/showsource-status.js"></script>
 </body>
 
 </html>

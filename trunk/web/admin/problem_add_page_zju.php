@@ -18,8 +18,7 @@ if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']))){
 include_once("kindeditor.php") ;
 ?>
 <?php require_once("../include/simple_html_dom.php");
-    $url=$_POST ['url'];
-  if (!$url) $url=$_GET['url'];
+    $url = $_POST['url'] ?? ($_GET['url'] ?? '');
   if (strpos($url, "http") === false){
 	echo "Please Input like http://acm.zju.edu.cn/onlinejudge/showProblem.do?problemCode=1001";
 	exit(1);
@@ -42,6 +41,7 @@ include_once("kindeditor.php") ;
   
   $element=$html->find('div[id=content_body]',0);
   $descriptionHTML=$element->innertext;
+  $inputHTML=$outputHTML=$sample_input=$sample_output=$hint="";
   
   //$tlimit=substr($html,'Time Limit: </font> ([\\s\\S]*?) Second');
   //$mlimit=substr($html,'Memory Limit: </font> ([\\s\\S]*?) KB');
@@ -76,14 +76,7 @@ include_once("kindeditor.php") ;
 <p align=left>Test Input:<br><textarea rows=13 name=test_input cols=80></textarea></p>
 <p align=left>Test Output:<br><textarea rows=13 name=test_output cols=80></textarea></p>
 <p align=left>Hint:<br>
-<?php
-$output = new FCKeditor('hint') ;
-$output->BasePath = '../fckeditor/' ;
-$output->Height = 300 ;
-$output->Width=600;
-$output->Value = '<p></p>' ;
-$output->Create() ;
-?>
+<textarea class="kindeditor" rows=13 name=hint cols=80><?php echo $hint;?></textarea>
 </p>
 <p>SpecialJudge: N<input type=radio name=spj value='0' checked>Y<input type=radio name=spj value='1'></p>
 <p align=left>Source:<br><textarea name=source rows=1 cols=70></textarea></p>

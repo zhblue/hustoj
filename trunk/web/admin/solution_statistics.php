@@ -18,10 +18,10 @@ if(isset($OJ_LANG)){
 <div class='container'>
 
 <?php
-$cid=intval($_GET['cid']);
+$cid=isset($_GET['cid']) ? intval($_GET['cid']) : 0;
 if(isset($_POST['pids'])||$cid>0){
 
-  $user_ida = explode("\n", trim($_POST['ulist']));
+  $user_ida = explode("\n", trim($_POST['ulist'] ?? ''));
   $user_ida = array_unique($user_ida);
   $user_ids="";
   if(count($user_ida)>0 && strlen($user_ida[0])>0){

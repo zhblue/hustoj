@@ -241,7 +241,8 @@ if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator'])
     function fm_name($name) {
         return is_string($name) && $name !== '' && $name !== '.' && $name !== '..' &&
             strlen($name) <= 255 && strpos($name, "\0") === false &&
-            basename($name) === $name && !preg_match('/[\\\/]/', $name) &&
+            basename($name) === $name &&
+            strpos($name, '/') === false && strpos($name, '\\') === false &&
             !preg_match('/[\x00-\x1F\x7F]/', $name);
     }
     // The value stored in input.name/output.name is the name judge_client gives
@@ -315,7 +316,18 @@ if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator'])
             }
         }
     }
+    // Keep a destination coming from copy/move/tree; only accept directories
+    // that really live under the authorized problem root.  The upload form
+    // posts a bare basename (the old "dir_dest" hidden field); that is not a
+    // usable path here and simply falls back to the current directory.
+    $input_dir_dest = isset($fm_input['dir_dest']) && is_string($fm_input['dir_dest']) ? trim($fm_input['dir_dest']) : '';
     $dir_dest = $current_dir;
+    if ($input_dir_dest !== '' && $input_dir_dest !== $current_dir) {
+        $dest_candidate = fm_path($fm_root_real, $input_dir_dest, true);
+        if ($dest_candidate !== false && is_dir($dest_candidate)) {
+            $dir_dest = rtrim($dest_candidate, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        }
+    }
     function fm_require_csrf($method = 'POST') {
         global $csrf_token;
         if ($_SERVER['REQUEST_METHOD'] !== $method && $method !== 'ANY') {
@@ -2848,32 +2860,34 @@ function zip_extract(){
   $archive_relative = fm_join_relative($current_dir, $cmd_arg);
   $archive = $archive_relative === false ? false : fm_path($fm_root_real, $archive_relative, true);
   if ($archive === false || !is_file($archive)) return;
-  $zip = zip_open($archive);
-  if ($zip) {
-    while ($zip_entry = zip_read($zip)) {
-        $entry_name = zip_entry_name($zip_entry);
-        $entry_size = zip_entry_filesize($zip_entry);
-        if (!is_string($entry_name) || $entry_name === '' || $entry_size <= 0) {
-            continue;
-        }
-	$complete_name = flatten_zip_entry_name($entry_name);
-
-        if (!is_allowed_upload_filename($complete_name)) continue;
-
-        if (check_limit($entry_size)) continue;
-        $target_relative = fm_join_relative($current_dir, $complete_name);
-        $target = $target_relative === false ? false : fm_path($fm_root_real, $target_relative, false);
-        if ($target === false) continue;
-        if (zip_entry_open($zip, $zip_entry, "r")) {
-            $data = zip_entry_read($zip_entry, $entry_size);
-            if ($data !== false && file_put_contents($target, $data, LOCK_EX) === false) {
-                echo "file_put_contents($target) error<br>";
-            }
-            zip_entry_close($zip_entry);
-        }
+  $zip = new ZipArchive();
+  if ($zip->open($archive) !== true) return;
+  $used = array();
+  for ($i = 0; $i < $zip->numFiles; $i++) {
+    $entry_name = $zip->getNameIndex($i);
+    $entry_size = $zip->statIndex($i)['size'] ?? 0;
+    if (!is_string($entry_name) || $entry_name === '' || $entry_size <= 0) {
+      continue;
     }
-    zip_close($zip);
+    $complete_name = flatten_zip_entry_name($entry_name);
+    if ($complete_name === false) continue;
+    if (!is_allowed_upload_filename($complete_name)) continue;
+    // Do not let a later entry silently overwrite an earlier one.
+    if (isset($used[$complete_name])) continue;
+    if (check_limit($entry_size)) continue;
+    $target_relative = fm_join_relative($current_dir, $complete_name);
+    $target = $target_relative === false ? false : fm_path($fm_root_real, $target_relative, false);
+    if ($target === false) continue;
+    $data = $zip->getFromIndex($i);
+    if ($data !== false) {
+      if (file_put_contents($target, $data, LOCK_EX) === false) {
+        echo "file_put_contents($target) error<br>";
+      } else {
+        $used[$complete_name] = true;
+      }
+    }
   }
+  $zip->close();
 }
 // +--------------------------------------------------
 // | Data Formating
@@ -3039,7 +3053,7 @@ function lowercase($str){
 // | Interface
 // +--------------------------------------------------
 function html_header($header=""){
-    global $charset,$fm_color;
+    global $charset,$fm_color,$setflag;
     echo "
 	<!DOCTYPE HTML PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">
 	<html xmlns=\"http://www.w3.org/1999/xhtml\">
@@ -3254,6 +3268,7 @@ function tree($dir_before,$dir_current,$indice){
         unset($mat);
     }
     if (!$is_denied){
+        $mat_dir = array();
         if ($handle = @opendir($dir_current)){
             // Permitido
             while ($file = readdir($handle)){
@@ -3484,6 +3499,7 @@ function tips($filename) {
 
 function dir_list_form() {
     global $fm_current_root,$current_dir,$quota_mb,$resolveIDs,$order_dir_list_by,$islinux,$cmd_name,$ip,$path_info,$fm_color,$csrf_query;
+    global $OJ_NAME,$OJ_SaaS_ENABLE,$dir_before,$pid;
     $dir_url = fm_url($current_dir);
     $ti = getmicrotime();
     clearstatcache();
@@ -4254,6 +4270,9 @@ function upload_form(){
                 <tr><th colspan=2><nobr>".et('Destination').": ".basename($dir_dest)."</nobr>";
       //  for ($x=0;$x<$num_uploads;$x++){
       $response = [];
+      $x = 0;
+      $upload_num = 1;
+      if (isset($_FILES['files']['tmp_name']) && is_array($_FILES['files']['tmp_name'])) {
 	foreach ($_FILES['files']['tmp_name'] as $key => $tmpName) {
 	   
             $temp_file = $tmpName ;
@@ -4290,6 +4309,7 @@ function upload_form(){
                 break;
             }
         }
+      }
         if ($fechar) {
             echo "
             <script language=\"Javascript\" type=\"text/javascript\">
@@ -5195,7 +5215,7 @@ function frame3(){
                 $zipfile=false;
                 if (strstr($cmd_arg,".tar")) $zipfile = new tar_file($cmd_arg);
                 elseif (strstr($cmd_arg,".zip")) $zipfile = new zip_file($cmd_arg);
-                elseif (strstr($cmd_arg,".bzip")) $zipfile = new bzip_file($cmd_arg);
+                elseif (strstr($cmd_arg,".bzip")) { if (function_exists('bzopen')) $zipfile = new bzip_file($cmd_arg); }
                 elseif (strstr($cmd_arg,".gzip")) $zipfile = new gzip_file($cmd_arg);
                 if ($zipfile){
                     $zipfile->set_options(array('basedir'=>$current_dir,'overwrite'=>1,'level'=>3));
@@ -5227,7 +5247,7 @@ function frame3(){
                 if (file_exists($current_dir.$cmd_arg)){
                     $zipfile=false;
                     if (strstr($cmd_arg,".zip")) zip_extract();
-                    elseif (strstr($cmd_arg,".bzip")||strstr($cmd_arg,".bz2")||strstr($cmd_arg,".tbz2")||strstr($cmd_arg,".bz")||strstr($cmd_arg,".tbz")) $zipfile = new bzip_file($cmd_arg);
+                    elseif (strstr($cmd_arg,".bzip")||strstr($cmd_arg,".bz2")||strstr($cmd_arg,".tbz2")||strstr($cmd_arg,".bz")||strstr($cmd_arg,".tbz")) { if (function_exists('bzopen')) $zipfile = new bzip_file($cmd_arg); }
                     elseif (strstr($cmd_arg,".gzip")||strstr($cmd_arg,".gz")||strstr($cmd_arg,".tgz")) $zipfile = new gzip_file($cmd_arg);
                     elseif (strstr($cmd_arg,".tar")) $zipfile = new tar_file($cmd_arg);
                     if ($zipfile){
@@ -5340,6 +5360,12 @@ function frameset(){
  */
 class archive
 {
+    var $options = array();
+    var $files = array();
+    var $exclude = array();
+    var $storeonly = array();
+    var $error = array();
+    var $archive = '';
     function __construct($name)
     {
         $this->options = array(
@@ -5820,19 +5846,26 @@ class tar_file extends archive
 
             while($block = fread($fp,512))
             {
+                if (strlen($block) < 512) break;
                 $temp = unpack("a100name/a8mode/a8uid/a8gid/a12size/a12mtime/a8checksum/a1type/a100temp/a6magic/a2temp/a32temp/a32temp/a8temp/a8temp/a155prefix/a12temp",$block);
+                $octal = function ($value) {
+                    $digits = trim($value, " \0");
+                    if ($digits === '') return 0;
+                    $clean = preg_replace('/[^0-7]/', '', $digits);
+                    return $clean === '' ? 0 : octdec($clean);
+                };
                 $file = array(
-                    'name'=>$temp['prefix'] . $temp['name'],
+                    'name'=>rtrim($temp['prefix'], "\0") . rtrim($temp['name'], "\0"),
                     'stat'=>array(
-                        2=>$temp['mode'],
-                        4=>octdec($temp['uid']),
-                        5=>octdec($temp['gid']),
-                        7=>octdec($temp['size']),
-                        9=>octdec($temp['mtime']),
+                        2=>$octal($temp['mode']),
+                        4=>$octal($temp['uid']),
+                        5=>$octal($temp['gid']),
+                        7=>$octal($temp['size']),
+                        9=>$octal($temp['mtime']),
                     ),
-                    'checksum'=>octdec($temp['checksum']),
-                    'type'=>$temp['type'],
-                    'magic'=>$temp['magic'],
+                    'checksum'=>$octal($temp['checksum']),
+                    'type'=>rtrim($temp['type'], "\0 "),
+                    'magic'=>rtrim($temp['magic'], "\0 "),
                 );
                 if($file['checksum'] == 0x00000000)
                 {
@@ -5913,7 +5946,7 @@ class gzip_file extends tar_file
 {
     function __construct($name)
     {
-        $this->tar_file($name);
+        parent::__construct($name);
         $this->options['type'] = "gzip";
     }
 
@@ -5958,7 +5991,7 @@ class bzip_file extends tar_file
 {
     function __construct($name)
     {
-        $this->tar_file($name);
+        parent::__construct($name);
         $this->options['type'] = "bzip";
     }
 

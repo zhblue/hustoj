@@ -111,24 +111,7 @@ $page--;
 </table>
 <script type="text/javascript" src="include/wz_jsgraphics.js"></script>
 <script type="text/javascript" src="include/pie.js"></script>
-<script language="javascript">
-var y= new Array ();
-var x = new Array ();
-var dt=document.getElementById("statics");
-var data=dt.rows;
-var n;
-for(var i=3;dt.rows[i].id!="pie";i++){
-x.push(dt.rows[i].cells[0].innerHTML);
-n=dt.rows[i].cells[1];
-n=n.innerText || n.textContent;
-//alert(n);
-n=parseInt(n);
-y.push(n);
-}
-var mypie= new Pie("PieDiv");
-mypie.drawPie(y,x);
-//mypie.clearPie();
-</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/user-statics-pie.js"></script>
 
       </div>
 
@@ -140,12 +123,6 @@ mypie.drawPie(y,x);
     <!-- Placed at the end of the document so the pages load faster -->
     <?php include("template/$OJ_TEMPLATE/js.php");?>	    
 <script type="text/javascript" src="include/jquery.tablesorter.js"></script>
-<script type="text/javascript">
-$(document).ready(function()
-{
-$("#problemstatus").tablesorter();
-}
-);
-</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/problem-status-tablesorter.js"></script>
   </body>
 </html>

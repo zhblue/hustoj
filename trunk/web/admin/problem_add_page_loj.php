@@ -18,8 +18,7 @@ if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']))){
 include_once("kindeditor.php") ;
 ?>
 <?php require_once("../include/simple_html_dom.php");
-  $url=$_POST ['url'];
-  if (!$url) $url=$_GET['url'];
+  $url = $_POST['url'] ?? ($_GET['url'] ?? '');
   if (strpos($url, "http") === false){
 	echo "Please Input like https://loj.ac/problem/1";
 	exit(1);

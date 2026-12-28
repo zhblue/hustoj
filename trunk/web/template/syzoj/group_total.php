@@ -13,7 +13,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
         if(!isset($_GET['down'])){
 ?>
 <form action="<?php echo basename(__FILE__)?>" method=get >
-<input name='keyword' type='text' class='ui mini input' placeholder='小组关键词' value='<?php echo htmlentities($_GET['keyword'])??"" ?>'>
+<input name='keyword' type='text' class='ui mini input' placeholder='小组关键词' value='<?php echo htmlentities($_GET['keyword'] ?? '', ENT_QUOTES, 'UTF-8') ?>'>
 		<?php echo $MSG_GROUP_NAME ?>
         <select name=group_name onchange="$('form').submit()">
                 <?php
@@ -79,7 +79,7 @@ if(!empty($plista)){
                                 if(in_array($pid,$sb)) $color='red';
                                 if(in_array($pid,$ac)) {$color='green';$pass++;}
                                 else if(isset($_GET['down'])) continue;
-                                $line.= "<a class='ui $color label mini' href='problem.php?id=$pid'>".$bible[$pid]."</a>\n";
+                                $line.= "<a class='ui $color label mini' href='problem.php?id=$pid'>".($bible[$pid] ?? '')."</a>\n";
                                 if(isset($_GET['down'])) echo "<br>\n";
                         }
                         $line.= "</td>";
@@ -99,46 +99,9 @@ if(!empty($plista)){
 </center>
 <button id="swapButton">矩阵转置/行列转换</button>	
 
-<script>
-$(document).ready(function() {
-    $('#swapButton').click(function() {
-        var originalTable = $('#statistics');
-        var newTable = $('<table class="ui table striped"></table>');
-
-        // Get all rows from the original table
-        var rows = originalTable.find('tr');
-        var row_count=rows.length;
-        var col_count = $(rows[0]).find("th,td").length;
-        console.log("row_count:"+row_count);
-        console.log("col_count:"+col_count);
-        // Create a new row for each column
-        for(let i=0;i<col_count;i++){
-                var newRow = $('<tr></tr>');
-                for(let index=0;index<row_count;index++) {
-                        // Create a new cell and add it to the new row
-                    let cols=$(rows[index]).find('th,td');
-                    let html=$(cols[i]).html();
-                    var newCell = $('<td></td>').html(html);
-                    newRow.append(newCell);
-                }
-                newTable.append(newRow);
-        }
-        originalTable.replaceWith(newTable);
-    });
-});
-
-</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/group-table.js"></script>
 
 <?php include("template/$OJ_TEMPLATE/footer.php");?>
 <script src="<?php echo $OJ_CDN_URL?>include/sortTable.js"></script>
-      <script>
-      	  $(document).ready(function(){
-	  	console.log("sort");
-    		sortTable('statistics', 2, 'int');	
-    		sortTable('statistics', 2, 'int');	
-		$('#main').removeClass("container");
-                $('#statistics').parent().css("overflow-x","scroll");
-
-    	  });
-      </script>
+      
 <?php 	} ?>

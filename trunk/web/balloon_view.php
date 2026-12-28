@@ -26,16 +26,24 @@ if (!isset($_SESSION[$OJ_NAME . '_' . 'balloon'])) {
 $id = strval(intval($_GET['id']));
 
 // 查询气球表获取用户ID、题目ID和竞赛ID信息
+$view_user = "";
+$view_pid = 0;
+$cid = 0;
+$view_nick = "";
+$view_school = "";
+$view_map = "";
 $sql = "SELECT user_id,pid,cid FROM `balloon` WHERE `balloon_id`=?";
 $result = pdo_query($sql, $id);
-if ($row = $result[0]) {
+if (isset($result[0])) {
+    $row = $result[0];
     $view_user = $row['user_id'];
     $view_pid = $row['pid'];
     $cid = $row['cid'];
 
     // 根据用户ID查询用户详细信息
     $result = pdo_query("select * from users where user_id=?", $view_user);
-    if ($row = $result[0]) {
+    if (isset($result[0])) {
+        $row = $result[0];
         $view_nick = $row['nick'];
         $view_school = $row['school'];
     }

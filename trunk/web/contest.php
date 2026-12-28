@@ -51,7 +51,7 @@ if (isset($_GET['cid'])) {
     $result = mysql_query_cache($sql);
     $view_problemset = array();
     $pids = array_column($result, 'problem_id');
-    if (!empty($pids)) $pids = implode(",", $pids);
+    $pids = implode(",", $pids);
     $cnt = 0;
 
     /**

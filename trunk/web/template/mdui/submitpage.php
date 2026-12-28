@@ -9,7 +9,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 <html lang="en">
 
 <head>
-    <?php $page_title = "提交: $id"; ?>
+    <?php $page_title = "提交"; ?>
     <?php include('_includes/head.php') ?>
     <style>
     #source {
@@ -28,7 +28,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                 <script src="include/checksource.js"></script>
                 <div class="mdui-card-primary">
                     <div class="mdui-card-primary-title">提交代码</div>
-                    <div class="mdui-card-primary-subtitle">题目编号：<?php echo isset($id) ? $id : chr($pid+ord('A')) + "(Contest " + $cid + ")" ; ?></div>
+                    <div class="mdui-card-primary-subtitle">题目编号：<?php echo isset($id) ? $id : chr($pid+ord('A')) . "(Contest " . $cid . ")" ; ?></div>
                 </div>
                 <div class="mdui-card-content">
                     <form id="frmSolution" action="submit.php" method="post" onsubmit='do_submit()'>
@@ -119,287 +119,47 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
             </center>
         </div>
     </div>
-    <script>
-    var sid = 0;
-    var i = 0;
-    var using_blockly = false;
-    var judge_result = [<?php
-      foreach($judge_result as $result){
-        echo "'$result',";
-      }?> ''];
-
-    function print_result(solution_id) {
-        sid = solution_id;
-        $.ajax({
-            url: 'status-ajax.php?tr=1&solution_id='+solution_id,
-            method: 'GET',
-            success: function(data) {
-                $('#out').html(data);
-            }
-        });
-    }
-
-    function fresh_result(solution_id) {
-        var tb = window.document.getElementById('result');
-        if (solution_id == undefined) {
-            tb.innerHTML = "Vcode Error!";
-            if ($("#vcode") != null) {
-                $("#vcode").attr('src', 'vcode.php?'+Math.random());
-            }
-            return;
-        }
-        sid = solution_id;
-        $.ajax({
-            method: 'GET',
-            url: "status-ajax.php?solution_id=" + solution_id,
-            success: function(data) {
-                let ra = data.split(",");
-                var tag = "span";
-
-                if (ra[0] < 4) {
-                    $('#spinner').show();
-                    window.setTimeout("fresh_result(" + solution_id + ")", 2000);
-                } else {
-                    if (ra[0] == 11) {
-                        tb.innerHTML = `<a href="ceinfo.php?sid=${solution_id}" target="_blank">${judge_result[ra[0]]}</a>`;
-                    } else {
-                        tb.innerHTML = `<a href="reinfo.php?sid=${solution_id}" target="_blank">${judge_result[ra[0]]}</a>`;
-                    }
-
-                    tb.innerHTML += "&nbsp;&nbsp;&nbsp;" + "Memory:" + ra[1];
-                    tb.innerHTML += "&nbsp;&nbsp;&nbsp;" + "Time:" + ra[2];
-
-                    window.setTimeout("print_result(" + solution_id + ")", 2000);
-                    count = 1;
-                    $('#spinner').hide();
-                }
-            }
-        });
-    }
-
-    function getSID() {
-        var ofrm1 = document.getElementById("testRun").document;
-        var ret = "0";
-        if (ofrm1 == undefined) {
-            ofrm1 = document.getElementById("testRun").contentWindow.document;
-            var ff = ofrm1;
-            ret = ff.innerHTML;
-        } else {
-            var ie = document.frames["frame1"].document;
-            ret = ie.innerText;
-        }
-        return ret + "";
-    }
-
-    var count = 0;
-
-    function encoded_submit() {
-        <?php if($OJ_VCODE) { ?>
-        if (!$('#vcode-input').val()) {
-            mdui.alert('请输入验证码！');
-            return;
-        }
-        <?php } ?>
-        
-        var mark = "<?php echo isset($id)?'problem_id':'cid';?>";
-        var problem_id = document.getElementById(mark);
-
-        if (typeof(editor) != "undefined") {
-            $("#hide_source").val(editor.getValue());
-        }
-        if (mark == 'problem_id') {
-            problem_id.value = '<?php if(isset($id)) echo $id?>';
-        }
-        else {
-            problem_id.value = '<?php if(isset($cid))echo $cid?>';
-        }
-
-        document.getElementById("frmSolution").target = "_self";
-        document.getElementById("encoded_submit_mark").name = "encoded_submit";
-        var source = $("#source").val();
-
-        if (typeof(editor) != "undefined") {
-            source = editor.getValue();
-            $("#hide_source").val(encode64(utf16to8(source)));
-        } else {
-            $("#source").val(encode64(utf16to8(source)));
-        }
-        document.getElementById("frmSolution").submit();
-    }
-
-    function do_submit() {
-        <?php if($OJ_VCODE) { ?>
-        if (!$('#vcode-input').val()) {
-            mdui.alert('请输入验证码！');
-            return;
-        }
-        <?php } ?>
-
-        <?php if($OJ_LONG_LOGIN && isset($_COOKIE[$OJ_NAME."_user"]) && isset($_COOKIE[$OJ_NAME."_check"])) { ?>
-            let xhr = new XMLHttpRequest();
-            xhr.open('GET', 'login.php', true);
-            xhr.send();
-        <?php } ?>
-
-        if (using_blockly) {
-            translate();
-        }
-
-        if (typeof(editor) != "undefined") {
-            $("#hide_source").val(editor.getValue());
-        }
-
-        var mark = "<?php echo isset($id)?'problem_id':'cid';?>";
-        var problem_id = document.getElementById(mark);
-
-        if (mark == 'problem_id')
-            problem_id.value = '<?php if (isset($id))echo $id?>';
-        else
-            problem_id.value = '<?php if (isset($cid))echo $cid?>';
-
-        document.getElementById("frmSolution").target = "_self";
-        document.getElementById("frmSolution").submit();
-    }
-
-    var handler_interval;
-
-    function do_test_run() {
-        <?php if($OJ_VCODE) { ?>
-        if (!$('#vcode-input').val()) {
-            mdui.alert('请输入验证码！');
-            return;
-        }
-        <?php } ?>
-
-        if (handler_interval) {
-            window.clearInterval(handler_interval);
-        }
-
-        var tb = window.document.getElementById('result');
-        var source = $("#source").val();
-
-        if (typeof(editor) != "undefined") {
-            source = editor.getValue();
-            $("#hide_source").val(source);
-        }
-
-        if (source.length < 5) {
-            mdui.alert("这么短的代码能行吗？");
-            return;
-        }
-
-        if (tb != null) {
-            $('#spinner').show();
-        }
-
-        var mark = "<?php echo isset($id) ? 'problem_id' : 'cid'; ?>";
-        var problem_id = document.getElementById(mark);
-        problem_id.value = -problem_id.value;
-        document.getElementById("frmSolution").target = "testRun";
-        $.ajax({
-            method: 'POST',
-            url: 'submit.php?ajax',
-            data: $("#frmSolution").serialize(),
-            success:  function(data) {
-                fresh_result(data);
-            }
-        })
-        $("#Submit").attr('disabled', 'disabled');
-        $("#TestRun").attr('disabled', 'disabled');
-        problem_id.value = -problem_id.value;
-        count = 20;
-        handler_interval = window.setTimeout("resume();", 1000);
-    }
-
-    function resume() {
-        count--;
-        var s = $("#Submit");
-        var t = $("#TestRun");
-        if (count < 0) {
-            s.removeAttr('disabled');
-            if (t != null) {
-                t.removeAttr('disabled');
-            }
-
-            s.val("提交");
-
-            if (t != null) {
-                t.val("自测调试");
-            }
-
-            if (handler_interval) {
-                window.clearInterval(handler_interval);
-            }
-
-            if ($("#vcode") != null) {
-                $("#vcode").attr('src', 'vcode.php?'+Math.random());
-            }
-        } else {
-            s.val("提交 (" + count + ")");
-
-            if (t != null) {
-                t.val("自测调试 (" + count + ")");
-            }
-
-            window.setTimeout("resume();", 1000);
-        }
-    }
-
-    function switchLang(lang) {
-        var langnames = new Array("c_cpp", "c_cpp", "pascal", "java", "ruby", "sh", "python", "php", "perl", "csharp",
-            "objectivec", "vbscript", "scheme", "c_cpp", "c_cpp", "lua", "javascript", "golang");
-        editor.getSession().setMode("ace/mode/" + langnames[lang]);
-    }
-
-    function reloadtemplate(lang) {
-        console.log("lang=" + lang);
-        document.cookie = "lastlang=" + lang;
-        //alert(document.cookie);
-        var url = window.location.href;
-        var i = url.indexOf("sid=");
-        if (i != -1) url = url.substring(0, i - 1);
-
-        <?php if (isset($OJ_APPENDCODE)&&$OJ_APPENDCODE){?>
-        if (confirm("<?php echo  $MSG_LOAD_TEMPLATE_CONFIRM?>"))
-            document.location.href = url;
-        <?php }?>
-        switchLang(lang);
-    }
-
-
-    function openBlockly() {
-        $("#frame_source").hide();
-        $("#TestRun").hide();
-        $("#language")[0].scrollIntoView();
-        $("#language").val(6).hide();
-        $("#language_span").hide();
-        $("#EditAreaArroundInfos_source").hide();
-        $('#blockly').html(
-            '<iframe name=\'frmBlockly\' width=90% height=580 src=\'blockly/demos/code/index.html\'></iframe>');
-        $("#blockly_loader").hide();
-        $("#transrun").show();
-        $("#Submit").prop('disabled', true);
-        using_blockly = true;
-    }
-
-    function translate() {
-        var blockly = $(window.frames['frmBlockly'].document);
-        var tb = blockly.find('td[id=tab_python]');
-        var python = blockly.find('pre[id=content_python]');
-        tb.click();
-        blockly.find('td[id=tab_blocks]').click();
-        if (typeof(editor) != "undefined") editor.setValue(python.text());
-        else $("#source").val(python.text());
-        $("#language").val(6);
-    }
-
-    function loadFromBlockly() {
-        translate();
-        do_test_run();
-        $("#frame_source").hide();
-        //  $("#Submit").prop('disabled', false);
-    }
-    </script>
+    <?php
+$appendsource = "";
+if (isset($id)) {
+  $append_file = "$OJ_DATA/$id/append.sql";
+  if (isset($OJ_APPENDCODE) && $OJ_APPENDCODE && file_exists($append_file)) {
+    $appendsource .= "\n" . file_get_contents($append_file);
+  }
+}
+?>
+<script>
+window.OJ_SUBMIT = {
+  judgeResult: <?php echo json_encode(array_merge(array_values($judge_result), array('')), JSON_UNESCAPED_UNICODE); ?>,
+  languageExt: <?php echo json_encode(isset($language_ext[$lastlang]) ? $language_ext[$lastlang] : (isset($language_ext[1]) ? $language_ext[1] : 'txt')); ?>,
+  lastlang: <?php echo intval(isset($lastlang) ? $lastlang : 0); ?>,
+  fancyMp3: <?php echo json_encode(isset($OJ_FANCY_MP3) ? $OJ_FANCY_MP3 : ''); ?>,
+  breakTimeMsg: <?php echo json_encode(str_replace("10", (isset($OJ_SUBMIT_COOLDOWN_TIME) ? $OJ_SUBMIT_COOLDOWN_TIME : 10), $MSG_BREAK_TIME), JSON_UNESCAPED_UNICODE); ?>,
+  noipKeyword: <?php echo json_encode(isset($OJ_NOIP_KEYWORD) ? $OJ_NOIP_KEYWORD : ''); ?>,
+  submitSuccessLockMsg: <?php echo json_encode(isset($MSG_SUBMIT) ? $MSG_SUBMIT : '' . (isset($MSG_SUCCESS) ? $MSG_SUCCESS : '') . (isset($contest_locks[4]) ? $contest_locks[4] : ''), JSON_UNESCAPED_UNICODE); ?>,
+  contestLockMsg: <?php echo json_encode(isset($contest_locks[4]) ? $contest_locks[4] : '', JSON_UNESCAPED_UNICODE); ?>,
+  fancyResult: <?php echo (isset($OJ_FANCY_RESULT) && $OJ_FANCY_RESULT) ? 'true' : 'false'; ?>,
+  isContest: <?php echo isset($id) ? 'false' : 'true'; ?>,
+  problemId: <?php echo isset($id) ? intval($id) : 0; ?>,
+  contestId: <?php echo isset($cid) ? intval($cid) : 0; ?>,
+  spa: <?php echo isset($_GET['spa']) ? 'true' : 'false'; ?>,
+  solutionName: <?php echo !empty($solution_name) ? 'true' : 'false'; ?>,
+  cooldown: <?php echo isset($OJ_SUBMIT_COOLDOWN_TIME) ? intval($OJ_SUBMIT_COOLDOWN_TIME) : 5; ?>,
+  remoteJudge: <?php echo (isset($OJ_REMOTE_JUDGE) && $OJ_REMOTE_JUDGE) ? 'true' : 'false'; ?>,
+  appendSQL: <?php echo json_encode($appendsource); ?>,
+  vcodeSelector: <?php echo $OJ_VCODE ? json_encode('#vcode-input') : "''"; ?>,
+  vcodeMsg: <?php echo json_encode('请输入验证码！', JSON_UNESCAPED_UNICODE); ?>,
+  alertStyle: "mdui",
+  longLoginRefresh: <?php echo (isset($OJ_LONG_LOGIN) && $OJ_LONG_LOGIN && isset($_COOKIE[$OJ_NAME."_user"]) && isset($_COOKIE[$OJ_NAME."_check"])) ? 'true' : 'false'; ?>,
+  minSourceLen: 5,
+  shortSourceMsg: <?php echo json_encode('这么短的代码能行吗？', JSON_UNESCAPED_UNICODE); ?>,
+  spinner: "#spinner",
+  confirmReloadMsg: <?php echo (isset($OJ_APPENDCODE) && $OJ_APPENDCODE) ? json_encode($MSG_LOAD_TEMPLATE_CONFIRM, JSON_UNESCAPED_UNICODE) : '""'; ?>,
+  msgSubmit: <?php echo json_encode(isset($MSG_SUBMIT) ? $MSG_SUBMIT : '提交', JSON_UNESCAPED_UNICODE); ?>,
+  msgTR: <?php echo json_encode(isset($MSG_TR) ? $MSG_TR : '自测调试', JSON_UNESCAPED_UNICODE); ?>
+};
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/submit-page.js"></script>
 
     <script src="/include/base64.js"></script>
 
@@ -408,28 +168,28 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                <script src="<?php echo $OJ_CDN_URL?>ace/ace.js"></script>
                <script src="<?php echo $OJ_CDN_URL?>ace/ext-language_tools.js"></script>
         <script>
-                ace.config.set('basePath', '<?php echo $OJ_CDN_URL.$path_fix."template/$OJ_TEMPLATE"; ?>/assets/ace/');
+                if (window.ace && window.ace.config) {
+                    ace.config.set('basePath', '<?php echo $OJ_CDN_URL.$path_fix."template/$OJ_TEMPLATE"; ?>/assets/ace/');
+                }
             </script>
         <?php } else { ?>
             <script src="https://cdn.jsdelivr.net/npm/ace-builds@1.4.12/src-noconflict/ace.min.js"></script>
             <script src="https://cdn.jsdelivr.net/npm/ace-builds@1.4.12/src-noconflict/ext-language_tools.min.js"></script>
             <script>
-                ace.config.set('basePath', 'https://cdn.jsdelivr.net/npm/ace-builds@1.4.12/src-min-noconflict/');
+                if (window.ace && window.ace.config) {
+                    ace.config.set('basePath', 'https://cdn.jsdelivr.net/npm/ace-builds@1.4.12/src-min-noconflict/');
+                }
             </script>
         <?php } ?>
         <script>
-            ace.require("ace/ext/language_tools");
-            var editor = ace.edit("source");
-            editor.setTheme("ace/theme/chrome");
-            switchLang(<?php echo isset($lastlang) ? $lastlang : 0 ;  ?>);
-            editor.setOptions({
-                enableBasicAutocompletion: true,
-                enableSnippets: true,
-                enableLiveAutocompletion: false,
-                fontFamily: "Consolas",
-                fontSize: "20px"
-            });
-        </script>
+window.OJ_SUBMIT_EDITOR_BASIC = {
+  lastlang: <?php echo intval(isset($lastlang) ? $lastlang : 0); ?>,
+  theme: "ace/theme/chrome",
+  fontSize: "20px",
+  liveAutocompletion: false
+};
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/submit-editor-basic.js"></script>
     <?php }?>
 
     <?php if ($OJ_VCODE) { ?>

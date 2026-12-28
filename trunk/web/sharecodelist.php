@@ -9,7 +9,7 @@ $title = "";
 require_once("./include/const.inc.php");
 require_once("./include/my_func.inc.php");
 
-$user_id = $_SESSION[$OJ_NAME . '_' . 'user_id'];
+$user_id = isset($_SESSION[$OJ_NAME . '_' . 'user_id']) ? $_SESSION[$OJ_NAME . '_' . 'user_id'] : '';
 
 
 /************************  数据库  *******************************/
@@ -54,6 +54,9 @@ if (!isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
     $pageNum = ceil(count($share_list) / $pageSize);
     $share_list = array_slice($share_list, $first, $last);
     //print_r($share_list);
+    if (!file_exists(dirname(__FILE__) . "/template/" . $OJ_TEMPLATE . "/sharecodelist.php")) {
+        $OJ_TEMPLATE = "bs3";
+    }
     require("template/" . $OJ_TEMPLATE . "/sharecodelist.php");
 }
 

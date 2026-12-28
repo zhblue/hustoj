@@ -1,0 +1,13 @@
+{
+  "name": "hustoj-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright end-to-end test suite with PHP code coverage for HUSTOJ",
+  "scripts": {
+    "test": "playwright test",
+    "test:coverage": "playwright test --reporter=list"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

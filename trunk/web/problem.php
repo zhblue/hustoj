@@ -69,7 +69,7 @@ if (isset($_GET['id'])) {
         exit(0);
     }
 
-    $row = ($result[0]);
+    $row = $result[0] ?? [0, 0, 'N'];
     $contest_ok = true;
 
     if ($row[1] && !isset($_SESSION[$OJ_NAME . '_' . 'c' . $cid]))
@@ -98,7 +98,7 @@ if (isset($_GET['id'])) {
 		)";
 
         $result = mysql_query_cache($sql, $cid, $pid);
-        $id = $result[0]['problem_id'];
+        $id = !empty($result) ? $result[0]['problem_id'] : 0;
     }
 
     //public

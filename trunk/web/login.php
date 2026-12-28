@@ -5,6 +5,7 @@ require_once('./include/setlang.php');
 if (isset($OJ_CSRF) && $OJ_CSRF) require_once("./include/csrf_check.php");
 $use_cookie = false;
 $login = false;
+$user_id = $_POST['user_id'] ?? "";
 if ($OJ_LONG_LOGIN && isset($_COOKIE[$OJ_NAME . "_user"]) && isset($_COOKIE[$OJ_NAME . "_check"])) {
     $C_check = $_COOKIE[$OJ_NAME . "_check"];
     $C_user = $_COOKIE[$OJ_NAME . "_user"];
@@ -18,7 +19,8 @@ if ($OJ_LONG_LOGIN && isset($_COOKIE[$OJ_NAME . "_user"]) && isset($_COOKIE[$OJ_
         exit(0);
     }
     $C_info = pdo_query("SELECT `password`,`accesstime` FROM `users` WHERE `user_id`=? and defunct='N'", $C_user)[0];
-    $C_len = strlen($C_info[1]);
+    $C_res = "";
+$C_len = strlen($C_info[1]);
     for ($i = 0; $i < strlen($C_info[0]); $i++) {
         $tp = ord($C_info[0][$i]);
         $C_res .= chr(39 + ($tp * $tp + ord($C_info[1][$i % $C_len]) * $tp) % 88);
@@ -35,7 +37,7 @@ if ($OJ_LONG_LOGIN && isset($_COOKIE[$OJ_NAME . "_user"]) && isset($_COOKIE[$OJ_
 $vcode = "";
 if (!$use_cookie) {
     if (isset($_POST['vcode'])) $vcode = trim($_POST['vcode']);
-    if ($OJ_VCODE && ($vcode != $_SESSION[$OJ_NAME . '_' . "vcode"] || $vcode == "" || $vcode == null)) {
+    if ($OJ_VCODE && ($vcode != ($_SESSION[$OJ_NAME . '_' . "vcode"] ?? null) || $vcode == "" || $vcode == null)) {
         $_SESSION[$OJ_NAME . '_' . "vfail"] = true;
         echo "<script language='javascript'>\n";
         echo "alert('Verify Code Wrong!');\n";

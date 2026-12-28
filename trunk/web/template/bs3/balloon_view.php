@@ -35,7 +35,7 @@ echo "Balloon Color: <font color='".$ball_color[$view_pid]."'>".$ball_name[$view
 <?php echo $view_map?>
 <script src="<?php echo $OJ_CDN_URL?>include/jquery-latest.js"></script>
 <script>
-  $("td:contains(<?php echo $view_user?>)").css("background-color","<?php echo $ball_color[$view_pid]?>");
-
+window.OJ_BALLOON = <?php echo json_encode(array('user' => $view_user, 'color' => $ball_color[$view_pid]), JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES); ?>;
 </script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/balloon-color.js"></script>
 </body>

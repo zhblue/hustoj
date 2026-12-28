@@ -16,11 +16,8 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 	<?php require("./template/bshark/header-files.php"); ?>
 	<?php if (isset($OJ_MATHJAX) && $OJ_MATHJAX) { ?>
 		<!--以下为了加载公式的使用而既加入-->
-		<script>
-			MathJax = {
-				tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
-			};
-		</script>
+		<script>window.OJ_MATHJAX = {typeset: true, extended: true};</script>
+		<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/mathjax-config.js"></script>
 
 		<script id="MathJax-script" async src="template/<?php echo $OJ_TEMPLATE ?>/tex-chtml.js"></script>
 
@@ -205,111 +202,35 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 	</div>
 <?php require("./template/bshark/footer.php"); ?>
 <?php require("./template/bshark/footer-files.php"); ?>
+<?php
+if (!isset($_SESSION[$OJ_NAME . '_' . 'administrator']) && !isset($_SESSION[$OJ_NAME . '_' . 'contest_creator']) && $OJ_AINO) {
+?>
+<textarea id="hiddenCopy" style="position:absolute; left:-9999px; top:-9999px;"></textarea>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/problem-clipboard-guard.js"></script>
+<?php
+}
+?>
 <script>
-	function phpfm(pid) {
-		//alert(pid);
-		$.post("admin/phpfm.php", {
-			'frame': 3,
-			'pid': pid,
-			'pass': ''
-		}, function (data, status) {
-			if (status == "success") {
-				document.location.href = "admin/phpfm.php?frame=3&pid=" + pid;
-			}
-		});
-	}
-
-	$(document).ready(function () {
-<?php if (isset($OJ_MARKDOWN) && $OJ_MARKDOWN) { ?>
-				$(".md").each(function () {
-					$(this).html(marked.parse($(this).html()));
-				});
-<?php } ?>
-
-	});
-
-	function CopyToClipboard(input) {
-		var textToClipboard = input;
-
-		var success = true;
-		if (window.clipboardData) { // Internet Explorer
-			window.clipboardData.setData("Text", textToClipboard);
-		}
-		else {
-			// create a temporary element for the execCommand method
-			var forExecElement = CreateElementForExecCommand(textToClipboard);
-
-			/* Select the contents of the element 
-			(the execCommand for 'copy' method works on the selection) */
-			SelectContent(forExecElement);
-
-			var supported = true;
-
-			// UniversalXPConnect privilege is required for clipboard access in Firefox
-			try {
-				if (window.netscape && netscape.security) {
-					netscape.security.PrivilegeManager.enablePrivilege("UniversalXPConnect");
-				}
-
-				// Copy the selected content to the clipboard
-				// Works in Firefox and in Safari before version 5
-				success = document.execCommand("copy", false, null);
-			}
-			catch (e) {
-				success = false;
-			}
-
-			// remove the temporary element
-			document.body.removeChild(forExecElement);
-		}
-
-		if (success) {
-			console.log("Success");
-		}
-		else {
-			console.log("Can't");
-		}
-	}
-
-	function CreateElementForExecCommand(textToClipboard) {
-		var forExecElement = document.createElement("pre");
-		// place outside the visible area
-		forExecElement.style.position = "absolute";
-		forExecElement.style.left = "-10000px";
-		forExecElement.style.top = "-10000px";
-		// write the necessary text into the element and append to the document
-		forExecElement.textContent = textToClipboard;
-		document.body.appendChild(forExecElement);
-		// the contentEditable mode is necessary for the  execCommand method in Firefox
-		forExecElement.contentEditable = true;
-
-		return forExecElement;
-	}
-
-	function SelectContent(element) {
-		// first create a range
-		var rangeToSelect = document.createRange();
-		rangeToSelect.selectNodeContents(element);
-
-		// select the contents
-		var selection = window.getSelection();
-		selection.removeAllRanges();
-		selection.addRange(rangeToSelect);
-	}
-	$('#qwqa1').click(function () {
-		CopyToClipboard($('#sampleInput').text());
-		Toast.fire({
-			icon: "success",
-			title: "样例输入复制成功"
-		});
-	});
-	$('#qwqa2').click(function () {
-		CopyToClipboard($('#sampleOutput').text());
-		Toast.fire({
-			icon: "success",
-			title: "样例输出复制成功"
-		});
-	});
+window.OJ_CLIPBOARD_MSG = { ok: "", fail: "", display: "none" };
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/copy-to-clipboard.js"></script>
+<script>
+window.OJ_PHPFM_CFG = { dialog: false };
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/problem-phpfm.js"></script>
+<script>
+window.OJ_MARKDOWN = { selector: ".md", useText: false, sampleNotes: false, tableStyle: "md" };
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/markdown-render.js"></script>
+<script>
+$('#qwqa1').click(function () {
+	CopyToClipboard($('#sampleInput').text());
+	Toast.fire({ icon: "success", title: "样例输入复制成功" });
+});
+$('#qwqa2').click(function () {
+	CopyToClipboard($('#sampleOutput').text());
+	Toast.fire({ icon: "success", title: "样例输出复制成功" });
+});
 </script>
 	</body>
 </html>

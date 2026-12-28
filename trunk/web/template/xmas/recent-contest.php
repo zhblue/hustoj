@@ -27,17 +27,5 @@ $show_title="$MSG_RECENT_CONTEST - $OJ_NAME"; ?>
     </table>
     <div>数据来源：<a href="https://algcontest.rainng.com/contests.json" target="_blank">https://algcontest.rainng.com/contests.json</a>&nbsp;&nbsp;&nbsp;&nbsp;作者：<a href="https://www.rainng.com/"  target="_blank" >Azure99</a></div>
     </div>
-        <script>
-                var contestList = $("#contest-list");
-                $.get("https://algcontest.rainng.com/contests.json",function(response){
-                        response.map(function(val){
-                                var item = "<tr><td class='column-1'>"+val.oj+"</td>"+
-                                        "<td class='column-2'><a target='_blank' href='"+val.link+"'>"+val.name+"</a></td>"+
-                                        "<td class='column-3'>"+val.start_time+"</td>"+
-                                        "<td class='column-4'>"+val.week+"</td>"+
-                                        "<td class='column-5'>"+val.access+"</td></tr>"
-                                contestList.append(item);
-                        });
-                });
-        </script>
+        <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/recent-contest.js"></script>
 <?php include("template/$OJ_TEMPLATE/footer.php");?>

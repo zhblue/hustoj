@@ -1,20 +1,21 @@
 <?php
-$OJ_NAME=str_replace(' ','_',$OJ_NAME); //避免空格影响session解析
+if (!isset($OJ_NAME) || $OJ_NAME === null) $OJ_NAME = 'HUSTOJ';
+$OJ_NAME=str_replace(' ','_',(string)$OJ_NAME); //避免空格影响session解析
 // 启用 XSS 保护，仅对同源资源启用
 header("X-XSS-Protection: 1; mode=block; sameorigin");
 header("X-Download-Options: noopen");
 header("Referrer-Policy: same-origin");
 //header("X-Permitted-Cross-Domain-Policies: none");
 $domain=basename($_SERVER["HTTP_HOST"]??"");
-session_set_cookie_params([
-          'lifetime' => 0,
-            'path' => '/',
-//              'domain' => $domain ,
-//                'secure' => true,      // 仅HTTPS
-                  'httponly' => true,    // 防止JavaScript访问
-                    'samesite' => 'Strict'
-]);
-@session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'httponly' => true,    // 防止JavaScript访问
+        'samesite' => 'Strict'
+    ]);
+    @session_start();
+}
 require_once(dirname(__FILE__)."/pdo.php");
 require_once(dirname(__FILE__)."/memcache.php");
 
@@ -123,10 +124,11 @@ if(isset($_SESSION[$OJ_NAME.'_user_id'])&&!empty($_SESSION[$OJ_NAME.'_user_id'])
         if(!empty($rows))$lastip=$rows[0];
         if(!empty($lastip)) $lastip=$lastip['ip'];
         if(!empty($lastip) && $ip!=$lastip){
+                $last_user = $_SESSION[$OJ_NAME.'_user_id'];
                 unset($_SESSION[$OJ_NAME.'_'.'user_id']);
                 setcookie($OJ_NAME."_user","");
                 setcookie($OJ_NAME."_check","");
-                $view_errors=$_SESSION[$OJ_NAME.'_user_id']."Logged in another ip address:$lastip != $ip, auto logout!";
+                $view_errors=$last_user." Logged in another ip address:$lastip != $ip, auto logout!";
                 session_destroy();
                 echo $view_errors;
                 require_once(dirname(dirname(__FILE__))."/template/$OJ_TEMPLATE/error.php");
@@ -245,12 +247,19 @@ if(isset($OJ_ON_SITE_CONTEST_ID) || isset($OJ_EXAM_CONTEST_ID)) $OJ_FREE_PRACTIC
 // $OJ_BG="/image/bg".date('H').".jpg";  //每个整点更换壁纸，需要准备bg[0~23].jpg在image目录
 // if (time() < strtotime('2025-3-31')) $OJ_BG="http://cdn.hustoj.com/upload/bg/nz0".(date('i')%9+1).".png";  //哪吒2上映期间，每分钟更换一张哪吒壁纸
 
+if (!isset($path_fix)) { $path_fix = ""; }
+
 if (!empty($OJ_CDN_URL)) {
         header('Access-Control-Allow-Origin:'.$OJ_CDN_URL);
 }
 if(isset($_SESSION[$OJ_NAME."_user_id"])){
-	 $coins=pdo_query("select coin_earned,coin_bonus,coin_spent from users where user_id=?",$_SESSION[$OJ_NAME."_user_id"])[0];
-	 $coin=$coins['coin_earned']+$coins['coin_bonus']-$coins['coin_spent'];
+	 $coin_rows=pdo_query("select coin_earned,coin_bonus,coin_spent from users where user_id=?",$_SESSION[$OJ_NAME."_user_id"]);
+	 if(!empty($coin_rows) && isset($coin_rows[0])){
+		 $coins=$coin_rows[0];
+		 $coin=$coins['coin_earned']+$coins['coin_bonus']-$coins['coin_spent'];
+	 }else{
+		 $coin=0;
+	 }
 }else{
 	 $coin=0;	
 }

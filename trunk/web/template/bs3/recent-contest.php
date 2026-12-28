@@ -72,18 +72,6 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     ================================================== -->
     <!-- Placed at the end of the document so the pages load faster -->
     <?php include("template/$OJ_TEMPLATE/js.php");?>	  
-	<script>
-		var contestList = $("#contest-list");
-		$.get("https://algcontest.rainng.com/contests.json",function(response){
-			response.map(function(val){
-				var item = "<tr><td class='column-1'>"+val.oj+"</td>"+
-					"<td class='column-2'><a target='_blank' href='"+val.link+"'>"+val.name+"</a></td>"+
-					"<td class='column-3'>"+val.start_time+"</td>"+
-					"<td class='column-4'>"+val.week+"</td>"+
-					"<td class='column-5'>"+val.access+"</td></tr>"
-				contestList.append(item); 
-			});
-		});
-	</script>		
+	<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/recent-contest.js"></script>		
   </body>
 </html>

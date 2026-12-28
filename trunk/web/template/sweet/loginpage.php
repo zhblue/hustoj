@@ -4,7 +4,8 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     http_response_code(403);
     exit('Direct access is not allowed.');
 }
-$cur_path = "template/$OJ_TEMPLATE/"
+$cur_path = "template/$OJ_TEMPLATE/";
+if (!isset($path_fix)) $path_fix = "";
 ?>
 <!DOCTYPE html>
 <html >
@@ -92,20 +93,7 @@ $cur_path = "template/$OJ_TEMPLATE/"
 </body>
 </html>
 <script src="<?php echo $OJ_CDN_URL?>include/md5-min.js"></script>
-<script>
-    function jsMd5(){
-        if($("input[name=password]").val()=="") return false;
-        $("input[name=password]").val(hex_md5($("input[name=password]").val()));
-        return true;
-    }
-</script>
-<?php if ($OJ_VCODE) { ?>
-    <script>
-        $(document).ready(function () {
-            $("#vcode-img").attr("src", "vcode.php?" + Math.random());
-        })
-    </script>
-<?php } ?>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/login-form.js"></script>
 <!--<script>-->
 <!--    function login() {-->
 <!--        console.log('login')-->

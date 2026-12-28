@@ -48,11 +48,10 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 <script src='<?php echo $OJ_CDN_URL?>highlight/scripts/shBrushCSharp.js' type='text/javascript'></script>
 <script src='<?php echo $OJ_CDN_URL?>highlight/scripts/shBrushVb.js' type='text/javascript'></script>
 <script src='<?php echo $OJ_CDN_URL?>highlight/scripts/shBrushSql.js' type='text/javascript'></script>
-<script language='javascript'>
-SyntaxHighlighter.config.bloggerMode = false;
-SyntaxHighlighter.config.clipboardSwf = '<?php echo $OJ_CDN_URL?>highlight/scripts/clipboard.swf';
-SyntaxHighlighter.all();
+<script>
+window.OJ_HIGHLIGHT_SWF = "<?php echo $OJ_CDN_URL?>highlight/scripts/clipboard.swf";
 </script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/showsource-highlight.js"></script>
 <?php
 if ($ok==true){
 if($view_user_id!=$_SESSION[$OJ_NAME.'_'.'user_id'])

@@ -28,7 +28,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     }
     </style>
     <?php include(dirname(__FILE__)."/js.php");?>
-    <script src="minecraft_deco.js"></script>
+    <script src="<?php echo $OJ_CDN_URL.$path_fix?>template/<?php echo $OJ_TEMPLATE; ?>/minecraft_deco.js"></script>
     <div class="footer">
         <div class="ui center aligned container" title="如果你想移除这个信息，请编辑template/minecraft/footer.php" >
             <div><?php echo $domain==$DOMAIN?$OJ_NAME:ucwords($OJ_NAME)."'s OJ"?> 由 <a style="color: inherit !important;" class=" " title="GitHub"
@@ -47,11 +47,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     </div>
 <?php if (isset($_SESSION[$OJ_NAME.'_user_id'])){ ?>
         <iframe id="sk" src="session.php" height=0px width=0px ></iframe>
-        <script>
-        $(document).ready(function(){
-                window.setTimeout("$('#sk').attr('src','session.php');",1200000);
-        });
-        </script>
+        <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/footer-session.js"></script>
 
 <?php } ?>
 

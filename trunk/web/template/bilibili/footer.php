@@ -48,11 +48,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     </div>
 <?php if (isset($_SESSION[$OJ_NAME.'_user_id'])){ ?>
         <iframe id="sk" src="session.php" height=0px width=0px ></iframe>
-        <script>
-        $(document).ready(function(){
-                window.setTimeout("$('#sk').attr('src','session.php');",1200000);
-        });
-        </script>
+        <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/footer-session.js"></script>
 
 <?php } ?>
 

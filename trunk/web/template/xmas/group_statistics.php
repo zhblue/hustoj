@@ -1,4 +1,9 @@
 <?php
+$__gs_group = isset($group_name) ? (string)$group_name : (isset($_GET['group_name']) ? basename((string)$_GET['group_name']) : '');
+$group_name = $__gs_group;
+$pids = isset($pids) ? (string)$pids : '';
+if (!isset($_GET['keyword'])) $_GET['keyword'] = '';
+
 if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     // 当前文件就是用户直接请求的入口脚本
     http_response_code(403);
@@ -11,7 +16,7 @@ $show_title="$view_title - $OJ_NAME"; ?>
 <div ><h1><?php echo $MSG_GROUP_NAME.$MSG_STATISTICS ?></h1>
 
 <form action="<?php echo basename(__FILE__)?>" method=get >
-<input name='keyword' type='text' class='ui input' placeholder='小组关键词'  style="width: 80px; "  value='<?php echo htmlentities($_GET['keyword'])??"" ?>'>
+<input name='keyword' type='text' class='ui input' placeholder='小组关键词'  style="width: 80px; "  value='<?php echo htmlentities($_GET['keyword'], ENT_QUOTES, 'UTF-8'); ?>'>
                 <?php echo $MSG_GROUP_NAME ?>
         <select name=group_name onchange="$('form').submit()">
                 <?php
@@ -78,49 +83,8 @@ if(!empty($result)){
 </table>
 <?php } ?>
 </center>
-<script>
-        function setScale(scale) {
-            $(".label.mini").css("transform",`scale(${scale})`);
-        }
-
-$(document).ready(function() {
-    $('#swapButton').click(function() {
-        var originalTable = $('#statistics');
-        var newTable = $('<table id=statistics class="ui table striped"></table>');
-
-        // Get all rows from the original table
-        var rows = originalTable.find('tr');
-        var row_count=rows.length;
-        var col_count = $(rows[0]).find("th,td").length;
-        console.log("row_count:"+row_count);
-        console.log("col_count:"+col_count);
-        // Create a new row for each column
-        for(let i=0;i<col_count;i++){
-                var newRow = $('<tr></tr>');
-                for(let index=0;index<row_count;index++) {
-                        // Create a new cell and add it to the new row
-                    let cols=$(rows[index]).find('th,td');
-                    let html=$(cols[i]).html();
-                    var newCell = $('<td></td>').html(html);
-                    newRow.append(newCell);
-                }
-                newTable.append(newRow);
-        }
-        originalTable.replaceWith(newTable);
-    });
-
-
-});
-</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/group-table.js"></script>
 
 <?php include("template/$OJ_TEMPLATE/footer.php");?>
 <script src="<?php echo $OJ_CDN_URL?>include/sortTable.js"></script>
-      <script>
-      	  $(document).ready(function(){
-	  	console.log("sort");
-    		sortTable('statistics', 2, 'int');	
-    		sortTable('statistics', 2, 'int');	
-		$('#swapButton').click();
-		$('#swapButton').click();
-    	  });
-      </script>
+      

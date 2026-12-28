@@ -18,10 +18,10 @@ if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']))){
 include_once("kindeditor.php") ;
 ?>
 <?php require_once("../include/simple_html_dom.php");
+require_once("../include/curl.php");
 
-  $url=$_POST ['url'];
-  $remote_id=basename($url);  
-  if (!$url) $url=$_GET['url'];
+  $url = $_POST['url'] ?? ($_GET['url'] ?? '');
+  $remote_id=basename($url);
   if (strpos($url, "http") === false){
 	echo "Please Input like https://www.luogu.com.cn/problem/P1000";
 	exit(1);
@@ -37,6 +37,7 @@ include_once("kindeditor.php") ;
         $element->src=$baseurl.$element->src;
         
   $element=$html->find('article',0);
+  $sample_input=$sample_output=$hint="";
   $tlimit=1;
   $mlimit=128;
   $html=$element->innertext;

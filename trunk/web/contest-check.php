@@ -35,6 +35,9 @@ if ($rows_cnt > 0) {
 }
 $contest_ok = true;
 $password = "";
+$subnet = "";
+$view_title = isset($view_title) ? $view_title : "";
+$view_description = "";
 
 if (isset($_POST['password']))
     $password = $_POST['password'];

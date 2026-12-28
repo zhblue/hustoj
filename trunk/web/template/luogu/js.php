@@ -15,43 +15,23 @@ if ($OJ_CDN_URL == "" && ($lg_js_dir == "discuss3" || $lg_js_dir == "admin" || $
 else $lg_js_fix = "";
 ?>
 <script>
-$(function () {
-    <?php if ($view_marquee_msg != "") { ?>
-    var msg = "<div class='lg-notice'><span class='lg-notice-tag'>公告</span><marquee direction='left' scrollamount='3' scrolldelay='50' onmouseover='this.stop()' onmouseout='this.start()'><?php echo json_encode($view_marquee_msg); ?></marquee></div>";
-    $("#main").prepend(msg);
-    <?php } ?>
-
-    $("form").append("<div id='csrf' />");
-    $("#csrf").load("<?php echo $lg_js_fix ?>csrf.php");
-
-<?php if (isset($_SESSION[$OJ_NAME."_administrator"]) || isset($_SESSION[$OJ_NAME."_problem_editor"]) || isset($_SESSION[$OJ_NAME."_tag_adder"])) { ?>
-    $("div[fd=source]").each(function () {
-        var pid = $(this).attr('pid');
-        $(this).append("<span><span class='label label-success' pid='" + pid + "' onclick='problem_add_source(this," + pid + ");'>+</span></span>");
-    });
-<?php } ?>
-
-    $(".hint pre").each(function () {
-        var content = $(this);
-        $(this).before("<button type='button' class='lg-hint-toggle'>展开提示</button>");
-        $(this).prev().on('click', function () {
-            content.toggle();
-            $(this).text(content.is(':visible') ? '收起提示' : '展开提示');
-        });
-    });
-
-    console.log("HUSTOJ · Luogu-style theme loaded.");
-});
-
-function problem_add_source(sp, pid) {
-    var p = $(sp).parent();
-    p.html("<form onsubmit='return false;'><input type='hidden' name='m' value='problem_add_source'><input type='hidden' name='pid' value='" + pid + "'><input type='text' class='input input-large' name='ns'></form>");
-    p.find("input").focus();
-    p.find("input").change(function () {
-        var ns = p.find("input[name=ns]").val();
-        $.post("admin/ajax.php", p.find("form").serialize());
-        p.parent().append("<span class='label label-success'>" + ns + "</span>");
-        p.html("<span class='label label-success' pid='" + pid + "' onclick='problem_add_source(this," + pid + ");'>+</span>");
-    });
-}
+window.OJ_PAGE_INIT = {
+  template: <?php echo json_encode($OJ_TEMPLATE); ?>,
+  loginUser: false,
+  marquee: <?php echo json_encode($view_marquee_msg, JSON_UNESCAPED_UNICODE); ?>,
+  marqueeWrapperClass: "lg-notice",
+  marqueePrefixHtml: "<span class='lg-notice-tag'>公告</span>",
+  marqueeStyle: "",
+  marqueeClass: "",
+  pathFix: <?php echo json_encode($lg_js_fix); ?>,
+  canAddSource: <?php echo (isset($_SESSION[$OJ_NAME."_administrator"]) || isset($_SESSION[$OJ_NAME."_problem_editor"]) || isset($_SESSION[$OJ_NAME."_tag_adder"])) ? 'true' : 'false'; ?>,
+  hintMode: "button",
+  hintShowText: "展开提示",
+  hintHideText: "收起提示",
+  menuCenter: false,
+  screenClass: false,
+  rowHover: false,
+  consoleMessages: ["HUSTOJ · Luogu-style theme loaded."]
+};
 </script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/page-init.js"></script>

@@ -3,6 +3,10 @@ require_once("discuss_func.inc.php");
 require_once("include/db_info.inc.php");
 require_once("include/my_func.inc.php");
 require_once("include/setlang.php");
+$title = $_POST['title'] ?? '';
+$content = $_POST['content'] ?? '';
+$action = $_REQUEST['action'] ?? '';
+$ip = $_SERVER['REMOTE_ADDR'] ?? '';
 if(!isset($_SESSION[$OJ_NAME.'_'.'user_id'])){
   $view_errors="<a href=loginpage.php>".(isset($MSG_Login)?$MSG_Login:"Please Login First")."</a>";
   require("template/".$OJ_TEMPLATE."/error.php");
@@ -20,7 +24,8 @@ if (isset($OJ_EXAM_CONTEST_ID) && $OJ_EXAM_CONTEST_ID > 0) {
 }
 if (isset($_GET['tid']) && !isset($_GET['cid'])) {
     $tid = intval($_GET['tid']);
-    $cid = mysql_query_cache("select cid from topic where tid=?", $tid)[0][0];
+    $rows = mysql_query_cache("select cid from topic where tid=?", $tid);
+    $cid = isset($rows[0][0]) ? intval($rows[0][0]) : 0;
     if ($cid > 0) $_GET['cid'] = $cid;
 //              echo "cid:".$cid;
 
@@ -30,30 +35,29 @@ if (!isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
     require("template/" . $OJ_TEMPLATE . "/error.php");
     exit(0);
 }
-if (strlen($_POST['content']) > 5000) {
+if (strlen($content) > 5000) {
     $view_errors = "Your contents is too long!";
     require("template/" . $OJ_TEMPLATE . "/error.php");
     exit(0);
 }
-if (strlen($_POST['title']) > 60) {
-    require_once("oj-header.php");
-    echo "Your title is too long!";
-    // require_once("../oj-footer.php");
+if (strlen($title) > 60) {
+    $view_errors = "Your title is too long!";
+    require("template/" . $OJ_TEMPLATE . "/error.php");
     exit(0);
 }
-if (has_bad_words($_POST['content'])) {
+if (has_bad_words($content)) {
     $view_errors = "请文明上网！";
     require("template/" . $OJ_TEMPLATE . "/error.php");
     exit(0);
 }
-if (has_bad_words($_POST['title'])) {
+if (has_bad_words($title)) {
     $view_errors = "请文明上网！";
     require("template/" . $OJ_TEMPLATE . "/error.php");
     exit(0);
 }
 
 $tid = null;
-if ($_REQUEST['action'] == 'new') {
+if ($action == 'new') {
     if (isset($_POST['title']) && isset($_POST['content']) && $_POST['title'] != '' && $_POST['content'] != '') {
         if (isset($_REQUEST['pid']) && $_REQUEST['pid'] != '')
             $pid = intval($_REQUEST['pid']);
@@ -69,15 +73,16 @@ if ($_REQUEST['action'] == 'new') {
             if ($cid > 0) {
                 $problem_id = htmlentities($_POST['pid'], ENT_QUOTES, 'UTF-8');
                 //echo "problem_id:".$problem_id;
-                $num = strpos($PID, $problem_id);
+                $num = array_search($problem_id, $PID);
                 //echo "num:$num";
-                $pid = mysql_query_cache("select problem_id from contest_problem where contest_id=? and num=?", $cid, $num)[0][0];
+                $polist = mysql_query_cache("select problem_id from contest_problem where contest_id=? and num=?", $cid, $num);
+                $pid = isset($polist[0][0]) ? intval($polist[0][0]) : 0;
                 //echo "pid:$pid";
             }
         }
 
         $sql = "INSERT INTO `topic` (`title`, `author_id`, `cid`, `pid`) VALUES(?,?,?,?)";
-        $rows = pdo_query($sql, $_POST['title'], $_SESSION[$OJ_NAME . '_' . 'user_id'], $cid, $pid);
+        $rows = pdo_query($sql, $title, $_SESSION[$OJ_NAME . '_' . 'user_id'], $cid, $pid);
 
         if ($rows <= 0) {
             echo('Unable to post new.');
@@ -89,7 +94,7 @@ if ($_REQUEST['action'] == 'new') {
     }
 }
 
-if ($_REQUEST['action'] == 'reply' || !is_null($tid)) {
+if ($action == 'reply' || !is_null($tid)) {
     if (is_null($tid))
         $tid = intval($_POST['tid']);
 
@@ -98,7 +103,7 @@ if ($_REQUEST['action'] == 'reply' || !is_null($tid)) {
         if (isset($rows[0]) && $rows[0][0] > 0) {
 
             $sql = "INSERT INTO `reply` (`author_id`, `time`, `content`, `topic_id`,`ip`) VALUES(?,NOW(),?,?,?)";
-            if (pdo_query($sql, $_SESSION[$OJ_NAME . '_' . 'user_id'], $_POST['content'], $tid, $ip)) {
+            if (pdo_query($sql, $_SESSION[$OJ_NAME . '_' . 'user_id'], $content, $tid, $ip)) {
                 if (isset($_REQUEST['cid'])) {
                     $cid = intval($_REQUEST['cid']);
                     header('Location: thread.php?cid=' . $cid . '&tid=' . $tid);

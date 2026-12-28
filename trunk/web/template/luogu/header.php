@@ -129,7 +129,7 @@ $lg_initial = $lg_user !== '' ? mb_strtoupper(mb_substr($lg_user, 0, 1, 'UTF-8')
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?php echo $show_title ?></title>
+    <title><?php echo isset($show_title) ? $show_title : (isset($view_title) ? $view_title : $OJ_NAME); ?></title>
     <link rel="icon" href="<?php echo $OJ_CDN_URL.$path_fix."template/$OJ_TEMPLATE"?>/favicon.svg" type="image/svg+xml">
     <?php include(dirname(__FILE__)."/css.php");?>
     <script src="<?php echo $OJ_CDN_URL.$path_fix."template/$OJ_TEMPLATE"?>/jquery.min.js"></script>

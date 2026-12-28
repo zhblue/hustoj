@@ -16,6 +16,11 @@ $ok = false;
 $id = intval($_GET['id']);
 $sql = "SELECT * FROM `solution` WHERE `solution_id`=?";
 $result = pdo_query($sql, $id);
+if (empty($result)) {
+    $view_errors = "No such code!\n";
+    require("template/" . $OJ_TEMPLATE . "/error.php");
+    exit(0);
+}
 $row = $result[0];
 $slanguage = $row['language'];
 $sresult = $row['result'];
@@ -23,6 +28,7 @@ $stime = $row['time'];
 $owner = $row['user_id'];
 $nick = htmlspecialchars($row['nick'], ENT_QUOTES, 'UTF-8', false);
 $smemory = $row['memory'];
+$s_in_date = $row['in_date'];
 $sproblem_id = $row['problem_id'];
 $view_user_id = $suser_id = $row['user_id'];
 $contest_id = intval($row['contest_id']);
@@ -101,7 +107,7 @@ if (isset($_SESSION[$OJ_NAME . '_' . 's' . $sproblem_id])) {
 //	echo "Yes";
 } else {
     $sql = "select count(1) from privilege where user_id=? and rightstr=?";
-    $count = pdo_query($sql, $_SESSION[$OJ_NAME . '_' . 'user_id'], "s" . $sproblem_id);
+    $count = pdo_query($sql, $_SESSION[$OJ_NAME . '_' . 'user_id'] ?? '', "s" . $sproblem_id);
     if ($count && $count[0][0] > 0) {
         $_SESSION[$OJ_NAME . '_' . 's' . $sproblem_id] = true;
         $ok = true;
@@ -116,6 +122,11 @@ if (isset($_SESSION[$OJ_NAME . '_' . 'source_browser'])) $ok = true;
 
 $sql = "SELECT `source` FROM `source_code_user` WHERE `solution_id`=?";
 $result = pdo_query($sql, $id);
+if (empty($result)) {
+    $view_errors = "No such code!\n";
+    require("template/" . $OJ_TEMPLATE . "/error.php");
+    exit(0);
+}
 $row = $result[0];
 if ($row)
     $view_source = $row['source'];

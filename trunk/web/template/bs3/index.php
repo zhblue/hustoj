@@ -52,48 +52,15 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 	<!-- Placed at the end of the document so the pages load faster -->
 	<?php include("template/$OJ_TEMPLATE/js.php");?>
 	<script  src="<?php echo $OJ_CDN_URL.$path_fix."template/syzoj"?>/js/echarts.min.js"></script>
-	<script type="text/javascript">
-			$( function () {
-			var all=<?php echo json_encode(array_column($chart_data_all,1))?> ;
-			var sub_echarts= echarts.init( $( "#submission" )[0]);
-			var maxY=Math.max(all);
-			var option = {
-			tooltip: {
-				trigger: 'axis',
-				formatter: '{b0}({a0}): {c0}<br />{b1}({a1}): {c1}'
-			},
-			legend: {
-			data: ['<?php echo $MSG_SUBMIT?>','<?php echo $MSG_AC?>' ]
-			},
-			xAxis: {
-			data: <?php echo json_encode(array_column($chart_data_ac,0))?> 
-			,
-			inverse:true
-			},
-			yAxis: [
-				{
-					type: 'value',
-					name: '<?php echo $MSG_SUBMIT?>'
-				}
-			],
-			series: [
-			{
-				name: '<?php echo $MSG_SUBMIT?>',
-				type: 'bar',
-				data: all
-				}
-			,
-			{
-				name: '<?php echo $MSG_AC?>',
-				type: 'bar',
-				data: <?php echo json_encode(array_column($chart_data_ac,1))?> 
-			}]
-			};
-			sub_echarts.setOption(option);
-
-
-                } );
-                //alert((new Date()).getTime());
-        </script>
+	<script>
+window.OJ_SUBMISSION_CHART = {
+  x: <?php echo json_encode(array_column($chart_data_ac, 0), JSON_UNESCAPED_UNICODE); ?>,
+  total: <?php echo json_encode(array_column($chart_data_all, 1)); ?>,
+  ac: <?php echo json_encode(array_column($chart_data_ac, 1)); ?>,
+  labelSubmit: <?php echo json_encode($MSG_SUBMIT, JSON_UNESCAPED_UNICODE); ?>,
+  labelAc: <?php echo json_encode($MSG_AC, JSON_UNESCAPED_UNICODE); ?>
+};
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/submission-chart.js"></script>
 </body>
 </html>

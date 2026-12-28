@@ -13,19 +13,16 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 <link rel="icon" href="/favicon.ico">
 
 <!-- Title -->
-<title><?php echo ($page_title?$page_title.' - ':'').$OJ_NAME; ?></title>
+<title><?php echo ((isset($page_title) && $page_title) ? $page_title.' - ' : '').$OJ_NAME; ?></title>
 
 <!-- MDUI -->
-<?php if($MDUI_OFFLINE) { ?>
+<?php if(!empty($MDUI_OFFLINE)) { ?>
     <link rel="stylesheet" href="<?php echo $OJ_CDN_URL.$path_fix."template/$OJ_TEMPLATE"; ?>/assets/css/mdui.min.css">
     <script src="<?php echo $OJ_CDN_URL.$path_fix."template/$OJ_TEMPLATE"; ?>/assets/js/mdui.min.js"></script>
 <?php } else { ?>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mdui@1.0.1/dist/css/mdui.min.css">
     <script src="https://cdn.jsdelivr.net/npm/mdui@1.0.1/dist/js/mdui.min.js"></script>
 <?php } ?>
-<script>
-var $ = mdui.$;
-</script>
 <style>
 @media (min-width: 840px) {
     .mdui-container {
@@ -101,6 +98,11 @@ if($OJ_ONLINE){
     $on = new online();
 }
 ?>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/jquery-latest.js"></script>
+<script>
+// 兼容依赖 jQuery 的公共脚本：有 jQuery 时把 $ 指向 jQuery，否则退回 mdui 内置的 mdui.$
+var $ = window.jQuery || mdui.$;
+</script>
 
 <!-- KaTeX -->
 <script> var katex_options = { delimiters: [ {left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}, {left: '\\[', right: '\\]', display: true} ] }; </script>

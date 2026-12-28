@@ -77,7 +77,7 @@ $show_title="$MSG_HELP_ONLINE - $OJ_NAME"; ?>
 						echo "\t".$table_cell;
 						if($i==2){
                                                         $l = $location->getlocation( $table_cell );
-                                                        echo "<br>".$l['country'].$l['area']??"";
+                                                        echo "<br>" . (is_array($l) ? (($l['country'] ?? '') . ($l['area'] ?? '')) : $l);
                                                 }
 						$i++;
 						echo "</td>";

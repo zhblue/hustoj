@@ -115,7 +115,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 				echo "<input type=submit class='form-control' value='$MSG_SEARCH'>";
 				?>
 				<span class='ui mini grey button'>AWT:<?php echo round($avg_delay,2)?>s </span>
-				<script>var AWT=<?php echo round($avg_delay*500,0) ?>;</script>
+				
 
 			</form>
 		</div>
@@ -224,21 +224,15 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 <?php include("template/$OJ_TEMPLATE/js.php");?>
 
 <script>
-	var i = 0;
-	var judge_result = [<?php
-	foreach ($judge_result as $result) {
-		echo "'$result',";
-	} ?>
-	''];
-
-	var judge_color = [<?php
-	foreach ($judge_color as $result) {
-		echo "'$result',";
-	} ?>
-	''];
-      var oj_mark='<?php echo $OJ_MARK ?>'; 
-	var user_id="<?php if (isset($_SESSION[$OJ_NAME."_user_id"]) && $OJ_FANCY_RESULT ) echo htmlentities($_SESSION[$OJ_NAME."_user_id"], ENT_QUOTES, 'UTF-8'); ?>";
+window.OJ_JUDGE = {
+  result: <?php echo json_encode(array_merge(array_values($judge_result), array('')), JSON_UNESCAPED_UNICODE); ?>,
+  color: <?php echo json_encode(array_merge(array_values($judge_color), array(''))); ?>
+,
+  mark: <?php echo json_encode($OJ_MARK); ?>,
+  userId: <?php echo json_encode((isset($_SESSION[$OJ_NAME."_user_id"]) && $OJ_FANCY_RESULT) ? htmlentities($_SESSION[$OJ_NAME."_user_id"], ENT_QUOTES, 'UTF-8') : ''); ?>
+};
 </script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/judge-result.js"></script>
 
 <script src="<?php echo $OJ_CDN_URL?>template/<?php echo $OJ_TEMPLATE?>/auto_refresh.js?v=0.41"></script>
 

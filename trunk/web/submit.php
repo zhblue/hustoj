@@ -31,13 +31,13 @@ if (!$OJ_BENCHMARK_MODE) {
     }
 
     if ($OJ_VCODE) {
-        $vcode = $_POST["vcode"];
+        $vcode = $_POST["vcode"] ?? "";
     }
 
     $err_str = "";
     $err_cnt = 0;
 
-    if ($OJ_VCODE && ($_SESSION[$OJ_NAME . '_' . "vcode"] == null || $vcode != $_SESSION[$OJ_NAME . '_' . "vcode"] || $vcode == "" || $vcode == null)) {
+    if ($OJ_VCODE && (($_SESSION[$OJ_NAME . '_' . "vcode"] ?? null) == null || $vcode != ($_SESSION[$OJ_NAME . '_' . "vcode"] ?? null) || $vcode == "" || $vcode == null)) {
         $_SESSION[$OJ_NAME . '_' . "vcode"] = null;
         $err_str = $err_str . $MSG_VCODE_WRONG . "\n";
         $err_cnt++;
@@ -62,7 +62,7 @@ if (isset($_POST['cid'])) {
     $sql = "select `problem_id`,'N' defunct  FROM `contest_problem` WHERE `num`=? AND contest_id=? ";
     $res = mysql_query_cache($sql,$pid,$cid);
 } else {
-    $id = intval($_POST['id']);
+    $id = intval($_POST['id'] ?? 0);
     $test_run = $id <= 0;
     $sql = "select `problem_id`,defunct FROM `problem` WHERE `problem_id`=? ";
     if (!($test_run || isset($_SESSION[$OJ_NAME . '_' . 'administrator']) || isset($_SESSION[$OJ_NAME . '_' . 'problem_editor']) || isset($_SESSION[$OJ_NAME . '_' . 'problem_verifiter'])))
@@ -107,7 +107,7 @@ if (isset($_POST['id'])) {
 
 
     if (empty($result)) {
-        $view_errors .= $MSG_NOT_IN_CONTEST;
+        $view_errors = $MSG_NOT_IN_CONTEST;
         require "template/" . $OJ_TEMPLATE . "/error.php";
         exit(0);
     } else {
@@ -171,7 +171,7 @@ if ($langmask & (1 << $language)) {
     exit(0);
 }
 
-$source = $_POST['source'];
+$source = $_POST['source'] ?? "";
 $input_text = "";
 
 if (isset($_POST['input_text'])) {
@@ -256,7 +256,7 @@ if ($test_run) {
 
 if ($language != 23) $len = strlen($source); else $len = $_FILES['answer']['size'];
 if ($len < 2) {
-    $view_errors = $MSG_TOO_SHORT . $tempfile . "<br>";
+    $view_errors = $MSG_TOO_SHORT . "<br>";
     require "template/" . $OJ_TEMPLATE . "/error.php";
     exit(0);
 }

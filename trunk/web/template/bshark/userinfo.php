@@ -4,6 +4,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     http_response_code(403);
     exit('Direct access is not allowed.');
 }
+$aflag = 0; // 是否隐藏统计数据（OI 比赛进行中可置 1 隐藏）
 $calsed = '锦鲤';
 $calledid = -1;
 $acneed = [10, 20, 30, 50, 80, 100, 200, 300, 500, 800, 1000];
@@ -14,13 +15,12 @@ for ($i = count($accall); $i > 0; $i--) {
         $calledid = $i - 1;
     }
 }
-for ($i = 0; $i <= 11; ++$i) {
-    $ped[$i] = 0;
-}
+$ped = array_fill(0, 32, 0);
 $sql = "SELECT * FROM `solution` WHERE `user_id`=?";
 $result = pdo_query($sql, $user);
 foreach ($result as $row) {
-    ++$ped[$row['result']];
+    $ri = intval($row['result']);
+    if ($ri >= 0 && $ri < 32) $ped[$ri]++;
 } ?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -160,30 +160,12 @@ foreach ($result as $row) {
     <!-- /post -->
     <!-- footer -->
     <script>
-        var ctx = document.getElementById("myChart").getContext('2d');
-        var myChart = new Chart(ctx, {
-            type: 'pie',
-            data: {
-                labels: [<?php echo '"' . $MSG_AC . '", "' . $MSG_WA . '", "' . $MSG_RE . '", "' . $MSG_CE . '", "' . $MSG_TLE . '", "' . $MSG_MLE . '", "' . $MSG_OLE . '"'; ?>],
-            datasets: [{
-                label: '# of Votes',
-                data: [<?php echo $ped[4] . "," . ($ped[6]) . "," . $ped[10] . "," . $ped[11] . "," . $ped[7] . "," . $ped[8] . "," . $ped[5]; ?>],
-            backgroundColor: [
-                '#4ACF50',
-                '#DB2828',
-                '#9966FF',
-                '#FFCD56',
-                '#FF9F40',
-                '#36A3EB',
-                '#C9CBCF'
-            ],
-        }]
-        },
-        options: {
-            responsive: true
-        }
-    });
-    </script>
+window.OJ_USER_RESULT_PIE = {
+  labels: [<?php echo json_encode($MSG_AC, JSON_UNESCAPED_UNICODE) . ', ' . json_encode($MSG_WA, JSON_UNESCAPED_UNICODE) . ', ' . json_encode($MSG_RE, JSON_UNESCAPED_UNICODE) . ', ' . json_encode($MSG_CE, JSON_UNESCAPED_UNICODE) . ', ' . json_encode($MSG_TLE, JSON_UNESCAPED_UNICODE) . ', ' . json_encode($MSG_MLE, JSON_UNESCAPED_UNICODE) . ', ' . json_encode($MSG_OLE, JSON_UNESCAPED_UNICODE); ?>],
+  data: [<?php echo intval($ped[4]) . "," . intval($ped[6]) . "," . intval($ped[10]) . "," . intval($ped[11]) . "," . intval($ped[7]) . "," . intval($ped[8]) . "," . intval($ped[5]); ?>]
+};
+</script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/user-result-pie-chart.js"></script>
     <?php require("./template/bshark/footer.php"); ?>
     <?php require("./template/bshark/footer-files.php"); ?>
 </body>

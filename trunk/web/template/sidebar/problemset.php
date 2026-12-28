@@ -41,32 +41,16 @@ $show_title="$MSG_PROBLEMS - $OJ_NAME"; ?>
      
         <div class="ui toggle checkbox" id="show_tag">
           <style id="show_tag_style"></style>
-          <script>
-          if (localStorage.getItem('show_tag') != '0') {
-            document.write('<input type="checkbox" checked>');
-            document.getElementById('show_tag_style').innerHTML = '.show_tag_controled { white-space: nowrap; overflow: hidden; }';
-          } else {
-            document.write('<input type="checkbox">');
-            document.getElementById('show_tag_style').innerHTML = '.show_tag_controled { width: 0; white-space: nowrap; overflow: hidden; }';
-          }
-          </script>
-
-          <script>
-          $(function () {
-            $('#show_tag').checkbox('setting', 'onChange', function () {
-              let checked = $('#show_tag').checkbox('is checked');
-              localStorage.setItem('show_tag', checked ? '1' : '0');
-              if (checked) {
-                document.getElementById('show_tag_style').innerHTML = '.show_tag_controled { white-space: nowrap; overflow: hidden; }';
-              } else {
-                document.getElementById('show_tag_style').innerHTML = '.show_tag_controled { width: 0; white-space: nowrap; overflow: hidden; }';
-              }
-            });
-          });
-          </script>
+          <input type="checkbox" id="show_tag_input" style="pointer-events: none;">
           <label><?php echo $MSG_SHOW_TAGS;?></label>
-          
         </div>
+        <script>
+        window.OJ_TAG_TOGGLE = {
+          styleOn: ".show_tag_controled { white-space: nowrap; overflow: hidden; }",
+          styleOff: ".show_tag_controled { width: 0; white-space: nowrap; overflow: hidden; }"
+        };
+        </script>
+        <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/problem-tag-toggle.js"></script>
         <div style="margin-left: 10px; display: inline-block; ">
                <a style="margin-left: 10px; " href="category.php" class="ui labeled icon mini green button"><i class="plus icon"></i> <?php echo $MSG_SHOW_ALL_TAGS;?></a>
           

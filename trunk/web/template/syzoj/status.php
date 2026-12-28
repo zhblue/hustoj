@@ -77,7 +77,7 @@ $show_title="$MSG_STATUS - $OJ_NAME"; ?>
        <?php echo $MSG_SEARCH;?>
       </button>
                 <span class='ui mini grey button'>AWT:<?php echo round($avg_delay,2)?>s </span>
-                 <script>var AWT=<?php echo round($avg_delay*500,0) ?>;</script>
+                 
     </div>
   </form>
 
@@ -150,24 +150,18 @@ $show_title="$MSG_STATUS - $OJ_NAME"; ?>
 </div>
 
 <script>
-	 var ai_api_price=<?php echo $OJ_AI_API_PRICE??1 ;?> ;
-        var i = 0;
-        var judge_result = [<?php
-        foreach ($judge_result as $result) {
-                echo "'$result',";
-        } ?>
-        ''];
-        <?php if (isset($defaultInterval))  echo "var defaultInterval=".intval($defaultInterval); ?> ;
-        var judge_color = [<?php
-        foreach ($judge_color as $result) {
-                echo "'$result',";
-        } ?>
-        ''];
-   var oj_mark='<?php echo $OJ_MARK ?>'; 
-   var user_id="<?php if (isset($_SESSION[$OJ_NAME."_user_id"]) && $OJ_FANCY_RESULT ) echo htmlentities($_SESSION[$OJ_NAME."_user_id"]); ?>";
-   var fancy_mp3="<?php if (isset($_SESSION[$OJ_NAME."_user_id"]) && $OJ_FANCY_RESULT ) echo $OJ_FANCY_MP3; ?>";
-  
+window.OJ_JUDGE = {
+  result: <?php echo json_encode(array_merge(array_values($judge_result), array('')), JSON_UNESCAPED_UNICODE); ?>,
+  color: <?php echo json_encode(array_merge(array_values($judge_color), array(''))); ?>,
+  mark: <?php echo json_encode($OJ_MARK); ?>,
+  userId: <?php echo json_encode((isset($_SESSION[$OJ_NAME."_user_id"]) && $OJ_FANCY_RESULT) ? htmlentities($_SESSION[$OJ_NAME."_user_id"]) : ''); ?>,
+  fancyMp3: <?php echo json_encode((isset($_SESSION[$OJ_NAME."_user_id"]) && $OJ_FANCY_RESULT) ? $OJ_FANCY_MP3 : ''); ?>,
+  aiApiPrice: <?php echo json_encode(isset($OJ_AI_API_PRICE) ? $OJ_AI_API_PRICE : 1); ?>,
+  defaultInterval: <?php echo json_encode(isset($defaultInterval) ? intval($defaultInterval) : null); ?>,
+  awt: <?php echo json_encode(round($avg_delay * 500, 0)); ?>
+};
 </script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/judge-result.js"></script>
         <script src="template/<?php echo $OJ_TEMPLATE?>/auto_refresh.js?v=0.529" ></script>
 
 <?php include("template/$OJ_TEMPLATE/footer.php");

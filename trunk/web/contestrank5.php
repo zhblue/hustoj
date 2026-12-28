@@ -101,15 +101,12 @@ class TM
 function s_cmp($A, $B)
 {
     global $manager;
-    if($A->user_id === $manager ) return true;
-    if($B->user_id === $manager ) return false;
-    if ($A->total != $B->total) return $A->total < $B->total;
-    else {
-        if ($A->solved != $B->solved)
-            return $A->solved < $B->solved;
-        else
-            return $A->time > $B->time;
-    }
+    if($A->user_id === $manager ) return 1;
+    if($B->user_id === $manager ) return -1;
+    if ($A->total != $B->total) return $A->total < $B->total ? 1 : -1;
+    if ($A->solved != $B->solved) return $A->solved < $B->solved ? 1 : -1;
+    if ($A->time != $B->time) return $A->time > $B->time ? 1 : -1;
+    return 0;
 }
 
 // 获取竞赛ID

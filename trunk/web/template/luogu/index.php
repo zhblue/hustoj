@@ -183,90 +183,17 @@ $show_title="$MSG_HOME - $OJ_NAME"; ?>
 </div>
 <?php include("template/$OJ_TEMPLATE/footer.php");?>
 <?php if(file_exists("image/slide1.jpg")){ ?>
-    <script>
-        const slides = document.querySelectorAll('.carousel-slide');
-        const dots = document.querySelectorAll('.carousel-dot');
-        let currentIndex = 0;
-        let autoPlayInterval;
-
-        function showSlide(index) {
-            slides.forEach((slide, i) => {
-                slide.classList.toggle('active', i === index);
-            });
-            dots.forEach((dot, i) => {
-                dot.classList.toggle('active', i === index);
-            });
-        }
-
-        function nextSlide() {
-            currentIndex = (currentIndex + 1) % slides.length;
-            showSlide(currentIndex);
-        }
-
-        function prevSlide() {
-            currentIndex = (currentIndex - 1 + slides.length) % slides.length;
-            showSlide(currentIndex);
-        }
-
-        autoPlayInterval = setInterval(nextSlide, 5000);
-
-        dots.forEach(dot => {
-            dot.addEventListener('click', () => {
-                const targetIndex = parseInt(dot.dataset.index);
-                if (targetIndex !== currentIndex) {
-                    currentIndex = targetIndex;
-                    showSlide(currentIndex);
-                    clearInterval(autoPlayInterval);
-                    autoPlayInterval = setInterval(nextSlide, 5000);
-                }
-            });
-        });
-
-        const carousel = document.querySelector('.carousel');
-        if (carousel) {
-            carousel.addEventListener('mouseenter', () => clearInterval(autoPlayInterval));
-            carousel.addEventListener('mouseleave', () => autoPlayInterval = setInterval(nextSlide, 5000));
-        }
-    </script>
+    <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/carousel.js"></script>
 <?php } ?>
 <script src="<?php echo $OJ_CDN_URL.$path_fix."template/$OJ_TEMPLATE"?>/js/echarts.min.js"></script>
-<script type="text/javascript">
-    $(function () {
-        var all = <?php echo json_encode(array_column($chart_data_all,1))?>;
-        var sub_echarts = echarts.init($("#submission")[0]);
-        var option = {
-            tooltip: {
-                trigger: 'axis',
-                formatter: '{b0}({a0}): {c0}<br />{b1}({a1}): {c1}'
-            },
-            legend: {
-                data: ['<?php echo $MSG_SUBMIT?>','<?php echo $MSG_AC?>']
-            },
-            xAxis: {
-                data: <?php echo json_encode(array_column($chart_data_ac,0))?>,
-                inverse: true
-            },
-            yAxis: [
-                {
-                    type: 'value',
-                    name: '<?php echo $MSG_SUBMIT?>'
-                }
-            ],
-            series: [
-                {
-                    name: '<?php echo $MSG_SUBMIT?>',
-                    type: 'bar',
-                    data: all,
-                    itemStyle: { color: '#3498db' }
-                },
-                {
-                    name: '<?php echo $MSG_AC?>',
-                    type: 'bar',
-                    data: <?php echo json_encode(array_column($chart_data_ac,1))?>,
-                    itemStyle: { color: '#52c41a' }
-                }
-            ]
-        };
-        sub_echarts.setOption(option);
-    });
+<script>
+window.OJ_SUBMISSION_CHART = {
+  x: <?php echo json_encode(array_column($chart_data_ac, 0), JSON_UNESCAPED_UNICODE); ?>,
+  total: <?php echo json_encode(array_column($chart_data_all, 1)); ?>,
+  ac: <?php echo json_encode(array_column($chart_data_ac, 1)); ?>,
+  labelSubmit: <?php echo json_encode($MSG_SUBMIT, JSON_UNESCAPED_UNICODE); ?>,
+  labelAc: <?php echo json_encode($MSG_AC, JSON_UNESCAPED_UNICODE); ?>,
+  colors: ["#3498db", "#52c41a"]
+};
 </script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/submission-chart.js"></script>
