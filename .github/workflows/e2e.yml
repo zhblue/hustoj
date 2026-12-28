@@ -63,16 +63,16 @@ jobs:
         run: |
           # 测试基线环境没有 php-yaml / bz2（对应代码里“未安装扩展”的分支与降级逻辑），
           # setup-php 预装的镜像里可能带上它们，这里显式卸载以保持行为一致。
-          for ext in yaml bz2; do
+          for ext in yaml bz2 apcu; do
             sudo phpdismod -v 8.2 "$ext" || true
             sudo phpdismod "$ext" || true
           done
-          for ini in /etc/php/8.2/*/conf.d/*yaml*.ini /etc/php/8.2/*/conf.d/*bz2*.ini; do
+          for ini in /etc/php/8.2/*/conf.d/*yaml*.ini /etc/php/8.2/*/conf.d/*bz2*.ini /etc/php/8.2/*/conf.d/*apcu*.ini; do
             if [ -e "$ini" ]; then sudo rm -f "$ini"; fi
           done
           echo "loaded: $(php -m | sort | tr '\n' ' ')"
-          # 退出码 0 表示仍有 yaml/bz2 被加载，直接报错
-          if php -r 'exit((function_exists("yaml_parse") || function_exists("bzopen")) ? 0 : 1);'; then
+          # 退出码 0 表示仍有 yaml/bz2/apcu 被加载，直接报错
+          if php -r 'exit((function_exists("yaml_parse") || function_exists("bzopen") || (function_exists("apcu_enabled") && apcu_enabled())) ? 0 : 1);'; then
             echo "::error title=Optional extensions still loaded::$(php -m | sort | tr '\n' ' ')"
             php --ini
             exit 1
@@ -162,7 +162,11 @@ jobs:
 
       - name: Start PHP built-in web server
         run: |
+          # 测试会在运行中改写 global.php / db_info.inc.php，必须关闭 opcache，
+          # 否则长时间运行的 built-in server 会继续使用旧的编译缓存。
           php \
+            -d opcache.enable=0 \
+            -d opcache.enable_cli=0 \
             -d display_errors=On \
             -d error_reporting=E_ALL \
             -d session.save_path=/tmp \

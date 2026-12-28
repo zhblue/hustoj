@@ -59,13 +59,23 @@ function collectFailures() {
         const failed = results.find((r) => r.status !== 'passed' && r.status !== 'skipped');
         if (!failed) continue;
         const err = failed.error || {};
-        const message = clean(err.message || err.stack || failed.status || 'failed').slice(0, MAX_LEN);
+        const rawMessage = String(err.message || err.stack || failed.status || 'failed');
+        const message = clean(rawMessage).slice(0, MAX_LEN);
+        // 页面断言失败时，把页面里 alert 提示的正文提到最前面，方便直接定位。
+        const alerts = [];
+        const alertRe = /alert alert-(?:warning|danger|info|success)[^>]*>([\s\S]{0,400}?)<\/div>/g;
+        let am;
+        while ((am = alertRe.exec(rawMessage)) && alerts.length < 3) {
+          const txt = clean(am[1].replace(/<[^>]+>/g, ' '));
+          if (txt) alerts.push(txt);
+        }
+        const prefix = alerts.length ? `[alert: ${alerts.join(' | ')}] ` : '';
         failures.push({
           file: specFile,
           line: spec.line || 0,
           title: spec.title || test.title || chain.join(' > '),
           status: failed.status,
-          message,
+          message: (prefix + message).slice(0, MAX_LEN),
         });
       }
     }
