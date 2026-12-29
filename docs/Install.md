@@ -48,6 +48,7 @@ sudo bash install+.sh
 | Fedora 42 (x86_64) | `install-fedora42-amd64.sh` |
 | Raspbian 10（树莓派） | `install-raspbian10.sh` |
 | 仅安装判题机 | `install-judge.sh` |
+| Windows 10/11（WSL2） | `install_windows.bat` + `install-wsl.sh`（见下文） |
 
 以 Ubuntu 24.04 为例：
 
@@ -110,7 +111,12 @@ Web、数据库、判题机打包在同一容器中，无法扩展，不建议�
 
 Linux 不熟悉的用户可使用 `HUSTOJ_LiveCD`（已更新到 Ubuntu 24.04 并使用 Podman 替代 Docker），下载地址见项目 README 与 `wiki/HUSTOJ_LiveCD.md`；发送 `livecd` 到微信公众号 `onlinejudge` 可获取百度云链接。
 
-旧的 `HUSTOJ_Windows` 仅支持 XP，已不推荐。
+旧的 `HUSTOJ_Windows` 仅支持 XP，已不推荐。现在可以在 Windows 10 2004+ / Windows 11 上通过 WSL2 运行完整 HUSTOJ（含判题机）：
+
+- 前提：64 位 Windows 10 2004（Build 19041）及以上或 Windows 11（推荐 Windows 10 22H2 / Windows 11，systemd 与 Docker 需要较新的 WSL，可先 `wsl --update --web-download`），BIOS/UEFI 已开启 CPU 虚拟化（VT-x / AMD-V），使用当前登录的管理员账户运行。判题依赖 WSL2 的完整 Linux 内核（`ptrace`、`chroot`、`iptables`、cgroup），**WSL1 不可用**。
+- 用法：在 `trunk/install/` 目录右键 `install_windows.bat` → 以管理员身份运行。脚本会自动启用 WSL2 所需 Windows 功能（必要时重启）、下载并导入 Ubuntu 24.04 WSL 镜像、在 WSL 内执行 `install-wsl.sh` 完成全套安装（Web、MariaDB、Redis、判题核心与 Docker 判题镜像，Docker 不可用时回退本机判题），最后注册登录自启动任务并把安装信息写入 `%ProgramData%\HUSTOJ\install-info.txt`。安装完成后浏览器访问 `http://localhost/`，注册用户名为 `admin` 的账号即获得管理员权限。
+- 数据保存在 WSL 发行版的 ext4 虚拟磁盘内，**不要**将 `/home/judge` 放到 `/mnt/c` 等 Windows 挂载盘；不要同时混用 Docker Desktop 与 WSL 内的 Docker 引擎；Windows 重启后需打开一次 WSL 或由登录任务唤醒；局域网访问需配置 `netsh interface portproxy` 并放行防火墙 80 端口。
+- 详细可行性说明、可选环境变量、在 WSL 内单独执行 `sudo bash install-wsl.sh` 的方法、备份迁移与故障排查见 [WINDOWS-WSL.md](https://github.com/zhblue/hustoj/blob/master/trunk/install/WINDOWS-WSL.md)。
 
 ### 其他发行版与手工安装
 
