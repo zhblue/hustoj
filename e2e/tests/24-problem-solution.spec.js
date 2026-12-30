@@ -18,7 +18,8 @@ const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:8080';
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const WEB_ROOT = path.join(REPO_ROOT, 'trunk', 'web');
 const AIAPI_DIR = path.join(WEB_ROOT, 'aiapi');
-const PHP_BIN = process.env.PHP_BIN || path.resolve(__dirname, '../../../phpbin/php.exe');
+const LOCAL_PHP_BIN = path.resolve(__dirname, '../../../phpbin/php.exe');
+const PHP_BIN = process.env.PHP_BIN || (fs.existsSync(LOCAL_PHP_BIN) ? LOCAL_PHP_BIN : 'php');
 const PHP_INI = process.env.PHP_INI || path.resolve(__dirname, '../../../php-local.ini');
 const STUB_PROVIDER = path.join(AIAPI_DIR, '_e2e_ai_stub.php');
 
