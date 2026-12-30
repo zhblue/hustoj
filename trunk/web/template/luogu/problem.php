@@ -65,6 +65,7 @@ if(file_exists($solution_file)){
               echo "<a id='submit' class=\"lg-btn lg-btn-primary\" href=\"submitpage.php?id=$id\">$MSG_SUBMIT</a>";
               echo "<a class=\"lg-btn lg-btn-ghost\" href=\"status.php?problem_id=$id\">$MSG_SUBMIT_RECORD</a>";
               echo "<a class=\"lg-btn lg-btn-ghost\" href=\"problemstatus.php?id=$id\">$MSG_STATISTICS</a>";
+              if (isset($OJ_AI_API_URL) && $OJ_AI_API_URL && empty($OJ_ON_SITE_CONTEST_ID)) echo "<a class=\"lg-btn lg-btn-ghost\" href=\"ai_tutor.php?pid=$id\">".(isset($MSG_AI_TUTOR)?$MSG_AI_TUTOR:'AI助教')."</a>";
               if($OJ_BBS)echo "<a class=\"lg-btn lg-btn-ghost\" href=\"discuss.php?pid=$id\">$MSG_BBS</a>";
             }else{
               echo "<a href=\"contest.php?cid=$cid\" class=\"lg-btn lg-btn-ghost\">$MSG_RETURN_CONTEST</a>";

@@ -174,6 +174,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                         <div class="menu">
             <?php  } ?>
 			<a class="item" href="/recommend.php"><i class="star icon"></i>推荐自学方向</a>
+			<?php if(!isset($OJ_ON_SITE_CONTEST_ID)){ ?><a class="item" href="/ai_tutor.php"><i class="comments outline icon"></i><?php echo isset($MSG_AI_TUTOR)?$MSG_AI_TUTOR:'AI助教'; ?></a><?php } ?>
             <?php echo $sql_news_menu_result_html; ?>
             <?php
 			if(file_exists(dirname(dirname(__FILE__))."/menu.php")) require_once(dirname(dirname(__FILE__))."/menu.php");

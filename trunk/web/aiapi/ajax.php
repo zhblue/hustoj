@@ -31,6 +31,9 @@ if(isset($_SESSION[$OJ_NAME.'_user_id'])){
                        echo $response;
                  }
 
+			}else if($task['status']==3){
+				$msg = trim((string)$task['error_message']);
+				echo "AI 任务失败" . ($msg !== '' ? "：" . $msg : "，请稍后重试");
 			}else{
 				echo "waiting";	
 				$file = dirname(dirname(__FILE__)).'/cron.pid';

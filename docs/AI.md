@@ -1,6 +1,6 @@
 # AI 辅助功能
 
-HUSTOJ 内置了一套可插拔的 AI 辅助功能，覆盖编译/运行错误解析、题面解答提示、代码生成、题目推荐、题目分类标签、公告生成、测试数据/标程辅助以及管理员自然语言查库等场景。相关代码位于 `web/aiapi/`，数据表为 `openai_task_queue` 和 `solution_ai_answer`。
+HUSTOJ 内置了一套可插拔的 AI 辅助功能，覆盖编译/运行错误解析、题面解答提示、代码生成、题目推荐、题目分类标签、公告生成、测试数据/标程辅助、管理员自然语言查库以及对话式 AI 助教等场景。相关代码位于 `web/aiapi/`，数据表为 `openai_task_queue` 和 `solution_ai_answer`。
 
 ## 1. 架构概览
 
@@ -18,7 +18,7 @@ aiapi/common.php  ──► 写入 openai_task_queue（status=0）──► trig
 页面 JS 轮询 aiapi/ajax.php?id=<任务id> 取结果展示
 ```
 
-- **任务类型 `task_type`**：记录发起页面名（`reinfo.php`、`ceinfo.php`、`submitpage.php`、`phpfm.php`、`problem_list.php`、`problem.php`、`news_add_page.php` 等）。
+- **任务类型 `task_type`**：记录发起页面名（`reinfo.php`、`ceinfo.php`、`submitpage.php`、`phpfm.php`、`problem_list.php`、`problem.php`、`news_add_page.php`、`ai_tutor.php` 等）。
 - **任务状态 `status`**：`0` 待处理、`1` 处理中、`2` 已完成、`3` 失败。
 - `aiapi/common.php` 会做短时间去重（同一用户/任务类型/提交/题目 1 分钟内未完成任务直接返回旧 id），并通过 `trigger_judge($insert_id)` 发送 UDP 通知。
 - `aiapi/cron.php` 只能由 CLI 运行：会回收卡在 `status=1` 超过 2 分钟的孤儿任务，单轮最多处理 1000 个任务，遇到网络错误会把任务重置为 `0`，HTTP/JSON 异常记为失败。Web 根目录的 `cron.php` 会 `chdir` 到 `aiapi` 并引入它，同时处理 Remote Judge。
@@ -52,6 +52,7 @@ static $OJ_AI_API_PRICE = 1;   // 每次运行错误 AI 答疑扣减的积分
 | `reinfo.php`（运行错误） | 解析 RE 原因，按钮显示需支付 `$OJ_AI_API_PRICE` 积分；任务完成后在 `aiapi/cron.php` 中扣减 `users.coin_spent` |
 | `ceinfo.php`（编译错误） | 解析编译错误；同样受考试模式限制 |
 | `problem.php` | 题目页解题思路/提示类问答 |
+| `ai_tutor.php`（AI 助教） | 多轮对话式答疑：从题目页的“AI助教”按钮或顶部导航进入，可携带当前题目与学生本人最近一次提交；提问前校验积分，成功后按 `$OJ_AI_API_PRICE` 扣减 `coin_spent`；支持 `?pid=<题目id>` 关联题目，无 pid 时为通用编程答疑 |
 | `submitpage.php` | 代码生成/补全辅助 |
 | `recommend.php` | 题目推荐；通过 `recommend_ai_history_text()` 读取用户历史 AI 答疑摘要（仅 `reinfo.php` / `ceinfo.php` 完成任务，去重、截断后拼入 prompt） |
 | `admin/problem_list.php` | 题目分类标签生成（需要 `tag_adder` 或相关权限，结果写回 `problem.source`） |
@@ -66,7 +67,7 @@ static $OJ_AI_API_PRICE = 1;   // 每次运行错误 AI 答疑扣减的积分
 
 - `$OJ_AI_HTML`：可填写一段 HTML（如外链 AI 对话），非 false 时在页面展示入口。
 - `$OJ_AINO`：开启 AI 防作弊提示。
-- **考试/现场赛**：`reinfo.php`、`ceinfo.php` 在检测到比赛锁定时会把 `$OJ_AI_API_URL` 置为 `false`，不提供 AI 解析；比赛 `contest_type` 的 bit8（256）表示“禁止 AI 求助”，会显示对应锁定提示；`sharecodelist` 等在考试/现场赛期间整体不可用。
+- **考试/现场赛**：`reinfo.php`、`ceinfo.php` 在检测到比赛锁定时会把 `$OJ_AI_API_URL` 置为 `false`，不提供 AI 解析；比赛 `contest_type` 的 bit8（256）表示“禁止 AI 求助”，会显示对应锁定提示；`sharecodelist` 等在考试/现场赛期间整体不可用。`ai_tutor.php` 在 `$OJ_ON_SITE_CONTEST_ID` 生效时会跳回比赛页，且不会读取进行中比赛/私有比赛的题目内容。
 - 管理员可在 `admin/settings.php` 中查看/修改部分 AI 相关设置（`$OJ_AI_HTML` 等受保护项只能手工编辑）。
 
 ## 5. 数据库
@@ -78,5 +79,6 @@ static $OJ_AI_API_PRICE = 1;   // 每次运行错误 AI 答疑扣减的积分
 
 - **一直显示 waiting / 无结果**：确认 `$OJ_AI_API_URL` 指向的文件能加载、`aiapi/cron.php` 定时任务在跑、`openai_task_queue` 有 `status=0` 的任务；`aiapi/ajax.php` 在任务未完成时会尝试 `trigger_judge($id)`。
 - **HTTP 错误/失败**：`response_body` 为空、`error_message` 有 HTTP 状态与响应片段、`status=3`，多为 key 无效、余额不足、模型名错误或网络不通。
-- **积分未扣**：当前仅 `task_type=reinfo.php` 的完成任务会累加 `coin_spent`；其他页面的扣费逻辑以各页面/模板实现为准。
+- **积分未扣**：`task_type=reinfo.php` 与 `ai_tutor.php` 的任务在成功返回后由 `aiapi/cron.php` 累加 `coin_spent`；其他页面的扣费逻辑以各页面/模板实现为准。
+- **AI 助教提示词**：默认提示词内置在 `aiapi/common.php` 中，可在语言包通过 `$MSG_AI_TUTOR_PROMPT_SYS` 覆盖；每轮最多携带最近 8 条历史消息，防刷限制为同一用户最多 2 个进行中任务、每分钟最多 6 次提问。
 - **权限**：普通 AI 解析要求登录会话；`admin/aidba.php` 限 `administrator`/`problem_editor`/`contest_creator`/`tag_adder`。

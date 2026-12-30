@@ -184,6 +184,18 @@ do {
                 echo "[CRON] 警告: solution_id={$task['solution_id']} 但响应中无 choices[0].message.content\n";
             }
         }
+        // AI助教（solution_id 固定为 0）：成功返回后按次扣积分
+        if ($task['task_type'] === 'ai_tutor.php') {
+            if (isset($data['choices'][0]['message']['content']) && trim((string)$data['choices'][0]['message']['content']) !== '') {
+                $tutor_price = isset($OJ_AI_API_PRICE) ? intval($OJ_AI_API_PRICE) : 1;
+                if ($tutor_price > 0) {
+                    pdo_query("UPDATE users SET coin_spent=coin_spent+? WHERE user_id=?", $tutor_price, $task['user_id']);
+                }
+                echo "[CRON] AI助教任务 #{$task['id']} 已扣 {$tutor_price} 积分。\n";
+            } else {
+                echo "[CRON] 警告: AI助教任务 #{$task['id']} 响应中无 choices[0].message.content，不扣积分\n";
+            }
+        }
         // 批量生成题目分类（problem_id > 0）
         else if ($task['problem_id'] > 0 && $task['task_type'] === 'problem_list.php') {
             if (isset($data['choices'][0]['message']['content'])) {

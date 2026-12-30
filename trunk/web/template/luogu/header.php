@@ -261,6 +261,11 @@ $lg_initial = $lg_user !== '' ? mb_strtoupper(mb_substr($lg_user, 0, 1, 'UTF-8')
         <a class="lg-nav-item" href="<?php echo $path_fix ?>recommend.php" title="推荐自学方向">
             <?php echo lg_icon('trophy') ?><span class="lg-nav-label">推荐</span>
         </a>
+        <?php if (!isset($OJ_ON_SITE_CONTEST_ID)) { ?>
+        <a class="lg-nav-item" href="<?php echo $path_fix ?>ai_tutor.php" title="AI助教">
+            <?php echo lg_icon('comments') ?><span class="lg-nav-label">AI助教</span>
+        </a>
+        <?php } ?>
         <?php echo $sql_news_menu_result_html; ?>
     </div>
 
