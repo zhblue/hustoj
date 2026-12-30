@@ -56,6 +56,7 @@ static $OJ_AI_API_PRICE = 1;   // 每次运行错误 AI 答疑扣减的积分
 | `submitpage.php` | 代码生成/补全辅助 |
 | `recommend.php` | 题目推荐；通过 `recommend_ai_history_text()` 读取用户历史 AI 答疑摘要（仅 `reinfo.php` / `ceinfo.php` 完成任务，去重、截断后拼入 prompt） |
 | `admin/problem_list.php` | 题目分类标签生成（需要 `tag_adder` 或相关权限，结果写回 `problem.source`） |
+| `admin/problem_solution_edit.php` | 题解编辑页的“AI 生成题解”按钮：提交 `action=problem_solution`，结果写入 `problem_solution.content`（`source=ai`、`status=0` 草稿），详见第 5 节 |
 | `admin/problem_add_page.php` | 出题辅助 |
 | `admin/phpfm.php` | 测试数据/标程生成辅助 |
 | `admin/news_add_page.php` / `news_edit.php` | 生成公告标题/内容（使用 `aiapi/news.md` 等提示词模板） |
@@ -74,6 +75,14 @@ static $OJ_AI_API_PRICE = 1;   // 每次运行错误 AI 答疑扣减的积分
 
 - `openai_task_queue`：`id`、`user_id`、`task_type`、`solution_id`、`problem_id`、`request_body`（OpenAI 请求 JSON）、`status`、`response_body`、`error_message`、`create_date`、`update_date`，索引 `idx_status_create(status, create_date)`、`idx_user_status(user_id, status)`。
 - `solution_ai_answer`：`solution_id` 主键，`answer` 为生成的解析文本（也用于回填到错误详情页）。
+- `problem_solution`：题目题解表，`id`、`problem_id`、`user_id`、`title`、`content`（Markdown）、`source`（`admin`/`user`/`ai`）、`status`（0=待审核/草稿，1=已发布，2=已拒绝）、`create_time`、`update_time`。已写入 `install/db.sql`、`install/update.sql` 与 `admin/update_db.php`（`$tsql[65]`）。
+
+### 5.1 题解功能
+
+- 一个题目可以有多篇题解（博客式分析讲解，不要求给出完整答案），前台入口在题目页的“题解”按钮（`problem_solution.php?pid=<题目id>`），列表只展示 `status=1` 的已发布题解。
+- 管理员/题目编辑（`administrator`、`problem_editor`）在后台 `admin/problem_solution_list.php` 管理所有题解（筛选、查看、通过、拒绝、删除），在 `admin/problem_solution_edit.php` 新建或编辑题解，可直接发布或保存为草稿；编辑页的“AI 生成题解”按钮会把任务写入 `openai_task_queue`（`task_type=problem_solution.php`，`solution_id` 为题解 id），由 `aiapi/cron.php` 调用 AI 并把生成内容写回草稿（标题为空时自动设为“题解：题目名”）。系统提示词可用语言包 `$MSG_AI_SOLUTION_PROMPT_SYS` 覆盖。
+- 若在 `include/db_info.inc.php` 中设置 `$OJ_SOLUTION_USER_SUBMIT = true;`，已经通过该题目（`solution.result=4`）的登录用户可从题目页题解列表点击“写题解”提交（`problem_solution_submit.php?pid=<题目id>`）。用户提交的题解 `source=user`、`status=0`，仅作者本人和管理员/编辑可见，管理员在后台“通过”后才对普通用户公开；已发布的题解作者不能再自行修改，编辑后重新进入待审核状态。
+- 题解正文按 Markdown 渲染并支持 LaTeX（MathJax），前端脚本为 `include/problem-solution.js`，渲染前会过滤脚本等危险标签。
 
 ## 6. 常见问题
 

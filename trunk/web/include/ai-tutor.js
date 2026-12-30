@@ -113,8 +113,9 @@
     }
     (function waitForMathJax() {
       var mj = window.MathJax;
-      if (mj && (mj.startup || typeof mj.typesetPromise === 'function' || typeof mj.typeset === 'function') &&
-          !(mj.tex && !mj.startup && typeof mj.typesetPromise !== 'function' && typeof mj.typeset !== 'function')) {
+      var ready = mj && ((mj.startup && mj.startup.promise) ||
+        typeof mj.typesetPromise === 'function' || typeof mj.typeset === 'function');
+      if (ready) {
         callTypeset();
         return;
       }

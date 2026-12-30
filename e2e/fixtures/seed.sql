@@ -27,6 +27,7 @@ DELETE FROM loginlog;
 DELETE FROM custominput;
 DELETE FROM solution_ai_answer;
 DELETE FROM openai_task_queue;
+DELETE FROM problem_solution;
 DELETE FROM loginlog;
 
 INSERT INTO users (user_id,email,password,defunct,ip,reg_time,expiry_date,volume,language,nick,school,parent_phone,group_name,activecode,submit,solved,accesstime)

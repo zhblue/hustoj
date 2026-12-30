@@ -63,6 +63,7 @@ $OJ_TEMPLATE = "bs3";
                     <li><a href="problem_list.php" target="main" title="<?php echo $MSG_HELP_PROBLEM_LIST?>"><i class="glyphicon glyphicon-list"></i><?php echo $MSG_PROBLEM."-".$MSG_LIST?></a></li>
                 <?php }
                 if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'problem_editor'])) {?>
+                    <li><a href="problem_solution_list.php" target="main" title="<?php echo htmlspecialchars(isset($MSG_PROBLEM_SOLUTION)?$MSG_PROBLEM_SOLUTION:'题解'); ?>"><i class="glyphicon glyphicon-book"></i><?php echo (isset($MSG_PROBLEM_SOLUTION)?$MSG_PROBLEM_SOLUTION:'题解')."-".$MSG_LIST?></a></li>
                     <li><a href="problem_add_page.php" target="main" title="<?php echo html_entity_decode($MSG_HELP_ADD_PROBLEM)?>"><i class="glyphicon glyphicon-plus"></i><?php echo $MSG_PROBLEM."-".$MSG_ADD?></a></li>
                     <li><a href="problem_import.php" target="main" title="<?php echo $MSG_HELP_IMPORT_PROBLEM?>"><i class="glyphicon glyphicon-import"></i><?php echo $MSG_PROBLEM."-".$MSG_IMPORT?></a></li>
                     <li><a href="problem_export.php" target="main" title="<?php echo $MSG_HELP_EXPORT_PROBLEM?>"><i class="glyphicon glyphicon-export"></i><?php echo $MSG_PROBLEM."-".$MSG_EXPORT?></a></li>

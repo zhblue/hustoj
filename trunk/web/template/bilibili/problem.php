@@ -92,6 +92,7 @@ if(file_exists($solution_file)){
               echo "<a class=\"small ui positive button\" href=\"status.php?problem_id=$id\">$MSG_SUBMIT_RECORD</a>";
               echo "<a class=\"small ui primary button\" href=\"problemstatus.php?id=$id\">$MSG_STATISTICS</a>";
               if (isset($OJ_AI_API_URL) && $OJ_AI_API_URL && empty($OJ_ON_SITE_CONTEST_ID)) echo "<a class=\"small ui teal button\" href=\"ai_tutor.php?pid=$id\">".(isset($MSG_AI_TUTOR)?$MSG_AI_TUTOR:'AI助教')."</a>";
+              if (empty($OJ_ON_SITE_CONTEST_ID)) echo "<a class=\"small ui blue button\" href=\"problem_solution.php?pid=$id\">".(isset($MSG_PROBLEM_SOLUTION)?$MSG_PROBLEM_SOLUTION:'题解')."</a>";
               if($OJ_BBS)echo "<a class=\"small ui red button\" href=\"discuss.php?pid=$id\">$MSG_BBS</a>";
             }else{
               echo "<a href=\"contest.php?cid=$cid\" class=\"ui orange button\">$MSG_RETURN_CONTEST</a>";
@@ -252,6 +253,7 @@ if(file_exists($solution_file)){
               echo "<a class=\"small ui positive button\" href=\"status.php?problem_id=$id\">$MSG_SUBMIT_RECORD</a>";
               echo "<a class=\"small ui primary button\" href=\"problemstatus.php?id=$id\">$MSG_STATISTICS</a>";
               if (isset($OJ_AI_API_URL) && $OJ_AI_API_URL && empty($OJ_ON_SITE_CONTEST_ID)) echo "<a class=\"small ui teal button\" href=\"ai_tutor.php?pid=$id\">".(isset($MSG_AI_TUTOR)?$MSG_AI_TUTOR:'AI助教')."</a>";
+              if (empty($OJ_ON_SITE_CONTEST_ID)) echo "<a class=\"small ui blue button\" href=\"problem_solution.php?pid=$id\">".(isset($MSG_PROBLEM_SOLUTION)?$MSG_PROBLEM_SOLUTION:'题解')."</a>";
 	      if($OJ_BBS)echo "<a class=\"small ui red button\" href=\"discuss.php?pid=$id\">$MSG_BBS</a>";
             }else{
               echo "<a href=\"contest.php?cid=$cid\" class=\"ui orange button\">$MSG_RETURN_CONTEST</a>"; 
