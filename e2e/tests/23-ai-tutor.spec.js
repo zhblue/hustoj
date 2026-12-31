@@ -226,12 +226,26 @@ test.describe('ai tutor', () => {
     expect(after.x).toBeGreaterThanOrEqual(0);
     expect(after.y).toBeGreaterThanOrEqual(0);
 
-    // close hides the window; reopening keeps the loaded iframe content
+    // resize by dragging the bottom-right handle
+    const handle = await win.locator('.oj-ai-float-resize').boundingBox();
+    const sizeBefore = await win.boundingBox();
+    await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(handle.x + handle.width / 2 - 80, handle.y + handle.height / 2 - 60, { steps: 6 });
+    await page.mouse.up();
+    const sizeAfter = await win.boundingBox();
+    expect(sizeBefore.width - sizeAfter.width).toBeGreaterThan(50);
+    expect(sizeBefore.height - sizeAfter.height).toBeGreaterThan(30);
+
+    // close hides the window; reopening keeps the loaded iframe content and resized dimensions
     await win.locator('.oj-ai-float-close').click();
     await expect(win).toBeHidden();
     await trigger.click();
     await expect(win).toBeVisible();
     await expect(frame.locator('#ai-tutor-input')).toBeVisible();
+    const sizeReopened = await win.boundingBox();
+    expect(Math.abs(sizeReopened.width - sizeAfter.width)).toBeLessThanOrEqual(2);
+    expect(Math.abs(sizeReopened.height - sizeAfter.height)).toBeLessThanOrEqual(2);
     await context.close();
   });
 
