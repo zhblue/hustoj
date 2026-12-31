@@ -47,6 +47,8 @@ $:
       name: deb
       runner:
         cpus: 2
+      env:
+        TZ: Asia/Shanghai
       docker:
         image: ubuntu:24.04
       stages:
