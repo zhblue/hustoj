@@ -1,0 +1,78 @@
+# CNB 云原生构建流水线（https://docs.cnb.cool/zh/build/grammar.html）
+# 与 .github/workflows 对应：Playwright E2E 测试 + Debian 安装包构建。
+# 触发范围：所有分支 push / pull_request，以及页面手动触发（web_trigger）。
+$:
+  push:
+    - &e2e-pipeline
+      name: e2e
+      runner:
+        cpus: 4
+      docker:
+        build:
+          dockerfile: .cnb/e2e.Dockerfile
+          by:
+            - e2e/package.json
+            - e2e/package-lock.json
+          versionBy:
+            - e2e/package-lock.json
+      env:
+        BASE_URL: http://127.0.0.1:8080
+        OJ_DATA_DIR: /home/judge/data
+        TMPDIR: /tmp
+        TZ: Asia/Shanghai
+        LANG: C.UTF-8
+        LC_ALL: C.UTF-8
+        DB_HOST: 127.0.0.1
+        DB_PORT: "3306"
+        DB_USER: root
+        DB_PASS: root
+        DB_NAME: jol
+        MYSQL_BIN: mariadb
+        MYSQL_SKIP_SSL: "1"
+      stages:
+        - name: Playwright E2E (PHP 8.2 + MariaDB)
+          script: bash .cnb/run-e2e.sh
+          timeout: 45m
+      failStages:
+        - name: 上传 E2E 失败产物
+          image: cnbcool/attachments:latest
+          allowFailure: true
+          settings:
+            attachments:
+              - "./e2e/test-results/**"
+              - "./php-server.log"
+              - "./e2e-cnb.log"
+
+    - &deb-pipeline
+      name: deb
+      runner:
+        cpus: 2
+      env:
+        TZ: Asia/Shanghai
+      docker:
+        image: ubuntu:24.04
+      stages:
+        - name: 构建 Debian 安装包
+          script: bash .cnb/build-deb.sh
+          timeout: 30m
+        - name: 上传 .deb 附件
+          image: cnbcool/attachments:latest
+          allowFailure: true
+          settings:
+            attachments:
+              - "./dist/*.deb"
+      failStages:
+        - name: 上传 deb 构建日志
+          image: cnbcool/attachments:latest
+          allowFailure: true
+          settings:
+            attachments:
+              - "./build-deb.log"
+
+  pull_request:
+    - *e2e-pipeline
+    - *deb-pipeline
+
+  web_trigger:
+    - *e2e-pipeline
+    - *deb-pipeline

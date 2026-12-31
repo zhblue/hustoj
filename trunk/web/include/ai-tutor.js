@@ -198,7 +198,7 @@
     setStatus(strings.done || '');
     state.history.push({ role: 'user', content: question });
     state.history.push({ role: 'assistant', content: answer });
-    if (state.history.length > 16) state.history = state.history.slice(-16);
+    if (state.history.length > 8) state.history = state.history.slice(-8);
     saveHistory();
     appendMessage('assistant', answer);
     input.focus();
@@ -223,7 +223,7 @@
         }
         successTurn(question, t);
       }).catch(function () { /* 网络抖动，下一轮继续 */ });
-    }, 1500);
+    }, 1000);
   }
 
   function ask() {
@@ -247,7 +247,7 @@
     appendMessage('user', question);
     input.value = '';
 
-    var historyForApi = state.history.slice(-8);
+    var historyForApi = state.history.slice(-4);
     var fd = new FormData();
     fd.append('action', 'ai_tutor');
     fd.append('message', question);
