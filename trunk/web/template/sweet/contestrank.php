@@ -39,7 +39,7 @@ $rank=1;
 <a href="contestrank.xls.php?cid=<?php echo $cid?>" >Download</a>
 <?php
 if($OJ_MEMCACHE){
-    if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])) {
+    if (isset($_SESSION[$skpre.'_'.'administrator'])) {
         echo ' | <a href="contestrank3.php?cid='.$cid.'">'.$MSG_ROLLING_RANK.'</a>';
     }
     if($OJ_MEMCACHE){

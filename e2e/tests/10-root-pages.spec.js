@@ -14,6 +14,7 @@ const WEB_ROOT = path.resolve(__dirname, '../../trunk/web');
 const DATA_ROOT = process.env.OJ_DATA_DIR || 'C:/home/judge/data';
 
 const md5 = (s) => crypto.createHash('md5').update(s).digest('hex');
+const SKPRE = md5(new URL(BASE_URL).host + 'HUSTOJ');
 
 async function newCtx(playwright, user, opts = {}) {
   const o = {
@@ -139,7 +140,7 @@ test.describe('root pages deep coverage', () => {
 
     // custom crafted sessions: sensitive key masking, user_id===1 fallback, key-scan fallback
     const cases = [
-      ['e2e404a', 'HUSTOJ_administrator|b:1;HUSTOJ_password|s:6:"secret";HUSTOJ_user_id|s:5:"admin";', ['管理员模式', '*** masked ***']],
+      ['e2e404a', `${SKPRE}_administrator|b:1;${SKPRE}_password|s:6:"secret";${SKPRE}_user_id|s:5:"admin";`, ['管理员模式', '*** masked ***']],
       ['e2e404b', 'user_id|i:1;', ['管理员模式']],
       ['e2e404c', 'OTHER_administrator|b:1;', ['管理员模式']],
     ];
@@ -156,7 +157,7 @@ test.describe('root pages deep coverage', () => {
         checkNoPhp(b, `404 ${sid}`);
         for (const m of musts) expect(b, `${sid} contains ${m}`).toContain(m);
         if (sid === 'e2e404a') {
-          expect(b).toContain('HUSTOJ_password');
+          expect(b).toContain(`${SKPRE}_password`);
           expect(b).not.toContain('"secret"');
         }
       } finally {

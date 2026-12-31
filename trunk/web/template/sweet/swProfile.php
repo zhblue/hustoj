@@ -26,10 +26,10 @@ if(isset($OJ_LANG)){
 }
 
 function checkmail(){
-    global $OJ_NAME;
+    global $OJ_NAME, $skpre;
 
     $sql="SELECT count(1) FROM `mail` WHERE new_mail=1 AND `to_user`=?";
-    $result=pdo_query($sql,$_SESSION[$OJ_NAME.'_'.'user_id']);
+    $result=pdo_query($sql,$_SESSION[$skpre.'_'.'user_id']);
 
     if(!$result) return false;
 
@@ -41,8 +41,8 @@ function checkmail(){
 
 $profile='';
 
-if(isset($_SESSION[$OJ_NAME.'_'.'user_id'])){
-    $sid=$_SESSION[$OJ_NAME.'_'.'user_id'];
+if(isset($_SESSION[$skpre.'_'.'user_id'])){
+    $sid=$_SESSION[$skpre.'_'.'user_id'];
 
 //    <dd><a href="">移动模块</a></dd>
 
@@ -83,14 +83,14 @@ if(isset($_SESSION[$OJ_NAME.'_'.'user_id'])){
 //    }
 }
 
-//$_SESSION[$OJ_NAME.'_'.'administrator'] = true;
-//$_SESSION[$OJ_NAME.'_'.'balloon'] = true;
+//$_SESSION[$skpre.'_'.'administrator'] = true;
+//$_SESSION[$skpre.'_'.'balloon'] = true;
 
-if(isset($_SESSION[$OJ_NAME.'_'.'balloon'])){
+if(isset($_SESSION[$skpre.'_'.'balloon'])){
     $profile.= "<dd><a href='".$path_fix."balloon.php'>$MSG_BALLOON</a></dd>";
 }
 
-if(isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'contest_creator'])||isset($_SESSION[$OJ_NAME.'_'.'problem_editor'])){
+if(isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'contest_creator'])||isset($_SESSION[$skpre.'_'.'problem_editor'])){
     $profile.= "<dd><a href=".$path_fix."admin/>$MSG_ADMIN</a></dd>";
 }
 

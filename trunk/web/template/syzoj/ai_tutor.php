@@ -13,50 +13,17 @@ $tutor_title = isset($view_title) ? $view_title : 'AI助教';
 $tutor_problem = isset($view_problem) && is_array($view_problem) ? $view_problem : null;
 $tutor_notice = isset($view_notice) ? $view_notice : '';
 $tutor_ai_enabled = !empty($view_ai_enabled);
+$tutor_disabled = !empty($view_tutor_disabled);
 $tutor_price = isset($view_price) ? intval($view_price) : 0;
 $tutor_coin = isset($view_coin) ? intval($view_coin) : 0;
 $tutor_can_ask = !empty($view_can_ask);
 $tutor_has_sub = !empty($view_has_submission);
 $tutor_cfg_json = isset($view_config_json) ? $view_config_json : '{}';
 $show_title = $tutor_title . " - " . $OJ_NAME;
+$tutor_spa = !empty($view_spa);
+$tutor_link_target = $tutor_spa ? ' target="_top"' : '';
 
-// 选择可用的 MathJax 脚本（用于渲染 AI 回答中的 LaTeX 公式）
-$mathjax_src = '';
-if (!isset($OJ_MATHJAX) || $OJ_MATHJAX) {
-    $mathjax_candidates = array(
-        "template/$OJ_TEMPLATE/js/tex-chtml.js",
-        "template/$OJ_TEMPLATE/tex-chtml.js",
-        "template/syzoj/js/tex-chtml.js",
-        "template/bs3/tex-chtml.js",
-    );
-    foreach ($mathjax_candidates as $c) {
-        if (file_exists(__DIR__ . "/../../" . $c)) {
-            $mathjax_src = $OJ_CDN_URL . $path_fix . $c;
-            break;
-        }
-    }
-}
-
-// 选择一个可用的 marked 脚本（用于渲染 AI 返回的 Markdown）
-$marked_src = '';
-$marked_candidates = array(
-    "template/$OJ_TEMPLATE/js/marked.umd.js",
-    "template/syzoj/js/marked.umd.js",
-    "template/bs3/marked.min.js",
-);
-foreach ($marked_candidates as $c) {
-    if (file_exists(__DIR__ . "/../../" . $c)) {
-        $marked_src = $OJ_CDN_URL . $path_fix . $c;
-        break;
-    }
-}
-?>
-<?php
-if (file_exists(__DIR__ . "/../$OJ_TEMPLATE/header.php")) {
-    include("template/$OJ_TEMPLATE/header.php");
-}
-?>
-<style>
+$tutor_css = <<<'CSS'
 .ai-tutor-wrap { max-width: 900px; margin: 0 auto; }
 .ai-tutor-head { margin-bottom: 4px; }
 .ai-tutor-sub { color: #6b7280; margin-top: -4px; }
@@ -92,16 +59,92 @@ if (file_exists(__DIR__ . "/../$OJ_TEMPLATE/header.php")) {
   .ai-tutor-actions { flex-direction: row; }
   .ai-tutor-bubble { max-width: 94%; }
 }
-</style>
+/* 悬浮窗 iframe 内嵌模式（ai_tutor.php?spa）：隐藏模板页头页脚，内容撑满可视区域 */
+html, body { margin: 0; padding: 0; height: 100%; }
+body.ai-tutor-spa { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif; color: #1f2937; background: #fff; overflow: hidden; }
+body.ai-tutor-spa .ai-tutor-wrap { max-width: none; margin: 0; padding: 8px 10px; height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; }
+body.ai-tutor-spa .ai-tutor-head, body.ai-tutor-spa .ai-tutor-sub { display: none; }
+body.ai-tutor-spa .ai-tutor-card { margin-top: 0; border: none; border-radius: 0; padding: 0; background: transparent; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+body.ai-tutor-spa .ai-tutor-ctx { margin-bottom: 8px; padding: 7px 9px; font-size: 13px; flex: 0 0 auto; }
+body.ai-tutor-spa .ai-tutor-notice { margin: 0 0 8px; padding: 8px 10px; font-size: 13px; flex: 0 0 auto; }
+body.ai-tutor-spa .ai-tutor-messages { flex: 1 1 auto; min-height: 80px; max-height: none; overflow-y: auto; }
+body.ai-tutor-spa .ai-tutor-suggest { margin-top: 6px; gap: 6px; flex: 0 0 auto; }
+body.ai-tutor-spa .ai-tutor-suggest button { padding: 4px 10px; font-size: 12px; }
+body.ai-tutor-spa .ai-tutor-input-row { margin-top: 8px; gap: 8px; flex: 0 0 auto; flex-direction: row; align-items: flex-end; }
+body.ai-tutor-spa .ai-tutor-input-row textarea { min-height: 58px; padding: 8px 10px; font-size: 13px; }
+body.ai-tutor-spa .ai-tutor-actions { min-width: 76px; gap: 6px; flex-direction: column; }
+body.ai-tutor-spa .ai-tutor-actions button { padding: 7px 10px; font-size: 13px; }
+body.ai-tutor-spa .ai-tutor-note { margin: 6px 0 0; font-size: 11px; flex: 0 0 auto; }
+CSS;
 
-<div class="padding ai-tutor-wrap">
+// 选择可用的 MathJax 脚本（用于渲染 AI 回答中的 LaTeX 公式）
+$mathjax_src = '';
+if (!isset($OJ_MATHJAX) || $OJ_MATHJAX) {
+    $mathjax_candidates = array(
+        "template/$OJ_TEMPLATE/js/tex-chtml.js",
+        "template/$OJ_TEMPLATE/tex-chtml.js",
+        "template/syzoj/js/tex-chtml.js",
+        "template/bs3/tex-chtml.js",
+    );
+    foreach ($mathjax_candidates as $c) {
+        if (file_exists(__DIR__ . "/../../" . $c)) {
+            $mathjax_src = $OJ_CDN_URL . $path_fix . $c;
+            break;
+        }
+    }
+}
+
+// 选择一个可用的 marked 脚本（用于渲染 AI 返回的 Markdown）
+$marked_src = '';
+$marked_candidates = array(
+    "template/$OJ_TEMPLATE/js/marked.umd.js",
+    "template/syzoj/js/marked.umd.js",
+    "template/bs3/marked.min.js",
+);
+foreach ($marked_candidates as $c) {
+    if (file_exists(__DIR__ . "/../../" . $c)) {
+        $marked_src = $OJ_CDN_URL . $path_fix . $c;
+        break;
+    }
+}
+?>
+<?php if ($tutor_spa): ?>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?php echo htmlspecialchars($show_title); ?></title>
+<style>
+<?php echo $tutor_css; ?>
+</style>
+</head>
+<body class="ai-tutor-spa">
+<?php else: ?>
+<?php
+if (file_exists(__DIR__ . "/../$OJ_TEMPLATE/header.php")) {
+    include("template/$OJ_TEMPLATE/header.php");
+}
+?>
+<style>
+<?php echo $tutor_css; ?>
+</style>
+<?php endif; ?>
+
+<div class="<?php echo $tutor_spa ? 'ai-tutor-wrap' : 'padding ai-tutor-wrap'; ?>">
+    <?php if (!$tutor_spa): ?>
     <h1 class="ui header ai-tutor-head"><?php echo htmlspecialchars($tutor_title); ?></h1>
     <p class="ai-tutor-sub">
         遇到看不懂的题意、想不出思路或代码报错时，可以和 AI 助教逐步讨论；助教会用提示引导你自己找到答案。
     </p>
+    <?php endif; ?>
 
     <?php if (!$tutor_ai_enabled): ?>
-        <div class="ai-tutor-notice">AI 接口未配置（<code>$OJ_AI_API_URL</code>），暂时无法使用 AI 助教。</div>
+        <?php if ($tutor_disabled): ?>
+            <div class="ai-tutor-notice">AI 助教已被管理员关闭，暂时无法使用。</div>
+        <?php else: ?>
+            <div class="ai-tutor-notice">AI 接口未配置（<code>$OJ_AI_API_URL</code>），暂时无法使用 AI 助教。</div>
+        <?php endif; ?>
     <?php elseif (!$tutor_can_ask): ?>
         <div class="ai-tutor-notice">积分不足：当前余额 <?php echo intval($tutor_coin); ?> 积分，每次提问需要 <?php echo intval($tutor_price); ?> 积分。先去做题赚取积分吧。</div>
     <?php endif; ?>
@@ -113,10 +156,10 @@ if (file_exists(__DIR__ . "/../$OJ_TEMPLATE/header.php")) {
         <?php if ($tutor_problem !== null): ?>
             <div class="ai-tutor-ctx">
                 当前题目：
-                <a href="problem.php?id=<?php echo intval($tutor_problem['id']); ?>">
+                <a href="problem.php?id=<?php echo intval($tutor_problem['id']); ?>"<?php echo $tutor_link_target; ?>>
                     <strong>#<?php echo intval($tutor_problem['id']); ?> <?php echo htmlspecialchars($tutor_problem['title']); ?></strong>
                 </a>
-                &nbsp;·&nbsp;<a href="ai_tutor.php">切换为通用提问</a>
+                &nbsp;·&nbsp;<a href="ai_tutor.php<?php echo $tutor_spa ? '?spa' : ''; ?>">切换为通用提问</a>
                 <?php if ($tutor_has_sub): ?>
                     <br>
                     <label>
@@ -131,7 +174,7 @@ if (file_exists(__DIR__ . "/../$OJ_TEMPLATE/header.php")) {
             <div class="ai-tutor-ctx">
                 当前为通用编程答疑模式，没有关联具体题目。
                 <?php if (file_exists("problemset.php")) { ?>
-                    &nbsp;·&nbsp;<a href="problemset.php">去题库选一道题</a>
+                    &nbsp;·&nbsp;<a href="problemset.php"<?php echo $tutor_link_target; ?>>去题库选一道题</a>
                 <?php } ?>
             </div>
         <?php endif; ?>
@@ -178,7 +221,9 @@ window.OJ_AI_TUTOR.mathjax = true;
 </script>
 <script src="<?php echo $OJ_CDN_URL . $path_fix; ?>include/ai-tutor.js"></script>
 <?php
-if (file_exists(__DIR__ . "/../$OJ_TEMPLATE/footer.php")) {
+if ($tutor_spa) {
+    echo "</body></html>";
+} elseif (file_exists(__DIR__ . "/../$OJ_TEMPLATE/footer.php")) {
     include("template/$OJ_TEMPLATE/footer.php");
 }
 ?>

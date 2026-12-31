@@ -1,6 +1,6 @@
 <?php require("admin-header.php");
 require_once("../include/const.inc.php");
-if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']))){
+if (!(isset($_SESSION[$skpre.'_'.'administrator']))){
         exit(1);
 }?>
 <?php if(isset($_POST['do'])){
@@ -92,7 +92,7 @@ if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']))){
         <li><?php echo $MSG_SUBMIT?>
         <form action='rejudge.php' method=post>
                 <input type=input name='rjsid' placeholder="1002">      <input type='hidden' name='do' value='do'>
-                <input type=hidden name="postkey" value="<?php echo htmlentities($_SESSION[$OJ_NAME.'_'.'postkey'], ENT_QUOTES, 'UTF-8')?>">
+                <input type=hidden name="postkey" value="<?php echo htmlentities($_SESSION[$skpre.'_'.'postkey'], ENT_QUOTES, 'UTF-8')?>">
                 <input type=submit value=submit>
         </form>
         <li><?php echo "$MSG_Manual"?>
@@ -119,13 +119,13 @@ if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']))){
 	
 			?>
 		</select>
-                <input type=hidden name="postkey" value="<?php echo htmlentities($_SESSION[$OJ_NAME.'_'.'postkey'], ENT_QUOTES, 'UTF-8')?>">
+                <input type=hidden name="postkey" value="<?php echo htmlentities($_SESSION[$skpre.'_'.'postkey'], ENT_QUOTES, 'UTF-8')?>">
                 <input type=submit value=submit>
         </form>
         <li><?php echo $MSG_CONTEST?>
         <form action='rejudge.php' method=post>
                 <input type=input name='rjcid' placeholder="1003" value='1003' > <input type='hidden' name='do' value='do'>
-                <input type=hidden name="postkey" value="<?php echo htmlentities($_SESSION[$OJ_NAME.'_'.'postkey'], ENT_QUOTES, 'UTF-8')?>">
+                <input type=hidden name="postkey" value="<?php echo htmlentities($_SESSION[$skpre.'_'.'postkey'], ENT_QUOTES, 'UTF-8')?>">
                 <input type=submit value=submit>
         </form>
         <form action='rejudge.php' method=post>
@@ -139,7 +139,7 @@ if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']))){
                 ?>
                 </select>
                 <input type='hidden' name='do' value='do'>
-                <input type=hidden name="postkey" value="<?php echo htmlentities($_SESSION[$OJ_NAME.'_'.'postkey'], ENT_QUOTES, 'UTF-8')?>">
+                <input type=hidden name="postkey" value="<?php echo htmlentities($_SESSION[$skpre.'_'.'postkey'], ENT_QUOTES, 'UTF-8')?>">
                 <input type=submit value=submit>
         </form>
 </div>

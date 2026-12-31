@@ -125,6 +125,116 @@ test.describe('ai tutor', () => {
     await ctx.dispose();
   });
 
+  test('OJ_AI_TUTOR switch hides entries and rejects requests when disabled', async ({ playwright }) => {
+    clearTutorTasks();
+    await withGlobal('$OJ_AI_TUTOR = false;', async () => {
+      const ctx = await newCtx(playwright, 'testuser');
+      const problemBody = await expectPageOk(await ctx.get('/problem.php?id=1000'), 'problem.php disabled');
+      expect(problemBody).not.toContain('ai_tutor.php?pid=1000');
+      // other problem page entries are unaffected
+      expect(problemBody).toContain('problem_solution.php?pid=1000');
+
+      const listBody = await expectPageOk(await ctx.get('/problemset.php'), 'problemset.php disabled');
+      expect(listBody).not.toContain('/ai_tutor.php');
+
+      const pageRes = await ctx.get('/ai_tutor.php?pid=1000');
+      expect(pageRes.status()).toBe(200);
+      const pageBody = await pageRes.text();
+      assertNoPhpError(pageBody, 'ai_tutor.php disabled');
+      expect(pageBody).toContain('AI 助教已被管理员关闭');
+      expect(pageBody).toContain('"canAsk":false');
+
+      const res = await ctx.post('/aiapi/demo.php', {
+        form: { action: 'ai_tutor', message: '关闭后提问', pid: '1000', attach_submission: '0' },
+        failOnStatusCode: false,
+      });
+      const text = (await res.text()).trim();
+      assertNoPhpError(text, 'POST ai_tutor disabled');
+      expect(text).toContain('AI 助教暂未开放');
+      expect(query("SELECT COUNT(1) FROM openai_task_queue WHERE task_type='ai_tutor.php'")).toBe('0');
+      await ctx.dispose();
+    });
+
+    // default: enabled again after global.php is restored
+    const ctx = await newCtx(playwright, 'testuser');
+    const body = await expectPageOk(await ctx.get('/problem.php?id=1000'), 'problem.php enabled');
+    expect(body).toContain('ai_tutor.php?pid=1000');
+    await ctx.dispose();
+  });
+
+  test('ai_tutor.php?spa renders embedded layout without template chrome', async ({ playwright }) => {
+    const ctx = await newCtx(playwright, 'testuser');
+    const res = await ctx.get('/ai_tutor.php?spa&pid=1000');
+    expect(res.status()).toBe(200);
+    const body = await res.text();
+    assertNoPhpError(body, 'ai_tutor.php?spa');
+    expect(body).toContain('<!DOCTYPE html>');
+    expect(body).toContain('class="ai-tutor-spa"');
+    expect(body).toContain('window.OJ_AI_TUTOR');
+    expect(body).toContain('A+B Problem');
+    expect(body).toContain('include/ai-tutor.js');
+    expect(body).toContain('</body></html>');
+    // no template header/footer or page title block in embedded mode
+    expect(body).not.toContain('<h1 class="ui header ai-tutor-head"');
+    expect(body).not.toContain('<p class="ai-tutor-sub"');
+
+    // guests see a lightweight login hint instead of the chat UI
+    const anon = await newCtx(playwright, null);
+    const anonRes = await anon.get('/ai_tutor.php?spa&pid=1000');
+    expect(anonRes.status()).toBe(200);
+    const anonBody = await anonRes.text();
+    assertNoPhpError(anonBody, 'ai_tutor.php?spa guest');
+    expect(anonBody).toContain('请先登录后使用 AI 助教');
+    expect(anonBody).toContain('loginpage.php');
+    expect(anonBody).not.toContain('window.OJ_AI_TUTOR');
+    await ctx.dispose();
+    await anon.dispose();
+  });
+
+  test('problem page opens draggable AI tutor floating window in place', async ({ browser }) => {
+    const context = await browser.newContext({ storageState: storageFor('testuser'), baseURL: BASE_URL });
+    const page = await context.newPage();
+    await page.goto('/problem.php?id=1000');
+    await page.evaluate(() => {
+      try { localStorage.removeItem('hustoj_ai_tutor_float_pos'); } catch (e) {}
+    });
+
+    const trigger = page.locator('a[data-ai-tutor-pid="1000"]').first();
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+
+    // stays on the problem page and opens an in-page floating iframe
+    await expect(page).toHaveURL(/\/problem\.php\?id=1000/);
+    const win = page.locator('#oj-ai-float');
+    await expect(win).toBeVisible();
+    await expect(win.locator('iframe')).toHaveAttribute('src', /ai_tutor\.php\?spa&pid=1000/);
+
+    const frame = page.frameLocator('#oj-ai-float iframe');
+    await expect(frame.locator('#ai-tutor-input')).toBeVisible({ timeout: 15000 });
+    await expect(frame.locator('body')).toContainText('A+B Problem');
+
+    // drag by the title bar
+    const before = await win.boundingBox();
+    const head = await win.locator('.oj-ai-float-head').boundingBox();
+    await page.mouse.move(head.x + 40, head.y + head.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(head.x + 40 - 120, head.y + head.height / 2 - 80, { steps: 6 });
+    await page.mouse.up();
+    const after = await win.boundingBox();
+    expect(Math.abs(after.x - before.x)).toBeGreaterThan(40);
+    expect(Math.abs(after.y - before.y)).toBeGreaterThan(20);
+    expect(after.x).toBeGreaterThanOrEqual(0);
+    expect(after.y).toBeGreaterThanOrEqual(0);
+
+    // close hides the window; reopening keeps the loaded iframe content
+    await win.locator('.oj-ai-float-close').click();
+    await expect(win).toBeHidden();
+    await trigger.click();
+    await expect(win).toBeVisible();
+    await expect(frame.locator('#ai-tutor-input')).toBeVisible();
+    await context.close();
+  });
+
   test('aiapi/ajax.php status matrix', async ({ playwright }) => {
     insertTask(9101, 'testuser', 2, JSON.stringify({ choices: [{ message: { content: '## 提示\n先考虑暴力枚举' } }] }));
     insertTask(9102, 'testuser', 3, '', 'HTTP 500: upstream error');

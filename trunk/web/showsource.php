@@ -33,7 +33,7 @@ $sproblem_id = $row['problem_id'];
 $view_user_id = $suser_id = $row['user_id'];
 $contest_id = intval($row['contest_id']);
 $need_check_using = true;
-if (!(isset($_SESSION[$OJ_NAME . "_source_browser"]) || isset($_SESSION[$OJ_NAME . "_administrator"]))) {
+if (!(isset($_SESSION[$skpre . "_source_browser"]) || isset($_SESSION[$skpre . "_administrator"]))) {
     if ($contest_id > 0) {
         $sql = "select start_time,end_time,private from contest where contest_id=?";
         $result = pdo_query($sql, $contest_id);
@@ -81,7 +81,7 @@ if (!(isset($_SESSION[$OJ_NAME . "_source_browser"]) || isset($_SESSION[$OJ_NAME
 
 
 if (isset($OJ_EXAM_CONTEST_ID)) {
-    if ($contest_id < $OJ_EXAM_CONTEST_ID && !isset($_SESSION[$OJ_NAME . '_' . 'source_browser'])) {
+    if ($contest_id < $OJ_EXAM_CONTEST_ID && !isset($_SESSION[$skpre . '_' . 'source_browser'])) {
         $view_errors = "<center>";
         $view_errors .= "<h3>$MSG_CONTEST_ID : " . $OJ_EXAM_CONTEST_ID . "+ </h3>";
         $view_errors .= "<p> $MSG_SOURCE_NOT_ALLOWED_FOR_EXAM </p>";
@@ -93,23 +93,23 @@ if (isset($OJ_EXAM_CONTEST_ID)) {
     }
 }
 
-if (isset($OJ_AUTO_SHARE) && $OJ_AUTO_SHARE && isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+if (isset($OJ_AUTO_SHARE) && $OJ_AUTO_SHARE && isset($_SESSION[$skpre . '_' . 'user_id'])) {
     $sql = "SELECT 1 FROM solution where 
 			result=4 and problem_id=$sproblem_id and user_id=?";
-    $rrs = pdo_query($sql, $_SESSION[$OJ_NAME . '_' . 'user_id']);
+    $rrs = pdo_query($sql, $_SESSION[$skpre . '_' . 'user_id']);
     if (count($rrs) > 0) $ok = true;
 }
 
 //check whether user has the right of view solutions of this problem
 //echo "checking...";
-if (isset($_SESSION[$OJ_NAME . '_' . 's' . $sproblem_id])) {
+if (isset($_SESSION[$skpre . '_' . 's' . $sproblem_id])) {
     $ok = true;
 //	echo "Yes";
 } else {
     $sql = "select count(1) from privilege where user_id=? and rightstr=?";
-    $count = pdo_query($sql, $_SESSION[$OJ_NAME . '_' . 'user_id'] ?? '', "s" . $sproblem_id);
+    $count = pdo_query($sql, $_SESSION[$skpre . '_' . 'user_id'] ?? '', "s" . $sproblem_id);
     if ($count && $count[0][0] > 0) {
-        $_SESSION[$OJ_NAME . '_' . 's' . $sproblem_id] = true;
+        $_SESSION[$skpre . '_' . 's' . $sproblem_id] = true;
         $ok = true;
     } else {
         //echo "not right";
@@ -117,8 +117,8 @@ if (isset($_SESSION[$OJ_NAME . '_' . 's' . $sproblem_id])) {
 
 }
 $view_source = "No source code available!";
-if (isset($_SESSION[$OJ_NAME . '_' . 'user_id']) && $row && $owner == $_SESSION[$OJ_NAME . '_' . 'user_id']) $ok = true;
-if (isset($_SESSION[$OJ_NAME . '_' . 'source_browser'])) $ok = true;
+if (isset($_SESSION[$skpre . '_' . 'user_id']) && $row && $owner == $_SESSION[$skpre . '_' . 'user_id']) $ok = true;
+if (isset($_SESSION[$skpre . '_' . 'source_browser'])) $ok = true;
 
 $sql = "SELECT `source` FROM `source_code_user` WHERE `solution_id`=?";
 $result = pdo_query($sql, $id);

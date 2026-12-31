@@ -1,7 +1,7 @@
 <?php
 require("admin-header.php");
 
-if (!(isset($_SESSION[$OJ_NAME . '_administrator']) || isset($_SESSION[$OJ_NAME . '_problem_editor']))) {
+if (!(isset($_SESSION[$skpre . '_administrator']) || isset($_SESSION[$skpre . '_problem_editor']))) {
     exit(1);
 }
 require_once("../include/problem_solution.inc.php");
@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             );
             $notice = '题解已保存。';
         } else {
-            $uid = isset($_SESSION[$OJ_NAME . '_user_id']) ? $_SESSION[$OJ_NAME . '_user_id'] : 'admin';
+            $uid = isset($_SESSION[$skpre . '_user_id']) ? $_SESSION[$skpre . '_user_id'] : 'admin';
             $new_id = intval(pdo_query(
                 "INSERT INTO `problem_solution` (`problem_id`,`user_id`,`title`,`content`,`source`,`status`,`create_time`,`update_time`) VALUES (?,?,?,?,'admin',?,NOW(),NOW())",
                 $problem_id, $uid, $title, $content, $status

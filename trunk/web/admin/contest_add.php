@@ -5,7 +5,7 @@
   require_once("../include/const.inc.php");
   require_once("admin-header.php");
    header("Cache-control:private"); 
-if(!(isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'contest_creator']))){
+if(!(isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'contest_creator']))){
     exit(1);
   }
   $langmask = 0;
@@ -59,7 +59,7 @@ if(isset($_POST['startdate'])){
   $description = str_replace("<p>", "", $description); 
   $description = str_replace("</p>", "<br />", $description);
   $description = str_replace(",", "&#44; ", $description);
-  $user_id=$_SESSION[$OJ_NAME.'_'.'user_id'];
+  $user_id=$_SESSION[$skpre.'_'.'user_id'];
  // echo $sql.$title.$starttime.$endtime.$private.$langmask.$description.$password,$user_id;
   $cid = pdo_query($sql,$title,$starttime,$endtime,$private,$langmask,$description,$password,$subnet,$contest_type,$user_id) ;
   echo "Add Contest ".$cid;
@@ -95,9 +95,9 @@ if(isset($_POST['startdate'])){
   pdo_query($sql,"c$cid");
 
   $sql = "INSERT INTO `privilege` (`user_id`,`rightstr`) VALUES(?,?)";
-  pdo_query($sql,$_SESSION[$OJ_NAME.'_'.'user_id'],"m$cid");
+  pdo_query($sql,$_SESSION[$skpre.'_'.'user_id'],"m$cid");
 
-  $_SESSION[$OJ_NAME.'_'."m$cid"] = true;
+  $_SESSION[$skpre.'_'."m$cid"] = true;
   $pieces = explode("\n", trim($_POST['ulist']));
 
   if(count($pieces)>0 && strlen($pieces[0])>0){
@@ -273,9 +273,9 @@ else{
                         <?php
                                 $contests="0";
                                 foreach($_SESSION as $right=>$value){
-                                        if(strpos($right,$OJ_NAME.'_m')===0){
-                                        //      echo "<option>".substr($right,strlen($OJ_NAME."_m"))."[".strpos($right,$OJ_NAME.'_m')."]</option>";
-                                                $contests.=",".substr($right,strlen($OJ_NAME."_m"));
+                                        if(strpos($right,$skpre.'_m')===0){
+                                        //      echo "<option>".substr($right,strlen($skpre."_m"))."[".strpos($right,$skpre.'_m')."]</option>";
+                                                $contests.=",".substr($right,strlen($skpre."_m"));
                                         }
                                 }
                                 $contests=pdo_query("select contest_id,title from contest where contest_id in ($contests)  order by contest_id desc limit 20 ");

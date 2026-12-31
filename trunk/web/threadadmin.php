@@ -16,14 +16,14 @@ if ($_REQUEST['target'] == 'reply') {
     $rid = intval($rid);
     $sql = "UPDATE reply SET status=? WHERE `rid`=?";
 
-    if (!isset($_SESSION[$OJ_NAME . '_' . 'administrator'])) {
+    if (!isset($_SESSION[$skpre . '_' . 'administrator'])) {
         if ($stat != 2) {
             $sql .= " AND ?!=''";
             err_msg("<a href=\"../loginpage.php\">".(isset($MSG_Login)?$MSG_Login:"Please Login First")."</a>");
         } else {
             $sql .= " AND author_id=?";
         }
-        pdo_query($sql, $stat, $rid, $_SESSION[$OJ_NAME . '_' . 'user_id']);
+        pdo_query($sql, $stat, $rid, $_SESSION[$skpre . '_' . 'user_id']);
     } else {
         // echo "$sql";
         pdo_query($sql, $stat, $rid);
@@ -45,13 +45,13 @@ if ($_REQUEST['target'] == 'thread') {
     if ($_REQUEST['action'] == 'resume') $stat = 0;
     if ($_REQUEST['action'] == 'lock') $stat = 1;
     if ($_REQUEST['action'] == 'delete') $stat = 2;
-    if (!isset($_SESSION[$OJ_NAME . '_' . 'user_id']))
+    if (!isset($_SESSION[$skpre . '_' . 'user_id']))
         err_msg("<a href=./loginpage.php>".(isset($MSG_Login)?$MSG_Login:"Please Login First")."</a>");
     if ($toplevel == -1 && $stat == -1)
         err_msg("Wrong action.");
-    if (!isset($_SESSION[$OJ_NAME . '_' . 'administrator'])) {
+    if (!isset($_SESSION[$skpre . '_' . 'administrator'])) {
         $owner = mysql_query_cache("SELECT author_id FROM topic WHERE tid=?", $tid);
-        if (empty($owner) || $_SESSION[$OJ_NAME . '_' . 'user_id'] != $owner[0]['author_id'])
+        if (empty($owner) || $_SESSION[$skpre . '_' . 'user_id'] != $owner[0]['author_id'])
             err_msg("Permission denied.");
     }
     $tid = intval($tid);

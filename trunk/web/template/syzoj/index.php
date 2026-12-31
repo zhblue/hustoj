@@ -144,7 +144,7 @@ $view_month_rank=mysql_query_cache("select user_id,nick,count(distinct(problem_i
                         // 未解之谜
 		$noip_problems=array_merge(...mysql_query_cache("select problem_id from contest c left join contest_problem cp on start_time<'$now' and end_time>'$now' and  (c.title like ? or (c.contest_type & 20) >0) and c.contest_id=cp.contest_id","%$OJ_NOIP_KEYWORD%"));
 		$noip_problems=array_unique($noip_problems);
-                         if(isset($_SESSION[$OJ_NAME."_user_id"])) $user_id=$_SESSION[$OJ_NAME."_user_id"]; else $user_id='guest';
+                         if(isset($_SESSION[$skpre."_user_id"])) $user_id=$_SESSION[$skpre."_user_id"]; else $user_id='guest';
                         $sql_problems = "select p.problem_id,title,max_in_date from (select problem_id,min(result) best,max(in_date) max_in_date from solution
                                 where user_id=? and result>=4 and problem_id>0 group by problem_id ) s inner join problem p on s.problem_id=p.problem_id
                              where s.best>4 order by max_in_date desc  LIMIT 5";

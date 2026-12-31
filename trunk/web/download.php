@@ -46,9 +46,9 @@ function dl_fail($msg)
 
 function dl_privileged()
 {
-    global $OJ_NAME, $_SESSION;
+    global $OJ_NAME, $skpre, $_SESSION;
     foreach (array('administrator', 'problem_editor', 'contest_creator', 'problem_verifiter') as $right) {
-        if (isset($_SESSION[$OJ_NAME . '_' . $right])) return true;
+        if (isset($_SESSION[$skpre . '_' . $right])) return true;
     }
     return false;
 }
@@ -60,7 +60,7 @@ function dl_privileged()
  */
 function dl_can_view_problem($pid)
 {
-    global $OJ_NAME, $_SESSION, $OJ_FREE_PRACTICE, $OJ_SAMPLE_ZIP_LOCK_NOIP, $ip;
+    global $OJ_NAME, $skpre, $_SESSION, $OJ_FREE_PRACTICE, $OJ_SAMPLE_ZIP_LOCK_NOIP, $ip;
 
     if (dl_privileged()) return true;
 
@@ -100,8 +100,8 @@ function dl_can_view_problem($pid)
 
         // 私有比赛（private=1 密码/邀请，3 可注册）必须持有本场比赛的会话
         if (intval($c['private']) != 0
-            && !isset($_SESSION[$OJ_NAME . '_c' . $cid])
-            && !isset($_SESSION[$OJ_NAME . '_m' . $cid])) {
+            && !isset($_SESSION[$skpre . '_c' . $cid])
+            && !isset($_SESSION[$skpre . '_m' . $cid])) {
             continue;
         }
 
@@ -164,7 +164,7 @@ $sample_pid = intval($_GET['id'] ?? 0);
 if ($sample_pid > 0) {
     if (!$OJ_SAMPLE_ZIP) dl_fail("Download Disabled!");
 
-    if ($OJ_SAMPLE_ZIP_LOGIN && empty($_SESSION[$OJ_NAME . '_user_id'])) {
+    if ($OJ_SAMPLE_ZIP_LOGIN && empty($_SESSION[$skpre . '_user_id'])) {
         dl_fail("Please login first.");
     }
 
@@ -201,7 +201,7 @@ if ($sid <= 0) dl_fail("Invalid request.");
 
 if ((!isset($OJ_DOWNLOAD)) || !$OJ_DOWNLOAD) dl_fail("Download Disabled!");
 
-if (empty($_SESSION[$OJ_NAME . '_user_id'])) dl_fail("Please login first.");
+if (empty($_SESSION[$skpre . '_user_id'])) dl_fail("Please login first.");
 
 if (!isset($coin) || intval($coin) <= 0) {
     dl_fail("<h2> $MSG_NO_COIN </h2>");
@@ -223,8 +223,8 @@ $pid = intval($row['problem_id']);
 $cid = intval($row['contest_id']);
 $uid = $row['user_id'];
 
-if (!(isset($_SESSION[$OJ_NAME . '_user_id']) && $uid === $_SESSION[$OJ_NAME . '_user_id'])
-    && !isset($_SESSION[$OJ_NAME . '_administrator'])) {
+if (!(isset($_SESSION[$skpre . '_user_id']) && $uid === $_SESSION[$skpre . '_user_id'])
+    && !isset($_SESSION[$skpre . '_administrator'])) {
     dl_fail("not your submission");
 }
 

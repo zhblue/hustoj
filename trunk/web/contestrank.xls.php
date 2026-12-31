@@ -194,10 +194,10 @@ if ($start_time > time()) {
     exit(0);
 }
 $noip = (time() < $end_time) && (stripos($title, $OJ_NOIP_KEYWORD) !== false);
-if (isset($_SESSION[$OJ_NAME . '_' . "administrator"]) ||
-    isset($_SESSION[$OJ_NAME . '_' . "m$cid"]) ||
-    isset($_SESSION[$OJ_NAME . '_' . "source_browser"]) ||
-    isset($_SESSION[$OJ_NAME . '_' . "contest_creator"])
+if (isset($_SESSION[$skpre . '_' . "administrator"]) ||
+    isset($_SESSION[$skpre . '_' . "m$cid"]) ||
+    isset($_SESSION[$skpre . '_' . "source_browser"]) ||
+    isset($_SESSION[$skpre . '_' . "contest_creator"])
 ) {
     $noip = false;
 } else if ($noip || contest_locked($cid, 20)) {
@@ -250,7 +250,7 @@ foreach ($result as $row) {
         $user_name = $n_user;
     }
 
-    if (time() < $end_time + $OJ_RANK_LOCK_DELAY && $lock < strtotime($row['in_date']) && !isset($_SESSION[$OJ_NAME . '_' . 'administrator']))
+    if (time() < $end_time + $OJ_RANK_LOCK_DELAY && $lock < strtotime($row['in_date']) && !isset($_SESSION[$skpre . '_' . 'administrator']))
         $U[$user_cnt]->Add($row['num'], strtotime($row['in_date']) - $start_time, 0, $mark_base, $mark_per_problem, $mark_per_punish);
     else
         $U[$user_cnt]->Add($row['num'], strtotime($row['in_date']) - $start_time, intval($row['result']), $mark_base, $mark_per_problem, $mark_per_punish);

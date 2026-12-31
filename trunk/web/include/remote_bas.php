@@ -212,9 +212,9 @@ if(time()-fileatime($remote_cookie.".sub")>$remote_delay){
 	touch($remote_cookie.".sub");
 	do_submit($remote_site,$remote_user,$remote_pass);	
 }
-if(isset($_SESSION[$OJ_NAME.'_refer'])){
-	header("location:".$_SESSION[$OJ_NAME.'_refer']);
-	unset($_SESSION[$OJ_NAME.'_refer']);
+if(isset($_SESSION[$skpre.'_refer'])){
+	header("location:".$_SESSION[$skpre.'_refer']);
+	unset($_SESSION[$skpre.'_refer']);
 }
 if(time()-fileatime(__FILE__)>$remote_delay){
 	touch(__FILE__);

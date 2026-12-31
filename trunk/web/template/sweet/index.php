@@ -14,7 +14,7 @@ if(isset($OJ_NEED_LOGIN)&&$OJ_NEED_LOGIN&&(
         $url!='lostpassword.php'&&
         $url!='lostpassword2.php'&&
         $url!='registerpage.php'
-    ) && !isset($_SESSION[$OJ_NAME.'_'.'user_id'])){
+    ) && !isset($_SESSION[$skpre.'_'.'user_id'])){
 
     header("location:".$path_fix."loginpage.php");
     exit();
@@ -115,14 +115,14 @@ if($OJ_ONLINE){
             <div class="btns_wp scale_box">
 
                 <?php
-                if (!isset($_SESSION[$OJ_NAME.'_'.'user_id'])){?>
+                if (!isset($_SESSION[$skpre.'_'.'user_id'])){?>
 
                     <a class="btn_download JS-btn-download" href='<?php echo $path_fix?>loginpage.php'>登录</a>
 
                 <?php }?>
 
                 <?php
-                if (isset($_SESSION[$OJ_NAME.'_'.'user_id'])){?>
+                if (isset($_SESSION[$skpre.'_'.'user_id'])){?>
 
                     <a class="btn_download JS-btn-download" href='<?php echo $path_fix?>problemset.php'>练习</a>
 

@@ -13,7 +13,7 @@ curl -fsSL http://dl.hustoj.com/install.sh | bash
 --
 **[FAQ常见问答](http://hustoj.com)**
 
-**[咨询小张AI](https://yuanqi.tencent.com/agent/jADpOEWqLvTv)**
+**[使用 WorkBuddy 安装部署与二次开发 HUSTOJ](docs/WorkBuddy.md)**
 
 
 ## 目录
@@ -74,6 +74,8 @@ curl -fsSL http://dl.hustoj.com/install.sh | bash
 [修复](#修复)
 	
 [二次开发](https://github.com/zhblue/hustoj/blob/master/wiki/SecondaryDevelopment.md)
+
+[使用 WorkBuddy 部署与开发](docs/WorkBuddy.md)
 
 </details>
 

@@ -96,6 +96,13 @@ do {
 
         echo "[CRON] 开始处理任务 #{$task['id']} ...\n";
 
+        // AI助教关闭时，直接结束队列中残留的助教任务（不调用 AI、不扣积分）
+        if ($task['task_type'] === 'ai_tutor.php' && isset($OJ_AI_TUTOR) && !$OJ_AI_TUTOR) {
+            pdo_query("UPDATE openai_task_queue SET status=3, error_message=? WHERE id=? AND status=1", 'AI 助教暂未开放', $task['id']);
+            echo "[CRON] AI助教已关闭，跳过任务 #{$task['id']}。\n";
+            continue;
+        }
+
         // 初始化 cURL
         $ch = curl_init();
         $timeout = $timeout ?? 600;

@@ -21,7 +21,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
         <div class="jumbotron">
             <?php
                 if ($ok==true){
-                if($view_user_id!=$_SESSION[$OJ_NAME.'_'.'user_id'])
+                if($view_user_id!=$_SESSION[$skpre.'_'.'user_id'])
                 echo "<a href='mail.php?to_user=".htmlentities($view_user_id,ENT_QUOTES,"UTF-8")."&title=$MSG_SUBMIT $id'>Mail the author</a>";
                 $brush=strtolower($language_name[$slanguage]);
                 if ($brush=='pascal') $brush='delphi';

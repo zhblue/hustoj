@@ -85,8 +85,8 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                     class="mdui-btn mdui-ripple mdui-color-blue-600">统计</a>
                 <a href="suspect_list.php?cid=<?php echo $view_cid?>"
                     class="mdui-btn mdui-ripple mdui-color-purple">IP验证</a>
-                <?php if(  isset($_SESSION[$OJ_NAME.'_'.'administrator'])
-                        || isset($_SESSION[$OJ_NAME.'_'.'contest_creator'])) { ?>
+                <?php if(  isset($_SESSION[$skpre.'_'.'administrator'])
+                        || isset($_SESSION[$skpre.'_'.'contest_creator'])) { ?>
                     <a href="user_set_ip.php?cid=<?php echo $view_cid?>"
                         class="mdui-btn mdui-ripple mdui-color-red">指定登录IP</a>
                     <a target="_blank" href="../../admin/contest_edit.php?cid=<?php echo $view_cid?>"

@@ -1,7 +1,7 @@
 <?php 
   require_once("../include/db_info.inc.php");
   require_once("admin-header.php");
-  if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'.'contest_creator']) || isset($_SESSION[$OJ_NAME.'_'.'problem_editor']))) {
+  if (!(isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'.'contest_creator']) || isset($_SESSION[$skpre.'_'.'problem_editor']))) {
     echo "<a href='../loginpage.php'> $MSG_Login </a>";
     exit(1);
   }
@@ -48,7 +48,7 @@
           <input class="input input-mini" type=number min="0.001" max="300" step="0.001" name=time_limit size=20 value=1> sec
           <?php echo $MSG_Memory_Limit?>
           <input class="input input-mini" type=number min="1" max="2048" step="1" name=memory_limit size=20 value=128> MiB<br><br>
-          <?php if (isset($_SESSION[$OJ_NAME."_"."administrator"]) || isset($_SESSION[$OJ_NAME."_"."problem_editor"])) { ?>
+          <?php if (isset($_SESSION[$skpre."_"."administrator"]) || isset($_SESSION[$skpre."_"."problem_editor"])) { ?>
           <?php echo "$MSG_COIN"?>
           <input class="input input-mini" type=number min="0" max="9999" step="1" name=coin size=20 value=1> <br><br>
           <?php } ?>

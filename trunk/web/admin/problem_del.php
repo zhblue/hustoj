@@ -3,7 +3,7 @@
 ini_set("display_errors","Off");
 require_once("../include/check_get_key.php");
 $pid=intval($_GET['id']);
-if(!(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'."p".$pid]) )){
+if(!(isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'."p".$pid]) )){
   exit(1);
 }
 

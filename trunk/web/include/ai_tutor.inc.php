@@ -21,11 +21,11 @@ if (!function_exists('ai_tutor_problem_visible')) {
         $pid = intval($pid);
         if ($pid <= 0) return false;
 
-        global $OJ_NAME;
-        $is_admin = isset($_SESSION[$OJ_NAME . '_administrator'])
-            || isset($_SESSION[$OJ_NAME . '_problem_verifiter'])
-            || isset($_SESSION[$OJ_NAME . '_contest_creator'])
-            || isset($_SESSION[$OJ_NAME . '_problem_editor']);
+        global $OJ_NAME, $skpre;
+        $is_admin = isset($_SESSION[$skpre . '_administrator'])
+            || isset($_SESSION[$skpre . '_problem_verifiter'])
+            || isset($_SESSION[$skpre . '_contest_creator'])
+            || isset($_SESSION[$skpre . '_problem_editor']);
 
         if ($is_admin) {
             $rows = pdo_query("SELECT problem_id, title FROM problem WHERE problem_id=?", $pid);

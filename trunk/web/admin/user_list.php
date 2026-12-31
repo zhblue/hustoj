@@ -1,7 +1,7 @@
 <?php
 require("admin-header.php");
 require_once("../include/set_get_key.php");
-if(!(isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'password_setter']))){
+if(!(isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'password_setter']))){
   exit(1);
 }
 if(isset($OJ_LANG)){
@@ -112,15 +112,15 @@ if(isset($_GET['keyword']) && $_GET['keyword']!=""){
         echo "<td fd='coin_spent' user_id='".$row['user_id']."'>".intval($row['coin_spent'])."</td>";
         echo "<td>".intval($row['coin_earned']+$row['coin_bonus']-$row['coin_spent'])."</td>";
         echo "<td>".($row['defunct']=="N"?"<span class=green >$MSG_NORMAL</span>":"<span class=red>$MSG_DELETED</span>")."</td>";
-      if(isset($_SESSION[$OJ_NAME.'_'.'administrator']) && $row['user_id']!=$_SESSION[$OJ_NAME."_user_id"]){
-        echo "<td><a href=user_df_change.php?cid=".$row['user_id']."&getkey=".htmlentities($_SESSION[$OJ_NAME.'_'.'getkey'], ENT_QUOTES, 'UTF-8').">".
+      if(isset($_SESSION[$skpre.'_'.'administrator']) && $row['user_id']!=$_SESSION[$skpre."_user_id"]){
+        echo "<td><a href=user_df_change.php?cid=".$row['user_id']."&getkey=".htmlentities($_SESSION[$skpre.'_'.'getkey'], ENT_QUOTES, 'UTF-8').">".
            ($row['defunct']=="N"?"<span class='label label-danger' title='$MSG_CLICK_TO_DELETE'>$MSG_CLICK_TO_DELETE</span>":"<span class='label label-success' title='$MSG_CLICK_TO_RECOVER'>$MSG_CLICK_TO_RECOVER</span>")
             ."</a></td>";
       }else{
       	   echo "<td>&nbsp;</td>";
       }
-        echo "<td><a class='label label-warning' href=changepass.php?uid=".$row['user_id']."&getkey=".htmlentities($_SESSION[$OJ_NAME.'_'.'getkey'], ENT_QUOTES, 'UTF-8').">".$MSG_RESET."</a></td>";
-        echo "<td><a class='label label-success' href=privilege_add.php?uid=".$row['user_id']."&getkey=".htmlentities($_SESSION[$OJ_NAME.'_'.'getkey'], ENT_QUOTES, 'UTF-8').">".$MSG_ADD."</a></td>";
+        echo "<td><a class='label label-warning' href=changepass.php?uid=".$row['user_id']."&getkey=".htmlentities($_SESSION[$skpre.'_'.'getkey'], ENT_QUOTES, 'UTF-8').">".$MSG_RESET."</a></td>";
+        echo "<td><a class='label label-success' href=privilege_add.php?uid=".$row['user_id']."&getkey=".htmlentities($_SESSION[$skpre.'_'.'getkey'], ENT_QUOTES, 'UTF-8').">".$MSG_ADD."</a></td>";
       echo "</tr>";
     } ?>
   </table>

@@ -2,7 +2,7 @@
 @session_start ();
 require_once ("../include/db_info.inc.php");
 
-if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'.'problem_importer']))) {
+if (!(isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'.'problem_importer']))) {
   echo "<meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">";
   echo "<a href='../loginpage.php'>Please Login First!</a>";
   exit ( 1 );
@@ -245,8 +245,8 @@ else {
     }else{
 	    $downPath=$xmlPath;
     }
-    $_SESSION[$OJ_NAME."_last_file"]=$downPath;
-    $_SESSION[$OJ_NAME."_".$downPath]=0;
+    $_SESSION[$skpre."_last_file"]=$downPath;
+    $_SESSION[$skpre."_".$downPath]=0;
    $xmlHandle = fopen($xmlPath, 'w');
    write_xml($xmlHandle, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
    write_xml($xmlHandle,"<!DOCTYPE fps PUBLIC"); 
@@ -342,11 +342,11 @@ else {
 	  //	 $content=ob_get_clean();
 	  //	 fwrite($xmlHandle, $content );
 	$c++;
-	$_SESSION[$OJ_NAME."_".$downPath]=intval($c*90/$total);
+	$_SESSION[$skpre."_".$downPath]=intval($c*90/$total);
    }
 
   write_xml($xmlHandle,"</fps>");
-	$_SESSION[$OJ_NAME."_".$downPath]=90;
+	$_SESSION[$skpre."_".$downPath]=90;
 }
 	 fclose($xmlHandle);
     if(isset($_POST['zip'])){
@@ -355,11 +355,11 @@ else {
 	    if ($zip->open($zipPath, ZipArchive::CREATE) === TRUE) {
 		$zip->addFile($xmlPath, 'problem.xml');
 		$zip->close();
-		$_SESSION[$OJ_NAME."_".$downPath]=100;
+		$_SESSION[$skpre."_".$downPath]=100;
 		unlink($xmlPath);
 		// 发送ZIP文件
 		header("Content-Type: application/zip");
-		header("Content-Disposition: attachment; filename=export_".$_SESSION[$OJ_NAME.'_'.'user_id']."_".$filename."_".date('YmdHis').".zip");
+		header("Content-Disposition: attachment; filename=export_".$_SESSION[$skpre.'_'.'user_id']."_".$filename."_".date('YmdHis').".zip");
 		header("Content-Length: " . filesize($zipPath));
 		if (ob_get_level() > 0) {
 		    ob_clean();
@@ -375,9 +375,9 @@ else {
 		die("无法创建压缩文件");
 	    }
     }else{
-		$_SESSION[$OJ_NAME."_".$downPath]=100;
+		$_SESSION[$skpre."_".$downPath]=100;
 		header("Content-Type: text/xml");
-		header("Content-Disposition: attachment; filename=export_".$_SESSION[$OJ_NAME.'_'.'user_id']."_".$filename."_".date('YmdHis').".xml");
+		header("Content-Disposition: attachment; filename=export_".$_SESSION[$skpre.'_'.'user_id']."_".$filename."_".date('YmdHis').".xml");
 		header("Content-Length: " . filesize($xmlPath));
 		if (ob_get_level() > 0) {
 		    ob_clean();

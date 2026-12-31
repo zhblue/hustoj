@@ -5,14 +5,14 @@ require_once("../include/db_info.inc.php");
 require_once("../include/const.inc.php");
 
 // 权限校验
-if(!(isset($_SESSION[$OJ_NAME.'_administrator'])||isset($_SESSION[$OJ_NAME.'_problem_editor'])||isset($_SESSION[$OJ_NAME.'_contest_creator'])||isset($_SESSION[$OJ_NAME.'_tag_adder']))){
+if(!(isset($_SESSION[$skpre.'_administrator'])||isset($_SESSION[$skpre.'_problem_editor'])||isset($_SESSION[$skpre.'_contest_creator'])||isset($_SESSION[$skpre.'_tag_adder']))){
   echo "<a href='../loginpage.php'>Please Login First!</a>";
   exit(1);
 }
 if(isset($_GET['id'])){
     $id=intval($_GET['id']);
-	if(isset($_SESSION[$OJ_NAME.'_user_id'])){
-		$user_id=$_SESSION[$OJ_NAME.'_user_id'];
+	if(isset($_SESSION[$skpre.'_user_id'])){
+		$user_id=$_SESSION[$skpre.'_user_id'];
 
 		$sql="select * from openai_task_queue where id=?";
 		$tasks=pdo_query($sql,$id);

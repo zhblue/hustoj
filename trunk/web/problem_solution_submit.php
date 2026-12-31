@@ -3,11 +3,11 @@
 require_once('include/init.php');
 require_once('include/problem_solution.inc.php');
 
-if (!isset($_SESSION[$OJ_NAME . '_user_id'])) {
+if (!isset($_SESSION[$skpre . '_user_id'])) {
     header("location:loginpage.php");
     exit(0);
 }
-$user_id = $_SESSION[$OJ_NAME . '_user_id'];
+$user_id = $_SESSION[$skpre . '_user_id'];
 
 $view_user_id = $user_id;
 $view_error = '';

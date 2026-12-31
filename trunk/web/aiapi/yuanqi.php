@@ -8,7 +8,7 @@ require_once("../include/my_func.inc.php");
 $url = 'https://yuanqi.tencent.com/openapi/v1/agent/chat/completions';   // 设置请求的URL
 $apiKey = "配置你的腾讯元器智能体Token";             //配置你的腾讯元器智能体Token
 $http_referer =basename(parse_url( $_SERVER['HTTP_REFERER'])['path']);
-if((isset($_SESSION[$OJ_NAME.'_administrator'])|| isset($_SESSION[$OJ_NAME.'_problem_editor']) ) ){
+if((isset($_SESSION[$skpre.'_administrator'])|| isset($_SESSION[$skpre.'_problem_editor']) ) ){
 	    $role="带出过多名信奥赛金牌选手的资深教练";
 		$keyword="信奥教学";
 		if( basename($http_referer)=="news_add_page.php"){
@@ -177,7 +177,7 @@ if( basename($http_referer)=="reinfo.php" ||  basename($http_referer)=="ceinfo.p
 		$table="compileinfo";
 	}
 
-	if(isset($_SESSION[$OJ_NAME."_source_browser"])){
+	if(isset($_SESSION[$skpre."_source_browser"])){
 		$code_suggestion="分析我可能薄弱的知识点，问我一个提示性的相关问题。";
 	}else{
 		$code_suggestion="不要直接给出完整代码,只给出问题原因,让我自己学习修改。分析我可能薄弱的知识点，问我一个提示性的相关问题，最后说一句鼓励或安慰的话，卖个萌。";
@@ -189,7 +189,7 @@ if( basename($http_referer)=="reinfo.php" ||  basename($http_referer)=="ceinfo.p
 	$user_id=$solution[0];
 	$problem_id=$solution[1];
 
-	if(!(isset($_SESSION[$OJ_NAME."_source_browser"])|| $user_id==$_SESSION[$OJ_NAME."_user_id"] )){
+	if(!(isset($_SESSION[$skpre."_source_browser"])|| $user_id==$_SESSION[$skpre."_user_id"] )){
 		echo "非法参数";
 		exit();
 	}

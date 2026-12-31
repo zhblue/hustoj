@@ -91,7 +91,7 @@ if(file_exists($solution_file)){
               echo "<a id='submit'  class=\"small ui primary button\" href=\"submitpage.php?id=$id\">$MSG_SUBMIT</a>";
               echo "<a class=\"small ui positive button\" href=\"status.php?problem_id=$id\">$MSG_SUBMIT_RECORD</a>";
               echo "<a class=\"small ui orange button\" href=\"problemstatus.php?id=$id\">$MSG_STATISTICS</a>";
-              if (isset($OJ_AI_API_URL) && $OJ_AI_API_URL && empty($OJ_ON_SITE_CONTEST_ID)) echo "<a class=\"small ui teal button\" href=\"ai_tutor.php?pid=$id\">".(isset($MSG_AI_TUTOR)?$MSG_AI_TUTOR:'AI助教')."</a>";
+              if (isset($OJ_AI_API_URL) && $OJ_AI_API_URL && (!isset($OJ_AI_TUTOR) || $OJ_AI_TUTOR) && empty($OJ_ON_SITE_CONTEST_ID)) echo "<a class=\"small ui teal button ai-tutor-float-trigger\" href=\"ai_tutor.php?pid=$id\" data-ai-tutor-pid=\"$id\">".(isset($MSG_AI_TUTOR)?$MSG_AI_TUTOR:'AI助教')."</a>";
               if (empty($OJ_ON_SITE_CONTEST_ID)) echo "<a class=\"small ui blue button\" href=\"problem_solution.php?pid=$id\">".(isset($MSG_PROBLEM_SOLUTION)?$MSG_PROBLEM_SOLUTION:'题解')."</a>";
               if($OJ_BBS)echo "<a class=\"small ui red button\" href=\"discuss.php?pid=$id\">$MSG_BBS</a>";
             }else{
@@ -100,7 +100,7 @@ if(file_exists($solution_file)){
                       echo "<a id='submit'  class=\"small ui primary button\" href=\"submitpage.php?id=$id\">$MSG_SUBMIT</a>";
               else
                       echo "<a id='submit'  class=\"small ui primary button\" href=\"submitpage.php?cid=$cid&pid=$pid&langmask=$langmask\">$MSG_SUBMIT</a>";
-              if(isset($_SESSION[$OJ_NAME.'_'.'source_browser'])||isset($_SESSION[$OJ_NAME.'_'.'administrator'])){
+              if(isset($_SESSION[$skpre.'_'.'source_browser'])||isset($_SESSION[$skpre.'_'.'administrator'])){
                    echo "<a class=\"small ui positive button\" href=\"status.php?problem_id=$id\">$MSG_GLOBAL$MSG_SUBMIT_RECORD</a>";
               }
 
@@ -113,13 +113,13 @@ if(file_exists($solution_file)){
       </div>
      
       <?php
-        if ( isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'."p".$row['problem_id']])  ) {  //only  the original editor can edit this  problem
+        if ( isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'."p".$row['problem_id']])  ) {  //only  the original editor can edit this  problem
         
         require_once("include/set_get_key.php");
       ?>
       
         <div class="ui buttons right floated">
-            <a class="small ui button" href="admin/problem_edit.php?id=<?php echo $id?>&getkey=<?php echo htmlentities($_SESSION[$OJ_NAME.'_'.'getkey'])?>"><?php echo $MSG_EDIT.$MSG_PROBLEM?></a>
+            <a class="small ui button" href="admin/problem_edit.php?id=<?php echo $id?>&getkey=<?php echo htmlentities($_SESSION[$skpre.'_'.'getkey'])?>"><?php echo $MSG_EDIT.$MSG_PROBLEM?></a>
             <a class="small ui button" href='javascript:phpfm(<?php echo $row['problem_id'];?>)'><?php echo $MSG_TEST_DATA?></a>
         </div>
       <?php }?>
@@ -127,8 +127,8 @@ if(file_exists($solution_file)){
 
 <?php
   if (
-    !isset($_SESSION[$OJ_NAME . '_' . 'administrator']) &&
-    !isset($_SESSION[$OJ_NAME . '_' . 'contest_creator']) && $OJ_AINO
+    !isset($_SESSION[$skpre . '_' . 'administrator']) &&
+    !isset($_SESSION[$skpre . '_' . 'contest_creator']) && $OJ_AINO
   ) {
 ?>
 <textarea id="hiddenCopy" style="position:absolute; left:-9999px; top:-9999px;"></textarea>
@@ -252,7 +252,7 @@ if(file_exists($solution_file)){
               echo "<a id='submit'  class=\"small ui primary button\" href=\"submitpage.php?id=$id\">$MSG_SUBMIT</a>";
               echo "<a class=\"small ui positive button\" href=\"status.php?problem_id=$id\">$MSG_SUBMIT_RECORD</a>";
               echo "<a class=\"small ui orange button\" href=\"problemstatus.php?id=$id\">$MSG_STATISTICS</a>";
-              if (isset($OJ_AI_API_URL) && $OJ_AI_API_URL && empty($OJ_ON_SITE_CONTEST_ID)) echo "<a class=\"small ui teal button\" href=\"ai_tutor.php?pid=$id\">".(isset($MSG_AI_TUTOR)?$MSG_AI_TUTOR:'AI助教')."</a>";
+              if (isset($OJ_AI_API_URL) && $OJ_AI_API_URL && (!isset($OJ_AI_TUTOR) || $OJ_AI_TUTOR) && empty($OJ_ON_SITE_CONTEST_ID)) echo "<a class=\"small ui teal button ai-tutor-float-trigger\" href=\"ai_tutor.php?pid=$id\" data-ai-tutor-pid=\"$id\">".(isset($MSG_AI_TUTOR)?$MSG_AI_TUTOR:'AI助教')."</a>";
               if (empty($OJ_ON_SITE_CONTEST_ID)) echo "<a class=\"small ui blue button\" href=\"problem_solution.php?pid=$id\">".(isset($MSG_PROBLEM_SOLUTION)?$MSG_PROBLEM_SOLUTION:'题解')."</a>";
 	      if($OJ_BBS)echo "<a class=\"small ui red button\" href=\"discuss.php?pid=$id\">$MSG_BBS</a>";
             }else{
@@ -346,6 +346,7 @@ window.OJ_COPY_MSG = {
 };
 </script>
 <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/code-copy.js"></script>
+<script src="<?php echo $OJ_CDN_URL.$path_fix?>include/ai-tutor-float.js"></script>
 <?php if (isset($OJ_MATHJAX)&&$OJ_MATHJAX){?>
     <!--以下为了加载公式的使用而既加入-->
 <script>

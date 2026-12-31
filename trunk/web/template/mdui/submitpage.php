@@ -150,7 +150,7 @@ window.OJ_SUBMIT = {
   vcodeSelector: <?php echo $OJ_VCODE ? json_encode('#vcode-input') : "''"; ?>,
   vcodeMsg: <?php echo json_encode('请输入验证码！', JSON_UNESCAPED_UNICODE); ?>,
   alertStyle: "mdui",
-  longLoginRefresh: <?php echo (isset($OJ_LONG_LOGIN) && $OJ_LONG_LOGIN && isset($_COOKIE[$OJ_NAME."_user"]) && isset($_COOKIE[$OJ_NAME."_check"])) ? 'true' : 'false'; ?>,
+  longLoginRefresh: <?php echo (isset($OJ_LONG_LOGIN) && $OJ_LONG_LOGIN && isset($_COOKIE[$skpre."_user"]) && isset($_COOKIE[$skpre."_check"])) ? 'true' : 'false'; ?>,
   minSourceLen: 5,
   shortSourceMsg: <?php echo json_encode('这么短的代码能行吗？', JSON_UNESCAPED_UNICODE); ?>,
   spinner: "#spinner",

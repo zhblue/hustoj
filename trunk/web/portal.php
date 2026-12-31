@@ -5,14 +5,14 @@ require_once('include/const.inc.php');   // 导入需要的一些可选常量
 require_once('include/my_func.inc.php'); // 导入自定义的一些可选函数
 require_once('include/curl.php'); // 导入与爬虫有关的一些可选函数
 $now = date('Y-m-d H:i', time());
-if (isset($_SESSION[$OJ_NAME . '_user_id'])) {  //如果用户已经登录
-    $user_id = $_SESSION[$OJ_NAME . '_user_id'];
+if (isset($_SESSION[$skpre . '_user_id'])) {  //如果用户已经登录
+    $user_id = $_SESSION[$skpre . '_user_id'];
     $show_title = $MSG_TODO . " - " . $OJ_NAME;
     $sub_arr = array(); //已经提交的题目号
     $acc_arr = array(); //已经通过的题目号
-    if (isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+    if (isset($_SESSION[$skpre . '_' . 'user_id'])) {
         $sql = "SELECT problem_id, MIN(result) AS result FROM solution WHERE user_id=? and result>=4 GROUP BY problem_id ";
-        $result = pdo_query($sql, $_SESSION[$OJ_NAME . '_' . 'user_id']);
+        $result = pdo_query($sql, $_SESSION[$skpre . '_' . 'user_id']);
         foreach ($result as $row) {
             $sub_arr[$row['problem_id']] = true;
             if ($row['result'] == 4) $acc_arr[$row['problem_id']] = true;
@@ -74,14 +74,14 @@ foreach ($result as $row) {
 }
 $mycontests = $wheremy = "";
 
-if (isset($_SESSION[$OJ_NAME . '_user_id'])) {
+if (isset($_SESSION[$skpre . '_user_id'])) {
     $sql = "select distinct contest_id from solution where contest_id>0 and user_id=?";
-    $result = pdo_query($sql, $_SESSION[$OJ_NAME . '_user_id']);  //有提交记录的比赛
+    $result = pdo_query($sql, $_SESSION[$skpre . '_user_id']);  //有提交记录的比赛
     foreach ($result as $row) {
         $mycontests .= "," . $row[0];
     }
-    $len = mb_strlen($OJ_NAME . '_');
-    $user_id = $_SESSION[$OJ_NAME . '_' . 'user_id'];
+    $len = mb_strlen($skpre . '_');
+    $user_id = $_SESSION[$skpre . '_' . 'user_id'];
     if (!empty($user_id)) {
         // 已登录的
         $sql = "SELECT * FROM `privilege` WHERE `user_id`=?";
@@ -89,16 +89,16 @@ if (isset($_SESSION[$OJ_NAME . '_user_id'])) {
         // 刷新各种权限
         foreach ($result as $row) {
             if (isset($row['valuestr'])) {
-                $_SESSION[$OJ_NAME . '_' . $row['rightstr']] = $row['valuestr'];
+                $_SESSION[$skpre . '_' . $row['rightstr']] = $row['valuestr'];
             } else {
-                $_SESSION[$OJ_NAME . '_' . $row['rightstr']] = true;
+                $_SESSION[$skpre . '_' . $row['rightstr']] = true;
             }
         }
-        if (isset($_SESSION[$OJ_NAME . '_vip'])) {  // VIP mark can access all [VIP] marked contest
+        if (isset($_SESSION[$skpre . '_vip'])) {  // VIP mark can access all [VIP] marked contest
             $sql = "select contest_id from contest where title like '%[VIP]%'";
             $result = pdo_query($sql);
             foreach ($result as $row) {
-                $_SESSION[$OJ_NAME . '_c' . $row['contest_id']] = true;
+                $_SESSION[$skpre . '_c' . $row['contest_id']] = true;
             }
         };
     }

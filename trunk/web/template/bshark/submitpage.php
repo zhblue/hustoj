@@ -208,7 +208,7 @@ window.OJ_SUBMIT_EDITOR_BASIC = {
   lastlang: <?php echo intval($lastlang); ?>,
   autoSave: true,
   isContest: <?php echo isset($id) ? 'false' : 'true'; ?>,
-  userId: <?php echo json_encode(isset($_SESSION[$OJ_NAME.'_user_id']) ? htmlentities($_SESSION[$OJ_NAME.'_user_id']) : ''); ?>,
+  userId: <?php echo json_encode(isset($_SESSION[$skpre.'_user_id']) ? htmlentities($_SESSION[$skpre.'_user_id']) : ''); ?>,
   draftDialog: "swal"
 };
 </script>

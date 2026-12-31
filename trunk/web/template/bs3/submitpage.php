@@ -169,7 +169,7 @@ window.OJ_SUBMIT = {
 window.OJ_SUBMIT_EDITOR = {
   lastlang: <?php echo intval(isset($lastlang) ? $lastlang : 0); ?>,
   isContest: <?php echo isset($id) ? 'false' : 'true'; ?>,
-  userId: <?php echo json_encode(isset($_SESSION[$OJ_NAME.'_user_id']) ? htmlentities($_SESSION[$OJ_NAME.'_user_id']) : ''); ?>,
+  userId: <?php echo json_encode(isset($_SESSION[$skpre.'_user_id']) ? htmlentities($_SESSION[$skpre.'_user_id']) : ''); ?>,
   theme: "ace/theme/chrome",
   fontSize: "20px",
   liveAutocompletion: false

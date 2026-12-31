@@ -55,7 +55,7 @@ $show_title="$MSG_STATUS - $OJ_NAME"; ?>
           }
           echo "</select>";
           ?>
-          <?php if(isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'source_browser'])){
+          <?php if(isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'source_browser'])){
             if(isset($_GET['showsim']))
             $showsim=intval($_GET['showsim']);
             else
@@ -95,7 +95,7 @@ $show_title="$MSG_STATUS - $OJ_NAME"; ?>
         <th ><?php echo $MSG_LANG?></th>
         <th  class='desktop-only item'><?php echo $MSG_CODE_LENGTH?></th>
         <th ><?php echo $MSG_SUBMIT_TIME?></th>
-       <?php    if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])) {
+       <?php    if (isset($_SESSION[$skpre.'_'.'administrator'])) {
                                                         echo "<th class='desktop-only item'>";
                                                                 echo $MSG_JUDGER;
                                                         echo "</th>";
@@ -154,8 +154,8 @@ window.OJ_JUDGE = {
   result: <?php echo json_encode(array_merge(array_values($judge_result), array('')), JSON_UNESCAPED_UNICODE); ?>,
   color: <?php echo json_encode(array_merge(array_values($judge_color), array(''))); ?>,
   mark: <?php echo json_encode($OJ_MARK); ?>,
-  userId: <?php echo json_encode((isset($_SESSION[$OJ_NAME."_user_id"]) && $OJ_FANCY_RESULT) ? htmlentities($_SESSION[$OJ_NAME."_user_id"], ENT_QUOTES, 'UTF-8') : ''); ?>,
-  fancyMp3: <?php echo json_encode((isset($_SESSION[$OJ_NAME."_user_id"]) && $OJ_FANCY_RESULT) ? $OJ_FANCY_MP3 : ''); ?>
+  userId: <?php echo json_encode((isset($_SESSION[$skpre."_user_id"]) && $OJ_FANCY_RESULT) ? htmlentities($_SESSION[$skpre."_user_id"], ENT_QUOTES, 'UTF-8') : ''); ?>,
+  fancyMp3: <?php echo json_encode((isset($_SESSION[$skpre."_user_id"]) && $OJ_FANCY_RESULT) ? $OJ_FANCY_MP3 : ''); ?>
 };
 </script>
 <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/judge-result.js"></script>

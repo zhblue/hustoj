@@ -64,10 +64,10 @@ if (isset($_GET['cid'])) {
     /**
      * 管理员、竞赛管理员、源码浏览器或竞赛创建者不受NOIP限制
      */
-    if (isset($_SESSION[$OJ_NAME . '_' . "administrator"]) ||
-        isset($_SESSION[$OJ_NAME . '_' . "m$cid"]) ||
-        isset($_SESSION[$OJ_NAME . '_' . "source_browser"]) ||
-        isset($_SESSION[$OJ_NAME . '_' . "contest_creator"])
+    if (isset($_SESSION[$skpre . '_' . "administrator"]) ||
+        isset($_SESSION[$skpre . '_' . "m$cid"]) ||
+        isset($_SESSION[$skpre . '_' . "source_browser"]) ||
+        isset($_SESSION[$skpre . '_' . "contest_creator"])
     ) $noip = false;
 
     /**
@@ -76,7 +76,7 @@ if (isset($_GET['cid'])) {
      */
     foreach ($result as $row) {
         $view_problemset[$cnt][0] = "";
-        if (isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+        if (isset($_SESSION[$skpre . '_' . 'user_id'])) {
             $ac = check_ac($cid, $cnt, $noip);
             $sub = "";
             if ($ac != "") $sub = "?";
@@ -104,7 +104,7 @@ if (isset($_GET['cid'])) {
 
             $tresult = mysql_query_cache($sql, $tpid);
 
-            if (intval($tresult) != 0 && !isset($_SESSION[$OJ_NAME . '_' . "m$cid"])) {
+            if (intval($tresult) != 0 && !isset($_SESSION[$skpre . '_' . "m$cid"])) {
                 //如果问题将在其他私有竞赛中使用，不向其他教师和学生显示
                 $view_problemset[$cnt][1] = $PID[$cnt]; //竞赛结束后隐藏标题
                 $view_problemset[$cnt][2] = '--using in another private contest--';
@@ -123,7 +123,7 @@ if (isset($_GET['cid'])) {
          * 根据NOIP或隐藏设置决定是否显示接受和提交数量
          * 管理员不受限制
          */
-        if (($noip || $hide_others) && !(isset($_SESSION[$OJ_NAME . 'm' . $cid]) || isset($_SESSION[$OJ_NAME . '_administrator']))) {
+        if (($noip || $hide_others) && !(isset($_SESSION[$skpre . '_m' . $cid]) || isset($_SESSION[$skpre . '_administrator']))) {
             $view_problemset[$cnt][3] = "<span class=red>?</span>";
             $view_problemset[$cnt][4] = "<span class=red>?</span>";
         } else {
@@ -166,17 +166,17 @@ if (isset($_GET['cid'])) {
      * 获取当前用户参与的竞赛列表
      * 用于显示"我的竞赛"功能
      */
-    if (isset($_SESSION[$OJ_NAME . '_user_id'])) {
+    if (isset($_SESSION[$skpre . '_user_id'])) {
         $sql = "select distinct contest_id from solution where contest_id>0 and user_id=?";
-        $result = mysql_query_cache($sql, $_SESSION[$OJ_NAME . '_user_id']);
+        $result = mysql_query_cache($sql, $_SESSION[$skpre . '_user_id']);
 
         foreach ($result as $row) {
             if (intval($row['contest_id']) > 0)
                 $mycontests .= "," . $row['contest_id'];
         }
 
-        $len = mb_strlen($OJ_NAME . '_');
-        $user_id = $_SESSION[$OJ_NAME . '_' . 'user_id'];
+        $len = mb_strlen($skpre . '_');
+        $user_id = $_SESSION[$skpre . '_' . 'user_id'];
 
         if ($user_id) {
             // 已登录的
@@ -186,16 +186,16 @@ if (isset($_GET['cid'])) {
             // 刷新各种权限
             foreach ($result as $row) {
                 if (isset($row['valuestr'])) {
-                    $_SESSION[$OJ_NAME . '_' . $row['rightstr']] = $row['valuestr'];
+                    $_SESSION[$skpre . '_' . $row['rightstr']] = $row['valuestr'];
                 } else {
-                    $_SESSION[$OJ_NAME . '_' . $row['rightstr']] = true;
+                    $_SESSION[$skpre . '_' . $row['rightstr']] = true;
                 }
             }
-            if (isset($_SESSION[$OJ_NAME . '_vip'])) {  // VIP mark can access all [VIP] marked contest
+            if (isset($_SESSION[$skpre . '_vip'])) {  // VIP mark can access all [VIP] marked contest
                 $sql = "select contest_id from contest where title like '%[VIP]%'";
                 $result = mysql_query_cache($sql);
                 foreach ($result as $row) {
-                    $_SESSION[$OJ_NAME . '_c' . $row['contest_id']] = true;
+                    $_SESSION[$skpre . '_c' . $row['contest_id']] = true;
                 }
             };
         }
@@ -212,7 +212,7 @@ if (isset($_GET['cid'])) {
         if (strlen($mycontests) > 0)
             $mycontests = substr($mycontests, 1);
         if (isset($_GET['my']) && $mycontests != "")
-            if (isset($_GET['my'])) $wheremy = " and( contest_id in ($mycontests) or user_id='" . $_SESSION[$OJ_NAME . '_user_id'] . "')";
+            if (isset($_GET['my'])) $wheremy = " and( contest_id in ($mycontests) or user_id='" . $_SESSION[$skpre . '_user_id'] . "')";
     }
 
     $sql = "SELECT * FROM `contest` WHERE `defunct`='N' ORDER BY `contest_id` DESC LIMIT 1000";
@@ -270,7 +270,7 @@ if (isset($_GET['cid'])) {
         } else if ($private == 3) {
             $register_link = "";
             if ($now < $start_time && $end_time > $now) {
-                if (isset($_SESSION[$OJ_NAME . '_c' . intval($row['contest_id'])]))
+                if (isset($_SESSION[$skpre . '_c' . intval($row['contest_id'])]))
                     $register_link = " <span class='btn btn-default btn-xs disabled'>" . $MSG_CONTEST_REGISTERED . "</span>";
                 else
                     $register_link = " <a class='btn btn-warning btn-xs' href='contest_register.php?cid=" . intval($row['contest_id']) . "'>" . $MSG_REGISTER . "</a>";

@@ -96,7 +96,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 								</div>
 							</div>
 						</div>
-						<?php if (isset($_SESSION[$OJ_NAME . '_' . 'administrator']) || isset($_SESSION[$OJ_NAME . '_' . 'source_browser'])) {
+						<?php if (isset($_SESSION[$skpre . '_' . 'administrator']) || isset($_SESSION[$skpre . '_' . 'source_browser'])) {
 							if (isset($_GET['showsim']))
 								$showsim = intval($_GET['showsim']);
 							else

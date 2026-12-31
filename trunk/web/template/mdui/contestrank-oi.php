@@ -37,15 +37,15 @@ if (isset($_GET['cid'])) {
         $view_private = $row['private'];
 
         if ($password!="" && $password==$row['password'])
-            $_SESSION[$OJ_NAME.'_'.'c'.$cid] = true;
+            $_SESSION[$skpre.'_'.'c'.$cid] = true;
 
-        if ($row['private'] && !isset($_SESSION[$OJ_NAME.'_'.'c'.$cid]))
+        if ($row['private'] && !isset($_SESSION[$skpre.'_'.'c'.$cid]))
             $contest_ok = false;
 
         if($row['defunct']=='Y')
             $contest_ok = false;
 
-        if (isset($_SESSION[$OJ_NAME.'_'.'administrator']))
+        if (isset($_SESSION[$skpre.'_'.'administrator']))
             $contest_ok = true;
 
         $now = time();
@@ -174,15 +174,15 @@ if (isset($_GET['cid'])) {
                         $view_private = $row['private'];
 
                         if ($password!="" && $password==$row['password'])
-                            $_SESSION[$OJ_NAME.'_'.'c'.$cid] = true;
+                            $_SESSION[$skpre.'_'.'c'.$cid] = true;
 
-                        if ($row['private'] && !isset($_SESSION[$OJ_NAME.'_'.'c'.$cid]))
+                        if ($row['private'] && !isset($_SESSION[$skpre.'_'.'c'.$cid]))
                             $contest_ok = false;
 
                         if($row['defunct']=='Y')
                             $contest_ok = false;
 
-                        if (isset($_SESSION[$OJ_NAME.'_'.'administrator']))
+                        if (isset($_SESSION[$skpre.'_'.'administrator']))
                             $contest_ok = true;
 
                         $now = time();
@@ -265,8 +265,8 @@ if (isset($_GET['cid'])) {
                             class="mdui-btn mdui-ripple mdui-color-blue-600">统计</a>
                         <a href="suspect_list.php?cid=<?php echo $view_cid?>"
                             class="mdui-btn mdui-ripple mdui-color-purple">IP验证</a>
-                        <?php if(  isset($_SESSION[$OJ_NAME.'_'.'administrator'])
-                                || isset($_SESSION[$OJ_NAME.'_'.'contest_creator'])) { ?>
+                        <?php if(  isset($_SESSION[$skpre.'_'.'administrator'])
+                                || isset($_SESSION[$skpre.'_'.'contest_creator'])) { ?>
                             <a href="user_set_ip.php?cid=<?php echo $view_cid?>"
                                 class="mdui-btn mdui-ripple mdui-color-red">指定登录IP</a>
                             <a target="_blank" href="../../admin/contest_edit.php?cid=<?php echo $view_cid?>"
@@ -286,7 +286,7 @@ if (isset($_GET['cid'])) {
                 </a>
                 <h4><?php if (isset($locked_msg)) echo $locked_msg; ?></h4>
                 <?php if ($OJ_MEMCACHE) { ?>
-                    <?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])) { ?>
+                    <?php if (isset($_SESSION[$skpre.'_'.'administrator'])) { ?>
                         <a href="contestrank3.php?cid=<?php echo $cid; ?>">滚榜</a>';
                         <a href="contestrank2.php?cid=<?php echo $cid; ?>">Replay</a>';
                     <?php } ?>

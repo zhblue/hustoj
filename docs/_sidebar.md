@@ -35,6 +35,7 @@
   - [比赛与考试模式](/ExamMode)
 
 - 部署与安全
+  - [用 WorkBuddy 部署与开发](/WorkBuddy)
   - [容器与 Kubernetes 部署](/Docker)
   - [安全加固](/Security)
   - [Web 解析](/Composition-web)

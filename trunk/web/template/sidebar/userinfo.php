@@ -243,7 +243,7 @@ echo "</table>";
                             <div class="ui bottom attached segment">
 
 					<?php
-					if(isset($_SESSION[$OJ_NAME.'_'.'administrator'])){
+					if(isset($_SESSION[$skpre.'_'.'administrator'])){
 					?><table border=1 class='ui table'>
 					<thead><tr class=toprow><th>UserID</th><th>Password</th><th>IP</th><th>Time</th></tr></thead>
 					<tbody>

@@ -4,7 +4,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     http_response_code(403);
     exit('Direct access is not allowed.');
 }
-$user_id = $_SESSION[$OJ_NAME.'_'.'user_id'];
+$user_id = $_SESSION[$skpre.'_'.'user_id'];
 $sql = 'SELECT * FROM `mail` WHERE `from_user`=? OR `to_user`=? ORDER BY unix_timestamp(in_date) DESC';
 $chats = pdo_query($sql, $user_id, $user_id);
 $friend="请选择一个人聊天";

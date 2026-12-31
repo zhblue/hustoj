@@ -1,6 +1,6 @@
 <?php require("admin-header.php");
 
-if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']))){
+if (!(isset($_SESSION[$skpre.'_'.'administrator']))){
 	exit(1);
 }?>
 <?php $tsql=Array();

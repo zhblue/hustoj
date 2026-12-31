@@ -55,15 +55,15 @@ if (isset($_GET['cid'])) {
         $view_private = $row['private'];
 
         if ($password != "" && $password == $row['password'])
-            $_SESSION[$OJ_NAME . '_' . 'c' . $cid] = true;
+            $_SESSION[$skpre . '_' . 'c' . $cid] = true;
 
-        if ($row['private'] && !isset($_SESSION[$OJ_NAME . '_' . 'c' . $cid]))
+        if ($row['private'] && !isset($_SESSION[$skpre . '_' . 'c' . $cid]))
             $contest_ok = false;
 
         if ($row['defunct'] == 'Y')
             $contest_ok = false;
 
-        if (isset($_SESSION[$OJ_NAME . '_' . 'administrator']))
+        if (isset($_SESSION[$skpre . '_' . 'administrator']))
             $contest_ok = true;
 
         $now = time();
@@ -75,7 +75,7 @@ if (isset($_GET['cid'])) {
         $view_end_time = $row['end_time'];
         $view_lock_time = $start_time + ($end_time - $start_time) * (1 - $OJ_RANK_LOCK_PERCENT);
 
-        if (!isset($_SESSION[$OJ_NAME . '_' . 'administrator']) && $now < $start_time) {
+        if (!isset($_SESSION[$skpre . '_' . 'administrator']) && $now < $start_time) {
             $view_errors = "<center>";
             $view_errors .= "<h3>$MSG_CONTEST_ID : $view_cid - $view_title</h3>";
             $view_errors .= "<p>$view_description</p>";
@@ -122,7 +122,7 @@ if (isset($_GET['cid'])) {
 }
 
 $result2 = "";
-if ((isset($_SESSION[$OJ_NAME . '_' . 'administrator']) || isset($_SESSION[$OJ_NAME . '_' . 'contest_creator'])) && isset($_POST['do'])) {
+if ((isset($_SESSION[$skpre . '_' . 'administrator']) || isset($_SESSION[$skpre . '_' . 'contest_creator'])) && isset($_POST['do'])) {
 
     $user_id = $_POST['user_id'];
     $ip = $_POST['ip'];
@@ -133,7 +133,7 @@ if ((isset($_SESSION[$OJ_NAME . '_' . 'administrator']) || isset($_SESSION[$OJ_N
     }
 
     $sql = "insert into loginlog (user_id,password,ip,time) value(?,?,?,now())";
-    $result = pdo_query($sql, $user_id, "set ip by " . $_SESSION[$OJ_NAME . "_user_id"], $ip);
+    $result = pdo_query($sql, $user_id, "set ip by " . $_SESSION[$skpre . "_user_id"], $ip);
     $result2 = "changed";
 }
 

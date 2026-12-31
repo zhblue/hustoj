@@ -13,7 +13,7 @@ include("template/$OJ_TEMPLATE/header.php");?>
           <form action="modify.php" method="post" role="form" class="ui form">
                 <div class="field">
                     <label for="username"><?php echo $MSG_USER_ID?></label>
-                    <input class="form-control" placeholder="<?php echo $MSG_Input.$MSG_USER_ID?>"  disabled="disabled" type="text" value="<?php echo htmlentities($_SESSION[$OJ_NAME.'_'.'user_id'])?>">
+                    <input class="form-control" placeholder="<?php echo $MSG_Input.$MSG_USER_ID?>"  disabled="disabled" type="text" value="<?php echo htmlentities($_SESSION[$skpre.'_'.'user_id'])?>">
                 </div>
                 <?php require_once('./include/set_post_key.php');?>
                 <?php if (!(isset($OJ_NICK_IMMUTABLE) && $OJ_NICK_IMMUTABLE)) { ?>

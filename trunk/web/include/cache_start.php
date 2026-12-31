@@ -6,15 +6,15 @@
         $OJ_APCU_OK = ( extension_loaded('apcu') && apcu_enabled() );
         $sid=$OJ_NAME.$_SERVER["HTTP_HOST"];
         if(isset($_POST['keyword'])) $sid.=$_POST['keyword'];
-        $OJ_CACHE_SHARE=(isset($OJ_CACHE_SHARE)&&$OJ_CACHE_SHARE)&&!isset($_SESSION[$OJ_NAME.'_'.'administrator']);
-        if (!$OJ_CACHE_SHARE&&isset($_SESSION[$OJ_NAME.'_'.'user_id'])){
+        $OJ_CACHE_SHARE=(isset($OJ_CACHE_SHARE)&&$OJ_CACHE_SHARE)&&!isset($_SESSION[$skpre.'_'.'administrator']);
+        if (!$OJ_CACHE_SHARE&&isset($_SESSION[$skpre.'_'.'user_id'])){
                 $ip = ($_SERVER['REMOTE_ADDR']);
                 if( !empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ){
                     $REMOTE_ADDR = $_SERVER['HTTP_X_FORWARDED_FOR'];
                     $tmp_ip=explode(',',$REMOTE_ADDR);
                     $ip =(htmlentities($tmp_ip[0],ENT_QUOTES,"UTF-8"));
                 }
-                $sid.=session_id().$ip.$_SESSION[$OJ_NAME.'_'.'user_id'];
+                $sid.=session_id().$ip.$_SESSION[$skpre.'_'.'user_id'];
         }
         if (isset($_SERVER["REQUEST_URI"])){
                 $sid.=$_SERVER["REQUEST_URI"];

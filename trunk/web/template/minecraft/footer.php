@@ -45,7 +45,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
         </div>
     </div>
     </div>
-<?php if (isset($_SESSION[$OJ_NAME.'_user_id'])){ ?>
+<?php if (isset($_SESSION[$skpre.'_user_id'])){ ?>
         <iframe id="sk" src="session.php" height=0px width=0px ></iframe>
         <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/footer-session.js"></script>
 

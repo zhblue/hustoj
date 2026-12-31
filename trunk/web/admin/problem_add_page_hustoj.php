@@ -11,7 +11,7 @@
 <?php require_once("../include/db_info.inc.php");?>
 
 <?php require_once("admin-header.php");
-if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']))){
+if (!(isset($_SESSION[$skpre.'_'.'administrator']))){
 	exit(1);
 }?>
 <?php

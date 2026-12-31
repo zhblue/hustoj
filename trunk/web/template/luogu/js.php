@@ -24,7 +24,7 @@ window.OJ_PAGE_INIT = {
   marqueeStyle: "",
   marqueeClass: "",
   pathFix: <?php echo json_encode($lg_js_fix); ?>,
-  canAddSource: <?php echo (isset($_SESSION[$OJ_NAME."_administrator"]) || isset($_SESSION[$OJ_NAME."_problem_editor"]) || isset($_SESSION[$OJ_NAME."_tag_adder"])) ? 'true' : 'false'; ?>,
+  canAddSource: <?php echo (isset($_SESSION[$skpre."_administrator"]) || isset($_SESSION[$skpre."_problem_editor"]) || isset($_SESSION[$skpre."_tag_adder"])) ? 'true' : 'false'; ?>,
   hintMode: "button",
   hintShowText: "展开提示",
   hintHideText: "收起提示",

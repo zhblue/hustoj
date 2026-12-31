@@ -15,7 +15,7 @@ $title = "";
 require_once("./include/const.inc.php");
 require_once("./include/my_func.inc.php");
 require_once("./include/memcache.php");
-if (!(isset($_SESSION[$OJ_NAME . '_' . 'administrator']) || isset($_SESSION[$OJ_NAME . '_' . 'contest_creator']) || isset($_SESSION[$OJ_NAME . '_' . 'problem_editor']) || isset($_SESSION[$OJ_NAME . '_' . 'password_setter']))) {
+if (!(isset($_SESSION[$skpre . '_' . 'administrator']) || isset($_SESSION[$skpre . '_' . 'contest_creator']) || isset($_SESSION[$skpre . '_' . 'problem_editor']) || isset($_SESSION[$skpre . '_' . 'password_setter']))) {
     echo "<a href='../loginpage.php'>".(isset($MSG_Login)?$MSG_Login:"Please Login First!")."</a>";
     exit(1);
 }
@@ -150,7 +150,7 @@ $cid = intval($_GET['cid']);
 if (isset($OJ_NO_CONTEST_WATCHER) && $OJ_NO_CONTEST_WATCHER) require_once("contest-check.php");
 
 // 非管理员不能访问
-/*if (!isset($_SESSION[$OJ_NAME.'_'.'administrator'])) {
+/*if (!isset($_SESSION[$skpre.'_'.'administrator'])) {
     $view_errors = "Access Deny";
     require("template/" . $OJ_TEMPLATE . "/error.php");
     exit();
@@ -158,10 +158,10 @@ if (isset($OJ_NO_CONTEST_WATCHER) && $OJ_NO_CONTEST_WATCHER) require_once("conte
 */
 if (isset($_GET['lock_percent'])) {
     $OJ_RANK_LOCK_PERCENT = floatval($_GET['lock_percent']);
-    $_SESSION[$OJ_NAME . "_lock_percent"] = $OJ_RANK_LOCK_PERCENT;
+    $_SESSION[$skpre . "_lock_percent"] = $OJ_RANK_LOCK_PERCENT;
 }
-if (isset($_SESSION[$OJ_NAME . "_lock_percent"])) {
-    $OJ_RANK_LOCK_PERCENT = $_SESSION[$OJ_NAME . "_lock_percent"];
+if (isset($_SESSION[$skpre . "_lock_percent"])) {
+    $OJ_RANK_LOCK_PERCENT = $_SESSION[$skpre . "_lock_percent"];
 }
 // 不封榜，就不能滚榜
 if (!isset($OJ_RANK_LOCK_PERCENT) || $OJ_RANK_LOCK_PERCENT == 0) {
@@ -220,10 +220,10 @@ if ($end_time > time()) {
 }
 
 $noip = (time() < $end_time) && (stripos($title, $OJ_NOIP_KEYWORD) !== false);
-if (isset($_SESSION[$OJ_NAME . '_' . "administrator"]) ||
-    isset($_SESSION[$OJ_NAME . '_' . "m$cid"]) ||
-    isset($_SESSION[$OJ_NAME . '_' . "source_browser"]) ||
-    isset($_SESSION[$OJ_NAME . '_' . "contest_creator"])
+if (isset($_SESSION[$skpre . '_' . "administrator"]) ||
+    isset($_SESSION[$skpre . '_' . "m$cid"]) ||
+    isset($_SESSION[$skpre . '_' . "source_browser"]) ||
+    isset($_SESSION[$skpre . '_' . "contest_creator"])
 ) {
     $noip = false;
 } else if ($noip || contest_locked($cid, 20)) {

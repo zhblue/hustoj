@@ -58,7 +58,7 @@ if (isset($OJ_NEED_LOGIN) && $OJ_NEED_LOGIN && (
     $url != 'lostpassword.php' &&
     $url != 'lostpassword2.php' &&
     $url != 'registerpage.php'
-) && !isset($_SESSION[$OJ_NAME.'_user_id'])) {
+) && !isset($_SESSION[$skpre.'_user_id'])) {
     header("location:".$path_fix."loginpage.php");
     exit();
 }
@@ -86,7 +86,7 @@ if (!empty($OJ_MENU_NEWS)) {
         }
         $redis->close();
     } else {
-        $sessionDataKey = $OJ_NAME.'_'.$OJ_TEMPLATE.'_MENU_NEWS_CACHE';
+        $sessionDataKey = $skpre.'_'.$OJ_TEMPLATE.'_MENU_NEWS_CACHE';
         if (isset($_SESSION[$sessionDataKey])) {
             $sql_news_menu_result_html = $_SESSION[$sessionDataKey];
         } else {
@@ -96,10 +96,10 @@ if (!empty($OJ_MENU_NEWS)) {
     }
 }
 
-$lg_logged_in = isset($_SESSION[$OJ_NAME.'_user_id']);
-$lg_user = $lg_logged_in ? htmlentities($_SESSION[$OJ_NAME.'_user_id'], ENT_QUOTES, 'UTF-8') : '';
-$lg_nick = (!empty($_SESSION[$OJ_NAME.'_nick'])) ? htmlentities($_SESSION[$OJ_NAME.'_nick'], ENT_QUOTES, 'UTF-8') : '';
-$lg_is_admin = isset($_SESSION[$OJ_NAME.'_administrator']) || isset($_SESSION[$OJ_NAME.'_contest_creator']) || isset($_SESSION[$OJ_NAME.'_problem_editor']);
+$lg_logged_in = isset($_SESSION[$skpre.'_user_id']);
+$lg_user = $lg_logged_in ? htmlentities($_SESSION[$skpre.'_user_id'], ENT_QUOTES, 'UTF-8') : '';
+$lg_nick = (!empty($_SESSION[$skpre.'_nick'])) ? htmlentities($_SESSION[$skpre.'_nick'], ENT_QUOTES, 'UTF-8') : '';
+$lg_is_admin = isset($_SESSION[$skpre.'_administrator']) || isset($_SESSION[$skpre.'_contest_creator']) || isset($_SESSION[$skpre.'_problem_editor']);
 $lg_cid = (isset($_GET['cid']) && intval($_GET['cid']) > 0) ? intval($_GET['cid']) : 0;
 $lg_in_contest = $lg_cid > 0;
 $lg_on_site_contest = isset($OJ_ON_SITE_CONTEST_ID) && $OJ_ON_SITE_CONTEST_ID;
@@ -169,13 +169,13 @@ $lg_initial = $lg_user !== '' ? mb_strtoupper(mb_substr($lg_user, 0, 1, 'UTF-8')
                             <div class="lg-user-menu-sub"><?php echo $lg_nick !== '' ? $lg_nick : $MSG_USER ?></div>
                         </div>
                     </div>
-                    <a class="lg-user-link" href="<?php echo $path_fix ?>userinfo.php?user=<?php echo urlencode($_SESSION[$OJ_NAME.'_user_id']) ?>"><?php echo lg_icon('user') ?><span>我的主页</span></a>
+                    <a class="lg-user-link" href="<?php echo $path_fix ?>userinfo.php?user=<?php echo urlencode($_SESSION[$skpre.'_user_id']) ?>"><?php echo lg_icon('user') ?><span>我的主页</span></a>
                     <a class="lg-user-link" href="<?php echo $path_fix ?>modifypage.php"><?php echo lg_icon('settings') ?><span><?php echo $MSG_REG_INFO ?></span></a>
                     <a class="lg-user-link" href="<?php echo $path_fix ?>portal.php"><?php echo lg_icon('activity') ?><span><?php echo $MSG_TODO ?></span></a>
                     <?php if ($lg_is_admin) { ?>
                         <a class="lg-user-link" href="<?php echo $path_fix ?>admin/"><?php echo lg_icon('settings') ?><span><?php echo $MSG_ADMIN ?></span></a>
                     <?php } ?>
-                    <?php if (isset($_SESSION[$OJ_NAME.'_balloon'])) { ?>
+                    <?php if (isset($_SESSION[$skpre.'_balloon'])) { ?>
                         <a class="lg-user-link" href="<?php echo $path_fix ?>balloon.php"><?php echo lg_icon('trophy') ?><span><?php echo $MSG_BALLOON ?></span></a>
                     <?php } ?>
                     <?php if (isset($OJ_PRINTER) && $OJ_PRINTER) { ?>
@@ -261,7 +261,7 @@ $lg_initial = $lg_user !== '' ? mb_strtoupper(mb_substr($lg_user, 0, 1, 'UTF-8')
         <a class="lg-nav-item" href="<?php echo $path_fix ?>recommend.php" title="推荐自学方向">
             <?php echo lg_icon('trophy') ?><span class="lg-nav-label">推荐</span>
         </a>
-        <?php if (!isset($OJ_ON_SITE_CONTEST_ID)) { ?>
+        <?php if (!isset($OJ_ON_SITE_CONTEST_ID) && (!isset($OJ_AI_TUTOR) || $OJ_AI_TUTOR)) { ?>
         <a class="lg-nav-item" href="<?php echo $path_fix ?>ai_tutor.php" title="AI助教">
             <?php echo lg_icon('comments') ?><span class="lg-nav-label">AI助教</span>
         </a>
@@ -271,7 +271,7 @@ $lg_initial = $lg_user !== '' ? mb_strtoupper(mb_substr($lg_user, 0, 1, 'UTF-8')
 
     <div class="lg-nav-group lg-nav-group-last">
         <?php if ($lg_logged_in) { ?>
-            <a class="lg-nav-item" href="<?php echo $path_fix ?>userinfo.php?user=<?php echo urlencode($_SESSION[$OJ_NAME.'_user_id']) ?>" title="我的主页">
+            <a class="lg-nav-item" href="<?php echo $path_fix ?>userinfo.php?user=<?php echo urlencode($_SESSION[$skpre.'_user_id']) ?>" title="我的主页">
                 <?php echo lg_icon('user') ?><span class="lg-nav-label">我的主页</span>
             </a>
             <a class="lg-nav-item" href="<?php echo $path_fix ?>modifypage.php" title="<?php echo $MSG_REG_INFO ?>">

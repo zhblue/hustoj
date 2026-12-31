@@ -4,22 +4,34 @@
 // 前端再轮询 aiapi/ajax.php 获取回答。支持携带当前题目与学生本人最近一次提交作为上下文。
 require_once('include/init.php');
 
-// 必须登录
-if (!isset($_SESSION[$OJ_NAME . '_user_id'])) {
+// ?spa 模式：供题目页悬浮窗 iframe 内嵌，不输出模板页头/页脚
+$view_spa = isset($_GET['spa']) && $_GET['spa'] !== '0';
+
+if (!isset($_SESSION[$skpre . '_user_id'])) {
+    if ($view_spa) {
+        header('Content-Type: text/html; charset=utf-8');
+        echo '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AI助教</title><style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"PingFang SC","Microsoft YaHei",sans-serif;color:#374151;display:flex;align-items:center;justify-content:center;height:100vh;padding:16px;box-sizing:border-box;text-align:center;font-size:14px;}a{color:#2563eb;}</style></head><body><div>请先登录后使用 AI 助教。<br><br><a href="loginpage.php" target="_top">去登录</a></div></body></html>';
+        exit(0);
+    }
     header("location:loginpage.php");
     exit(0);
 }
 
 // 现场赛状态下与其它功能一致：非管理员跳回比赛页，避免比赛期间使用 AI 助教
 if (isset($OJ_ON_SITE_CONTEST_ID) && intval($OJ_ON_SITE_CONTEST_ID) > 0
-    && !isset($_SESSION[$OJ_NAME . '_administrator'])) {
+    && !isset($_SESSION[$skpre . '_administrator'])) {
+    if ($view_spa) {
+        header('Content-Type: text/html; charset=utf-8');
+        echo '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AI助教</title><style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"PingFang SC","Microsoft YaHei",sans-serif;color:#374151;display:flex;align-items:center;justify-content:center;height:100vh;padding:16px;box-sizing:border-box;text-align:center;font-size:14px;}</style></head><body><div>比赛进行中，暂不可使用 AI 助教。</div></body></html>';
+        exit(0);
+    }
     header("location:contest.php?cid=" . intval($OJ_ON_SITE_CONTEST_ID));
     exit(0);
 }
 
 require_once('include/ai_tutor.inc.php');
 
-$user_id = $_SESSION[$OJ_NAME . '_user_id'];
+$user_id = $_SESSION[$skpre . '_user_id'];
 
 $view_title = isset($MSG_AI_TUTOR) ? $MSG_AI_TUTOR : 'AI助教';
 $view_problem = null;
@@ -47,7 +59,8 @@ if ($pid > 0 && !empty($user_id)) {
     $view_has_submission = !empty($subs) && is_array($subs);
 }
 
-$view_ai_enabled = !empty($OJ_AI_API_URL);
+$view_tutor_disabled = (isset($OJ_AI_TUTOR) && !$OJ_AI_TUTOR);
+$view_ai_enabled = !$view_tutor_disabled && !empty($OJ_AI_API_URL);
 $view_price = isset($OJ_AI_API_PRICE) ? intval($OJ_AI_API_PRICE) : 0;
 $view_coin = isset($coin) ? intval($coin) : 0;
 $view_can_ask = $view_ai_enabled && ($view_price <= 0 || $view_coin >= $view_price);
@@ -69,7 +82,7 @@ $view_config = array(
         'empty' => '请输入你的问题。',
         'tooLong' => '问题太长了，请精简到 1000 字以内。',
         'noCoin' => '积分不足，暂时无法提问。',
-        'noService' => 'AI 接口未配置，暂时无法使用 AI 助教。',
+        'noService' => $view_tutor_disabled ? 'AI 助教暂未开放。' : 'AI 接口未配置，暂时无法使用 AI 助教。',
     ),
 );
 $view_config_json = str_replace(

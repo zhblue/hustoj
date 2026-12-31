@@ -25,7 +25,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                   $url!='lostpassword.php'&&
                   $url!='lostpassword2.php'&&
                   $url!='registerpage.php'
-                  ) && !isset($_SESSION[$OJ_NAME.'_'.'user_id'])){
+                  ) && !isset($_SESSION[$skpre.'_'.'user_id'])){
 
            header("location:".$path_fix."loginpage.php");
            exit();
@@ -57,7 +57,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 
                 $redis->close();
             } else {
-                $sessionDataKey = $OJ_NAME.'_'."_MENU_NEWS_CACHE";
+                $sessionDataKey = $skpre.'_'."_MENU_NEWS_CACHE";
                 if (isset($_SESSION[$sessionDataKey])) {
                     $sql_news_menu_result_html = $_SESSION[$sessionDataKey];
                 } else {
@@ -132,7 +132,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                 href="<?php echo $path_fix?>problemset.php"><i class="list icon"></i><?php echo $MSG_PROBLEMS?> </a>
             <a class="item <?php if ($url=="category.php") echo "active";?>"
                 href="<?php echo $path_fix?>category.php"><i class="globe icon"></i><?php echo $MSG_SOURCE?></a>
-            <a class="item <?php if ($url=="contest.php") echo "active";?>" href="<?php echo $path_fix?>contest.php<?php if(isset($_SESSION[$OJ_NAME."_user_id"])) echo "?my" ?>" ><i
+            <a class="item <?php if ($url=="contest.php") echo "active";?>" href="<?php echo $path_fix?>contest.php<?php if(isset($_SESSION[$skpre."_user_id"])) echo "?my" ?>" ><i
                     class="trophy icon"></i> <?php echo $MSG_CONTEST?></a>
             <a class="item <?php if ($url=="status.php") echo "active";?>" href="<?php echo $path_fix?>status.php"><i
                     class="tasks icon"></i><?php echo $MSG_STATUS?></a>
@@ -162,7 +162,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
             <a id="" class="item active" href="<?php echo $path_fix?>status.php?cid=<?php echo $cid?>" ><i class="tasks icon"></i><?php echo $MSG_STATUS.$MSG_LIST?></a>
             <a id="" class="item active" href="<?php echo $path_fix?>contestrank.php?cid=<?php echo $cid?>" ><i class="numbered list icon"></i><?php echo $MSG_RANKLIST?></a>
             <a id="" class="item active" href="<?php echo $path_fix?>contestrank-oi.php?cid=<?php echo $cid?>" ><i class="child icon"></i>OI-<?php echo $MSG_RANKLIST?></a>
-                    <?php if(isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'contest_creator'])||isset($_SESSION[$OJ_NAME.'_'.'problem_editor'])){ ?>
+                    <?php if(isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'contest_creator'])||isset($_SESSION[$skpre.'_'.'problem_editor'])){ ?>
                             <a id="" class="item active" href="<?php echo $path_fix?>conteststatistics.php?cid=<?php echo $cid?>" ><i class="eye icon"></i><?php echo $MSG_STATISTICS?></a>
                     <?php }  ?>
             <?php }  ?>

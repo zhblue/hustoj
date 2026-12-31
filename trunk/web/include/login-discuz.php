@@ -2,6 +2,7 @@
 	require_once("./include/my_func.inc.php");
     
 	function check_login($user_id,$password){
+		global $skpre;
 		session_destroy();
 		session_start();
 		$discuz_db="discuz";
@@ -18,9 +19,9 @@
 		
 			if($row['password']==md5(md5($password).$row['salt'])){
 
-					$_SESSION[$OJ_NAME.'_'.'user_id']=$row['username'];
-					$ret=$_SESSION[$OJ_NAME.'_'.'user_id'];
-				//	$sql="insert into jol.users(user_id,ip,nick,school) values('".$_SESSION[$OJ_NAME.'_'.'user_id']."','','','') on DUPLICATE KEY UPDATE nick='".$row['username']."'";
+					$_SESSION[$skpre.'_'.'user_id']=$row['username'];
+					$ret=$_SESSION[$skpre.'_'.'user_id'];
+				//	$sql="insert into jol.users(user_id,ip,nick,school) values('".$_SESSION[$skpre.'_'.'user_id']."','','','') on DUPLICATE KEY UPDATE nick='".$row['username']."'";
 				//	pdo_query($sql);
 					
 			}

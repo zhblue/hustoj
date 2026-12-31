@@ -1,7 +1,7 @@
 <?php
 require_once ("admin-header.php");
 require_once("../include/check_post_key.php");
-if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'.'contest_creator']) || isset($_SESSION[$OJ_NAME.'_'.'problem_editor']))) {
+if (!(isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'.'contest_creator']) || isset($_SESSION[$skpre.'_'.'problem_editor']))) {
   exit(1);
 }
 
@@ -113,8 +113,8 @@ if(isset($_POST['remote_oj'])){
 }
 
 $sql = "INSERT INTO `privilege` (`user_id`,`rightstr`) VALUES(?,?)";
-pdo_query($sql, $_SESSION[$OJ_NAME.'_'.'user_id'], "p$pid");
-$_SESSION[$OJ_NAME.'_'."p$pid"] = true;
+pdo_query($sql, $_SESSION[$skpre.'_'.'user_id'], "p$pid");
+$_SESSION[$skpre.'_'."p$pid"] = true;
   
 echo "&nbsp;&nbsp;- <a href='javascript:phpfm($pid);'>$MSG_ADD " . (isset($MSG_DATA) ? $MSG_DATA : "Data") . "</a>";
 /*  */

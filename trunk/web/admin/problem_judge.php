@@ -3,7 +3,7 @@ echo "You need to remove this line to make this work ";  exit(1);
 // add http_judge to your account, will get manual judge interface in status.php
 require_once("../include/db_info.inc.php");
 require_once("../include/my_func.inc.php");
-if (!(isset($_SESSION[$OJ_NAME.'_'.'http_judge']))){
+if (!(isset($_SESSION[$skpre.'_'.'http_judge']))){
 	echo "0";
 	exit(1);
 }
@@ -12,7 +12,7 @@ header('Content-Type: text/plain');
 if(isset($_POST['manual'])){
         $sid=intval($_POST['sid']);
         $result=intval($_POST['result']);
-	$judger=$_SESSION[$OJ_NAME.'_'.'user_id'];
+	$judger=$_SESSION[$skpre.'_'.'user_id'];
         if($result>=0){
           if($result==4)
                 $sql="UPDATE solution SET result=?,pass_rate=1.0,judger=? WHERE solution_id=? LIMIT 1";
@@ -45,7 +45,7 @@ if(isset($_POST['update_solution'])){
 	$sim=intval($_POST['sim']);
 	$simid=intval($_POST['simid']);
 	$pass_rate=floatval($_POST['pass_rate']);
-    $judger=$_SESSION[$OJ_NAME.'_'.'user_id'];
+    $judger=$_SESSION[$skpre.'_'.'user_id'];
 	$sql="UPDATE solution SET result=?,time=?,memory=?,judgetime=NOW(),pass_rate=?,judger=? WHERE solution_id=? LIMIT 1";
 	//echo $sql;
 	pdo_query($sql,$result,$time,$memory,$pass_rate,$judger,$sid);
@@ -67,7 +67,7 @@ if(isset($_POST['update_solution'])){
 		echo "0";
 }else if(isset($_POST['getpending'])){
         $max_running=intval($_POST['max_running']);
-        if($OJ_REDIS && !isset($_SESSION[$OJ_NAME.'_'.'problem_start'])){
+        if($OJ_REDIS && !isset($_SESSION[$skpre.'_'.'problem_start'])){
            $redis = new Redis();
            $redis->connect($OJ_REDISSERVER, $OJ_REDISPORT);
 	   if(isset($OJ_REDISAUTH)) $redis->auth($OJ_REDISAUTH);
@@ -95,12 +95,12 @@ if(isset($_POST['update_solution'])){
 				
                 $sql="SELECT solution_id FROM solution WHERE language in ($oj_lang_set)
                         and (result<2 or (result<4 and NOW()-judgetime>60)) ";
-		if(isset($_SESSION[$OJ_NAME.'_'.'problem_start'])){
-			$start=intval($_SESSION[$OJ_NAME.'_'.'problem_start']);
+		if(isset($_SESSION[$skpre.'_'.'problem_start'])){
+			$start=intval($_SESSION[$skpre.'_'.'problem_start']);
 			$sql.="and problem_id>=$start ";
 		}
-		if(isset($_SESSION[$OJ_NAME.'_'.'problem_end'])){
-			$end=intval($_SESSION[$OJ_NAME.'_'.'problem_end']);
+		if(isset($_SESSION[$skpre.'_'.'problem_end'])){
+			$end=intval($_SESSION[$skpre.'_'.'problem_end']);
 			$sql.="and problem_id<=$end ";
 		}
 		
@@ -136,7 +136,7 @@ if(isset($_POST['update_solution'])){
 	}
 	
 	
-}else if(isset($_POST['getcustominput']) && !isset($_SESSION[$OJ_NAME.'_'.'administrator'])){
+}else if(isset($_POST['getcustominput']) && !isset($_SESSION[$skpre.'_'.'administrator'])){
 	
 	$sid=intval($_POST['sid']);
 	$sql="SELECT input_text FROM custominput WHERE solution_id=? ";
@@ -146,7 +146,7 @@ if(isset($_POST['update_solution'])){
 	}
 	
 	
-}else if(isset($_POST['getprobleminfo'])&& !isset($_SESSION[$OJ_NAME.'_'.'administrator'])){
+}else if(isset($_POST['getprobleminfo'])&& !isset($_SESSION[$skpre.'_'.'administrator'])){
 	
 	$pid=intval($_POST['pid']);
 	$sql="SELECT time_limit,memory_limit,spj FROM problem where problem_id=?";
@@ -159,7 +159,7 @@ if(isset($_POST['update_solution'])){
 	}
 	
 	
-}else if(isset($_POST['addceinfo'])&& !isset($_SESSION[$OJ_NAME.'_'.'administrator'])){
+}else if(isset($_POST['addceinfo'])&& !isset($_SESSION[$skpre.'_'.'administrator'])){
 	
 	$sid=intval($_POST['sid']);
 	$sql="DELETE FROM compileinfo WHERE solution_id=? ";

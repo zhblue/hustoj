@@ -5,11 +5,11 @@
 require_once('include/init.php');   // 初始化：配置、数据库、会话、语言、$OJ_TEMPLATE、$OJ_CDN_URL 等
 
 // 必须登录
-if (!isset($_SESSION[$OJ_NAME . '_user_id'])) {
+if (!isset($_SESSION[$skpre . '_user_id'])) {
     header("location:loginpage.php");
     exit(0);
 }
-$user_id = $_SESSION[$OJ_NAME . '_user_id'];
+$user_id = $_SESSION[$skpre . '_user_id'];
 
 // ---------- 1) 用户最近做过的 10 道不同题目（标题 + 分类 source） ----------
 // 从全部历史中，按“最近一次提交时间”取该用户提交过的 10 道不同题目。

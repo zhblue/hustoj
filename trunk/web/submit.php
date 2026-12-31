@@ -4,10 +4,10 @@ require_once "include/my_func.inc.php";
 require_once "include/email.class.php";
 require_once "include/base64.php";
 
-if (isset($OJ_CSRF) && $OJ_CSRF && $OJ_TEMPLATE == "bs3" && !isset($_SESSION[$OJ_NAME . '_' . 'http_judge']))
+if (isset($OJ_CSRF) && $OJ_CSRF && $OJ_TEMPLATE == "bs3" && !isset($_SESSION[$skpre . '_' . 'http_judge']))
     require_once(dirname(__FILE__) . "/include/csrf_check.php");
 
-if (!isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+if (!isset($_SESSION[$skpre . '_' . 'user_id'])) {
 
     $view_errors = "<a href=loginpage.php>$MSG_Login</a>";
     require("template/" . $OJ_TEMPLATE . "/error.php");
@@ -19,7 +19,7 @@ require_once "include/const.inc.php";
 
 $now = date("Y-m-d H:i:s");
 
-$user_id = $_SESSION[$OJ_NAME . '_' . 'user_id'];
+$user_id = $_SESSION[$skpre . '_' . 'user_id'];
 $language = intval($_POST['language']);
 
 if (!$OJ_BENCHMARK_MODE) {
@@ -37,16 +37,16 @@ if (!$OJ_BENCHMARK_MODE) {
     $err_str = "";
     $err_cnt = 0;
 
-    if ($OJ_VCODE && (($_SESSION[$OJ_NAME . '_' . "vcode"] ?? null) == null || $vcode != ($_SESSION[$OJ_NAME . '_' . "vcode"] ?? null) || $vcode == "" || $vcode == null)) {
-        $_SESSION[$OJ_NAME . '_' . "vcode"] = null;
+    if ($OJ_VCODE && (($_SESSION[$skpre . '_' . "vcode"] ?? null) == null || $vcode != ($_SESSION[$skpre . '_' . "vcode"] ?? null) || $vcode == "" || $vcode == null)) {
+        $_SESSION[$skpre . '_' . "vcode"] = null;
         $err_str = $err_str . $MSG_VCODE_WRONG . "\n";
         $err_cnt++;
         $view_errors = $err_str;
-        $_SESSION[$OJ_NAME . '_' . "vfail"] = true;
+        $_SESSION[$skpre . '_' . "vfail"] = true;
         require "template/" . $OJ_TEMPLATE . "/error.php";
         exit(0);
     } else {
-        $_SESSION[$OJ_NAME . '_' . "vfail"] = false;
+        $_SESSION[$skpre . '_' . "vfail"] = false;
     }
 
 }
@@ -65,18 +65,18 @@ if (isset($_POST['cid'])) {
     $id = intval($_POST['id'] ?? 0);
     $test_run = $id <= 0;
     $sql = "select `problem_id`,defunct FROM `problem` WHERE `problem_id`=? ";
-    if (!($test_run || isset($_SESSION[$OJ_NAME . '_' . 'administrator']) || isset($_SESSION[$OJ_NAME . '_' . 'problem_editor']) || isset($_SESSION[$OJ_NAME . '_' . 'problem_verifiter'])))
+    if (!($test_run || isset($_SESSION[$skpre . '_' . 'administrator']) || isset($_SESSION[$skpre . '_' . 'problem_editor']) || isset($_SESSION[$skpre . '_' . 'problem_verifiter'])))
         $sql .= " and defunct='N'";
     $res = mysql_query_cache($sql,$id);
 }
 if (!$test_run) {
-    if (isset($res) && count($res) < 1 && !isset($_SESSION[$OJ_NAME . '_' . 'administrator']) && !((isset($cid) && $cid <= 0) || (isset($id) && $id <= 0))) {
+    if (isset($res) && count($res) < 1 && !isset($_SESSION[$skpre . '_' . 'administrator']) && !((isset($cid) && $cid <= 0) || (isset($id) && $id <= 0))) {
         $view_errors = $MSG_LINK_ERROR . "<br>";
         require "template/" . $OJ_TEMPLATE . "/error.php";
         exit(0);
     }
 }
-if ((!empty($res)) && $res[0]['defunct'] != 'N' && !($test_run || isset($_SESSION[$OJ_NAME . '_' . 'administrator']))) {
+if ((!empty($res)) && $res[0]['defunct'] != 'N' && !($test_run || isset($_SESSION[$skpre . '_' . 'administrator']))) {
     // echo "res:$res,count:".count($res);
     //  echo "$sql";
     $view_errors = $MSG_PROBLEM_RESERVED . "<br>";
@@ -116,7 +116,7 @@ if (isset($_POST['id'])) {
         $langmask = $row['langmask'];
         $title = $row['title'];
 
-        if (in_array($isprivate, array(1, 3), true) && !isset($_SESSION[$OJ_NAME . '_' . 'c' . $cid])) {
+        if (in_array($isprivate, array(1, 3), true) && !isset($_SESSION[$skpre . '_' . 'c' . $cid])) {
             $sql = "SELECT count(*) FROM `privilege` WHERE `user_id`=? AND (`rightstr`=? OR `rightstr`=?)";
             $result = pdo_query($sql, $user_id, "c$cid", "m$cid");
         
@@ -124,7 +124,7 @@ if (isset($_POST['id'])) {
             $ccnt = (!empty($result)) ? intval($result[0][0]) : 0;
         
             // 2. 统一判定：既没有比赛权限，也不是管理员
-            if ($ccnt == 0 && !isset($_SESSION[$OJ_NAME . '_' . 'administrator'])) {
+            if ($ccnt == 0 && !isset($_SESSION[$skpre . '_' . 'administrator'])) {
                 $view_errors = $MSG_NOT_INVITED . "\n";
                 require "template/" . $OJ_TEMPLATE . "/error.php";
                 exit(0);
@@ -296,7 +296,7 @@ if (!$OJ_BENCHMARK_MODE) {
         if (isset($_GET['ajax'])) {
             echo -1;
         } else {
-            $statusURI = "status.php?user_id=" . $_SESSION[$OJ_NAME . '_' . 'user_id'];
+            $statusURI = "status.php?user_id=" . $_SESSION[$skpre . '_' . 'user_id'];
             if (isset($cid)) {
                 if (isset($_GET['spa'])) $statusURI .= "&spa";
                 $statusURI .= "&cid=$cid&fixed=";
@@ -382,10 +382,10 @@ if (~$OJ_LANGMASK & (1 << $language)) {
 
     ////poison robot account,give system resources to the REAL people
     if (isset($OJ_POISON_BOT_COUNT) && $OJ_POISON_BOT_COUNT > 0 &&
-            !(isset($_SESSION[$OJ_NAME . "_administrator"]) ||
-                    isset($_SESSION[$OJ_NAME . "_source_browser"]) ||
-                    isset($_SESSION[$OJ_NAME . "_contest_creator"]) ||
-                    isset($_SESSION[$OJ_NAME . "_problem_editor"]) ||
+            !(isset($_SESSION[$skpre . "_administrator"]) ||
+                    isset($_SESSION[$skpre . "_source_browser"]) ||
+                    isset($_SESSION[$skpre . "_contest_creator"]) ||
+                    isset($_SESSION[$skpre . "_problem_editor"]) ||
                     $id == 0
             )
     ) {
@@ -408,9 +408,9 @@ if (~$OJ_LANGMASK & (1 << $language)) {
         $count=pdo_query($sql,$user_id,$now);
         if($count>=$OJ_POISON_BOT_COUNT){
                 $sql="update users set defunct='Y' where user_id=?";
-                pdo_query($sql,$_SESSION[$OJ_NAME."_user_id"]);
+                pdo_query($sql,$_SESSION[$skpre."_user_id"]);
                 $sql="select ip from users where user_id=? ";
-                $ip=pdo_query($sql,$_SESSION[$OJ_NAME."_user_id"]);
+                $ip=pdo_query($sql,$_SESSION[$skpre."_user_id"]);
                 if(count($ip)>0){
                         $ip=$ip[0][0];
                         if($ip!="" && $ip!="127.0.0.1"){
@@ -418,9 +418,9 @@ if (~$OJ_LANGMASK & (1 << $language)) {
                                 pdo_query($sql,$ip);
                         }
                 }
-                unset($_SESSION[$OJ_NAME.'_'.'user_id']);
-                setcookie($OJ_NAME."_user","");
-                setcookie($OJ_NAME."_check","");
+                unset($_SESSION[$skpre.'_'.'user_id']);
+                setcookie($skpre."_user","");
+                setcookie($skpre."_check","");
                 session_destroy();
                 header("Location:index.php");
         }
@@ -520,7 +520,7 @@ if (isset($cid)) {
 }
 
 $sid = "";
-if (isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+if (isset($_SESSION[$skpre . '_' . 'user_id'])) {
     $sid .= session_id() . $_SERVER['REMOTE_ADDR'];
 }
 
@@ -544,7 +544,7 @@ if ($OJ_MEMCACHE) {
 }
 //echo $file;
 
-$statusURI = "status.php?user_id=" . $_SESSION[$OJ_NAME . '_' . 'user_id'];
+$statusURI = "status.php?user_id=" . $_SESSION[$skpre . '_' . 'user_id'];
 if (isset($_GET['spa'])) $statusURI .= "&spa";
 
 if (isset($cid)) {

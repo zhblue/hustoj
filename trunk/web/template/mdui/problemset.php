@@ -81,7 +81,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
         <table id="problemset" width="90%" class="mdui-table mdui-table-hoverable mdui-m-y-4">
             <thead>
                 <tr>
-                    <?php if (isset($_SESSION[$OJ_NAME.'_'.'user_id'])){?>
+                    <?php if (isset($_SESSION[$skpre.'_'.'user_id'])){?>
                           <th>状态</th>
                     <?php } ?>
                     <th>编号</th>
@@ -97,7 +97,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                 $cnt = 0;
                 foreach ( $result as $row ) {
                     echo "<tr>";
-                    if(isset($_SESSION[$OJ_NAME.'_'.'user_id'])) {
+                    if(isset($_SESSION[$skpre.'_'.'user_id'])) {
                        if (isset($sub_arr[$row['problem_id']])) {
                             if (isset($acc_arr[$row['problem_id']])) 
                                echo "<td style='color: green;'>AC</td>";

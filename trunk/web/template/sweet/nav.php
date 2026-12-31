@@ -17,7 +17,7 @@ $cur_path = "template/$OJ_TEMPLATE/";
                   $url!='lostpassword.php'&&
                   $url!='lostpassword2.php'&&
                   $url!='registerpage.php'
-                  ) && !isset($_SESSION[$OJ_NAME.'_'.'user_id'])){
+                  ) && !isset($_SESSION[$skpre.'_'.'user_id'])){
  
            header("location:".$path_fix."loginpage.php");
            exit();

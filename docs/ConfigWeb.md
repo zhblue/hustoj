@@ -16,7 +16,7 @@
 | `$DB_PASS` | `"root"` | 数据库密码（安装脚本会改为随机密码） |
 | `$DB_RO_USER` | `"root"` | 只读数据库账号（预留） |
 | `$DB_RO_PASS` | `"root"` | 只读账号密码（预留） |
-| `$OJ_NAME` | `"HUSTOJ"` | 左上角系统名称 |
+| `$OJ_NAME` | `"HUSTOJ"` | 左上角系统名称，可含空格等字符；session/cookie 键前缀由 `$skpre = md5(域名 . $OJ_NAME)` 生成（在 `include/init.php` 中初始化） |
 | `$OJ_HOME` | `"./"` | 主页目录 |
 | `$OJ_ADMIN` | `"root@localhost"` | 管理员邮箱，用于接收系统告警邮件 |
 | `$OJ_DATA` | `"/home/judge/data"` | 测试数据根目录 |
@@ -153,6 +153,7 @@
 |---|---|---|
 | `$OJ_AI_API_URL` | `"aiapi/demo.php"` | AI 适配器文件，如 `aiapi/qwen.php`、`aiapi/deepseek.php` 等 |
 | `$OJ_AI_API_PRICE` | `1` | 每次运行错误 AI 答疑消耗的积分 |
+| `$OJ_AI_TUTOR` | `true` | AI 助教总开关；设为 `false` 隐藏入口并拒绝 AI 助教请求 |
 | `$OJ_AI_HTML` | `false` | 自定义 AI 外链 HTML；`false` 时关闭 |
 | `$OJ_AINO` | `false` | AI 防作弊提示 |
 

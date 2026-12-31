@@ -203,9 +203,9 @@ $remote_user='hustoj';                // 请修改为你在poj.org注册的机�
 $remote_pass='freeproblemset';         // 请修改为你在poj.org注册的机器人账号的密码
 $remote_cookie=$OJ_DATA.'/'.get_domain($remote_site).'.cookie';
 $remote_delay=15;
-if(isset($_POST[$OJ_NAME.'_refer'])){
-	header("location:".$_SESSION[$OJ_NAME.'_refer']);
-	unset($_SESSION[$OJ_NAME.'_refer']);
+if(isset($_POST[$skpre.'_refer'])){
+	header("location:".$_SESSION[$skpre.'_refer']);
+	unset($_SESSION[$skpre.'_refer']);
 }else{
 	$login=is_login($remote_site);
 	if(time()-fileatime($remote_cookie.".sub")>$remote_delay && $login ){
@@ -214,9 +214,9 @@ if(isset($_POST[$OJ_NAME.'_refer'])){
 	}
 	if (!$login){
 		do_login($remote_site,$remote_user,$remote_pass);
-	}else if(isset($_SESSION[$OJ_NAME.'_refer'])){
-		header("location:".$_SESSION[$OJ_NAME.'_refer']);
-		unset($_SESSION[$OJ_NAME.'_refer']);
+	}else if(isset($_SESSION[$skpre.'_refer'])){
+		header("location:".$_SESSION[$skpre.'_refer']);
+		unset($_SESSION[$skpre.'_refer']);
 	}
 }
 if(time()-fileatime(__FILE__)>$remote_delay){

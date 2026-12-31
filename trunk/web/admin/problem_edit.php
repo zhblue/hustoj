@@ -3,7 +3,7 @@ require_once("../include/db_info.inc.php");
 require_once("admin-header.php");
 require_once("../include/my_func.inc.php");
 
-if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'.'problem_editor']))) {
+if (!(isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'.'problem_editor']))) {
   exit(1);
 }
 ?>
@@ -26,7 +26,7 @@ include_once("kindeditor.php") ;
     if (isset($_GET['id'])) {
       ;//require_once("../include/check_get_key.php");
         $pid=intval($_GET['id']);
-        if(! (isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'."p".$pid])) ){
+        if(! (isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'."p".$pid])) ){
                 echo "No Privilege.";
                 exit(0);
         }
@@ -268,11 +268,11 @@ function untransform() {
     else {
       require_once("../include/check_post_key.php");
       $id = intval($_POST['problem_id']);
-      if(! (isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'."p".$id])) ){
+      if(! (isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'."p".$id])) ){
                 echo "No Privilege.";
                 exit(0)    ;
       }
-      if (!(isset($_SESSION[$OJ_NAME.'_'."p$id"]) || isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'.'problem_editor']) )) exit();
+      if (!(isset($_SESSION[$skpre.'_'."p$id"]) || isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'.'problem_editor']) )) exit();
 
       $title = $_POST['title'];
       $title = str_replace(",", "&#44;", $title);

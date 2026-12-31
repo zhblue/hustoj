@@ -93,7 +93,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 				</select>&nbsp;&nbsp;
 
 				<?php
-				if (isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'.'source_browser'])) {
+				if (isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'.'source_browser'])) {
 					if (isset($_GET['showsim']))
 						$showsim = intval($_GET['showsim']);
 					else
@@ -155,7 +155,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 						<td class="text-left">
 							<?php echo $MSG_SUBMIT_TIME?>
 						</td>
-						<?php	if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])) {
+						<?php	if (isset($_SESSION[$skpre.'_'.'administrator'])) {
 							echo "<td class='text-left'>";
 								echo $MSG_JUDGER;
 							echo "</td>";
@@ -229,7 +229,7 @@ window.OJ_JUDGE = {
   color: <?php echo json_encode(array_merge(array_values($judge_color), array(''))); ?>
 ,
   mark: <?php echo json_encode($OJ_MARK); ?>,
-  userId: <?php echo json_encode((isset($_SESSION[$OJ_NAME."_user_id"]) && $OJ_FANCY_RESULT) ? htmlentities($_SESSION[$OJ_NAME."_user_id"], ENT_QUOTES, 'UTF-8') : ''); ?>
+  userId: <?php echo json_encode((isset($_SESSION[$skpre."_user_id"]) && $OJ_FANCY_RESULT) ? htmlentities($_SESSION[$skpre."_user_id"], ENT_QUOTES, 'UTF-8') : ''); ?>
 };
 </script>
 <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/judge-result.js"></script>

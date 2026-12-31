@@ -55,7 +55,7 @@ if (isset($_GET['code'])) {
         }
         // login it
         session_regenerate_id(true);
-        $_SESSION[$OJ_NAME . '_' . 'user_id'] = $uname;
+        $_SESSION[$skpre . '_' . 'user_id'] = $uname;
         // redirect it
         header("Location: ./");
     } else {

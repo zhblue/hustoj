@@ -52,7 +52,7 @@ static $OJ_AI_API_PRICE = 1;   // 每次运行错误 AI 答疑扣减的积分
 | `reinfo.php`（运行错误） | 解析 RE 原因，按钮显示需支付 `$OJ_AI_API_PRICE` 积分；任务完成后在 `aiapi/cron.php` 中扣减 `users.coin_spent` |
 | `ceinfo.php`（编译错误） | 解析编译错误；同样受考试模式限制 |
 | `problem.php` | 题目页解题思路/提示类问答 |
-| `ai_tutor.php`（AI 助教） | 多轮对话式答疑：从题目页的“AI助教”按钮或顶部导航进入，可携带当前题目与学生本人最近一次提交；提问前校验积分，成功后按 `$OJ_AI_API_PRICE` 扣减 `coin_spent`；支持 `?pid=<题目id>` 关联题目，无 pid 时为通用编程答疑 |
+| `ai_tutor.php`（AI 助教） | 多轮对话式答疑：题目页的“AI助教”按钮会在当前页面内打开可拖动的悬浮窗（`ai_tutor.php?spa&pid=<题目id>`，标题栏可拖动，支持最小化/关闭，位置保存在浏览器本地，方便一边看题面一边提问）；顶部导航进入独立页面；可携带当前题目与学生本人最近一次提交；提问前校验积分，成功后按 `$OJ_AI_API_PRICE` 扣减 `coin_spent`；支持 `?pid=<题目id>` 关联题目，无 pid 时为通用编程答疑；`?spa` 为悬浮窗 iframe 内嵌模式（不加载模板页头页脚） |
 | `submitpage.php` | 代码生成/补全辅助 |
 | `recommend.php` | 题目推荐；通过 `recommend_ai_history_text()` 读取用户历史 AI 答疑摘要（仅 `reinfo.php` / `ceinfo.php` 完成任务，去重、截断后拼入 prompt） |
 | `admin/problem_list.php` | 题目分类标签生成（需要 `tag_adder` 或相关权限，结果写回 `problem.source`） |
@@ -66,6 +66,7 @@ static $OJ_AI_API_PRICE = 1;   // 每次运行错误 AI 答疑扣减的积分
 
 ## 4. 开关与考试限制
 
+- `$OJ_AI_TUTOR`：AI 助教总开关，默认 `true`（开启）。设为 `false` 后，题目页与顶部导航中的 AI 助教入口会隐藏，`ai_tutor.php` 页面提示“AI 助教已被管理员关闭”，`aiapi/common.php` 会拒绝 `action=ai_tutor` 的请求，`aiapi/cron.php` 也会直接结束队列中残留的助教任务（不调用 AI、不扣积分）。开启时仍需同时配置 `$OJ_AI_API_URL`。
 - `$OJ_AI_HTML`：可填写一段 HTML（如外链 AI 对话），非 false 时在页面展示入口。
 - `$OJ_AINO`：开启 AI 防作弊提示。
 - **考试/现场赛**：`reinfo.php`、`ceinfo.php` 在检测到比赛锁定时会把 `$OJ_AI_API_URL` 置为 `false`，不提供 AI 解析；比赛 `contest_type` 的 bit8（256）表示“禁止 AI 求助”，会显示对应锁定提示；`sharecodelist` 等在考试/现场赛期间整体不可用。`ai_tutor.php` 在 `$OJ_ON_SITE_CONTEST_ID` 生效时会跳回比赛页，且不会读取进行中比赛/私有比赛的题目内容。

@@ -75,7 +75,7 @@ echo "<title>$MSG_BBS</title>";
         $result = mysql_query_cache($sql);
         $rows_cnt = count($result);
         $cnt = 0;
-        $isadmin = isset($_SESSION[$OJ_NAME . '_' . 'administrator']);
+        $isadmin = isset($_SESSION[$skpre . '_' . 'administrator']);
         ?>
 
         <table id='discuss' width='80%' style='width:80%;' table class='table table-hover'>

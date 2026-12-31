@@ -11,12 +11,12 @@ if (!file_exists(dirname(__FILE__) . "/template/" . $OJ_TEMPLATE . "/printer_add
 }
 
 // 检查用户是否已登录，未登录则跳转到登录页面
-if (!isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+if (!isset($_SESSION[$skpre . '_' . 'user_id'])) {
 
     $view_errors = "<a href=loginpage.php>$MSG_Login</a>";
     require("template/" . $OJ_TEMPLATE . "/error.php");
     exit(0);
-//	$_SESSION[$OJ_NAME.'_'.'user_id']="Guest";
+//	$_SESSION[$skpre.'_'.'user_id']="Guest";
 }
 
 // 如果是POST请求，则进行安全验证
@@ -27,10 +27,10 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 // 处理打印机功能相关的逻辑
 if (isset($OJ_PRINTER) && $OJ_PRINTER) {
     // 获取当前用户的学校信息
-    $school = pdo_query("select school from users where user_id=?", $_SESSION[$OJ_NAME . "_user_id"])[0][0];
+    $school = pdo_query("select school from users where user_id=?", $_SESSION[$skpre . "_user_id"])[0][0];
 
     // 检查用户是否具有打印机权限
-    if (isset($_SESSION[$OJ_NAME . '_' . 'printer'])) {
+    if (isset($_SESSION[$skpre . '_' . 'printer'])) {
         // 处理打印任务状态更新或清理操作
         if (isset($_GET['id'])) {
             $id = intval($_GET['id']);
@@ -60,7 +60,7 @@ if (isset($OJ_PRINTER) && $OJ_PRINTER) {
         // 处理新的打印请求
         if (isset($_POST['content'])) {
             $sql = "insert into printer(user_id,in_date,status,content) values(?,now(),0,?)";
-            pdo_query($sql, $_SESSION[$OJ_NAME . '_' . 'user_id'], $_POST['content']);
+            pdo_query($sql, $_SESSION[$skpre . '_' . 'user_id'], $_POST['content']);
             $view_errors = "$MSG_PRINT_PENDING";
             $view_errors .= "...<br>";
             $view_errors .= "$MSG_PRINT_WAITING";

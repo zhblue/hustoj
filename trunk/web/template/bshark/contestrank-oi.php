@@ -44,15 +44,15 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
             $view_private = $row['private'];
 
             if ($password != "" && $password == $row['password'])
-                $_SESSION[$OJ_NAME . '_' . 'c' . $cid] = true;
+                $_SESSION[$skpre . '_' . 'c' . $cid] = true;
 
-            if ($row['private'] && !isset($_SESSION[$OJ_NAME . '_' . 'c' . $cid]))
+            if ($row['private'] && !isset($_SESSION[$skpre . '_' . 'c' . $cid]))
                 $contest_ok = false;
 
             if ($row['defunct'] == 'Y')
                 $contest_ok = false;
 
-            if (isset($_SESSION[$OJ_NAME . '_' . 'administrator']))
+            if (isset($_SESSION[$skpre . '_' . 'administrator']))
                 $contest_ok = true;
 
             $now = time();
@@ -242,7 +242,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                         <a class="item" href='conteststatistics.php?cid=<?php echo $view_cid ?>'>
                             <?php echo $MSG_STATISTICS; ?>
                         </a>
-                        <?php if(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'.'contest_creator'])) {?>
+                        <?php if(isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'.'contest_creator'])) {?>
                             <a href="suspect_list.php?cid=<?php echo $view_cid?>" class="item"><?php echo $MSG_IP_VERIFICATION?></a>
                             <a href="user_set_ip.php?cid=<?php echo $view_cid?>" class="item"><?php echo $MSG_SET_LOGIN_IP?></a>
                             <a target="_blank" href="admin/contest_edit.php?cid=<?php echo $view_cid ?>" class="item"><?php echo $MSG_EDIT.$MSG_CONTEST;?></a>

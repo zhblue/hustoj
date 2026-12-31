@@ -1,7 +1,7 @@
 <?php
 //ini_set("display_errors", "On");  //set this to "On" for debugging  ,especially when no reason blank shows up.
 require_once("admin-header.php");
-if(!(isset($_SESSION[$OJ_NAME.'_'.'administrator']))){
+if(!(isset($_SESSION[$skpre.'_'.'administrator']))){
   exit(1);
 }
 
@@ -23,13 +23,13 @@ if(isset($_POST['news_id'])){
   $content = str_replace("</p>", "<br />", $content);
 //  $content = str_replace(",", "&#44;", $content);
 
-  $user_id = $_SESSION[$OJ_NAME.'_'.'user_id'];
+  $user_id = $_SESSION[$skpre.'_'.'user_id'];
   $news_id = intval($_POST['news_id']);
 
   $sql = "UPDATE `news` SET `title`=?,`time`=now(),`content`=?,user_id=?,`menu`=? WHERE `news_id`=?";
   //echo $sql;
   pdo_query($sql,$title,$content,$user_id,$menu,$news_id);
-  $sessionDataKey = $OJ_NAME.'_'."_MENU_NEWS_CACHE";
+  $sessionDataKey = $skpre.'_'."_MENU_NEWS_CACHE";
   unset($_SESSION[$sessionDataKey]);
 ?> <script> location.href="news_list.php"</script>
 <?php

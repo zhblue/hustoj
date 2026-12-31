@@ -5,15 +5,15 @@ if (strpos($csrf_referer, $csrf_host) === false || strpos($csrf_referer, $csrf_h
     require_once("include/db_info.inc.php");
     require_once("include/my_func.inc.php");
     $token = getToken();
-    if (!isset($_SESSION[$OJ_NAME . '_' . 'csrf_keys'])) {
-        $_SESSION[$OJ_NAME . '_' . 'csrf_keys'] = array();
+    if (!isset($_SESSION[$skpre . '_' . 'csrf_keys'])) {
+        $_SESSION[$skpre . '_' . 'csrf_keys'] = array();
     }
-    array_push($_SESSION[$OJ_NAME . '_' . 'csrf_keys'], $token);
-    while (count($_SESSION[$OJ_NAME . '_' . 'csrf_keys']) > 10)
-        array_shift($_SESSION[$OJ_NAME . '_' . 'csrf_keys']);
+    array_push($_SESSION[$skpre . '_' . 'csrf_keys'], $token);
+    while (count($_SESSION[$skpre . '_' . 'csrf_keys']) > 10)
+        array_shift($_SESSION[$skpre . '_' . 'csrf_keys']);
 
     ?><input type="hidden" name="csrf" value="<?php echo $token ?>"
-             class="<?php echo in_array($token, $_SESSION[$OJ_NAME . '_' . 'csrf_keys']) ?>">
+             class="<?php echo in_array($token, $_SESSION[$skpre . '_' . 'csrf_keys']) ?>">
     <?php
 
 }

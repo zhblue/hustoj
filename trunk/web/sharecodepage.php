@@ -12,7 +12,7 @@ require_once("./include/const.inc.php");
 require_once("./include/my_func.inc.php");
 
 // 当前用户的user_id
-$user_id = isset($_SESSION[$OJ_NAME . '_' . 'user_id']) ? $_SESSION[$OJ_NAME . '_' . 'user_id'] : '';
+$user_id = isset($_SESSION[$skpre . '_' . 'user_id']) ? $_SESSION[$skpre . '_' . 'user_id'] : '';
 $sid = 0;
 $author = "";
 $title = "";
@@ -117,7 +117,7 @@ if (
 if (isset($_POST['delete'])) {
     $sid = $_POST['delete'];
     header('Content-Type:application/json');
-    if (!isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+    if (!isset($_SESSION[$skpre . '_' . 'user_id'])) {
         echo '{
         "status": "error",
         "msg": "请先登录！"
@@ -173,16 +173,16 @@ if (isset($_GET['sid'])) {
 
 // 存储提交代码，包括新提交以及修改提交
 if (isset($_POST['code'])) {
-    if (!isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+    if (!isset($_SESSION[$skpre . '_' . 'user_id'])) {
         $view_errors = "<a href=loginpage.php>$MSG_Login</a>";
         require("template/" . $OJ_TEMPLATE . "/error.php");
     } else {
         header('Content-Type:application/json');
 
         $vcode = isset($_POST['vcode']) ? trim($_POST['vcode']) : '';
-        $sess_vcode = isset($_SESSION[$OJ_NAME . '_' . "vcode"]) ? $_SESSION[$OJ_NAME . '_' . "vcode"] : null;
+        $sess_vcode = isset($_SESSION[$skpre . '_' . "vcode"]) ? $_SESSION[$skpre . '_' . "vcode"] : null;
         if ((isset($OJ_VCODE) && $OJ_VCODE) && ($sess_vcode == null || $vcode != $sess_vcode || $vcode == "")) {
-            $_SESSION[$OJ_NAME . '_' . "vcode"] = null;
+            $_SESSION[$skpre . '_' . "vcode"] = null;
             echo '{
             "status": "error",
             "msg": "验证码错误"
@@ -223,7 +223,7 @@ if (isset($_POST['code'])) {
 
 // 请求未带参数，直接进入代码提交页面
 if (empty($_GET)) {
-    if (!isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+    if (!isset($_SESSION[$skpre . '_' . 'user_id'])) {
         $view_errors = "<a href=loginpage.php>$MSG_Login</a>";
         require("template/" . $OJ_TEMPLATE . "/error.php");
     } else {

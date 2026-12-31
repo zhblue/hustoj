@@ -7,7 +7,7 @@ require_once('./include/setlang.php');
 require_once('./include/my_func.inc.php');
 
 $view_title = "Welcome To Online Judge";
-if (!isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+if (!isset($_SESSION[$skpre . '_' . 'user_id'])) {
     header("location:loginpage.php");
     exit(0);
 }
@@ -41,7 +41,7 @@ function is_valid($str2)
 }
 
 // 检查用户登录状态
-if (!isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+if (!isset($_SESSION[$skpre . '_' . 'user_id'])) {
     $view_errors = $MSG_WARNING_ACCESS_DENIED;
     require("template/" . $OJ_TEMPLATE . "/error.php");
     exit(0);
@@ -66,13 +66,13 @@ if (contest_locked($row['contest_id'], 256))
 $lang = $row["language"];
 
 // 检查用户权限：用户是解决方案的所有者或具有源码浏览权限
-if ($row && $row['user_id'] == $_SESSION[$OJ_NAME . '_' . 'user_id']) $ok = true;
-if (isset($_SESSION[$OJ_NAME . '_' . 'source_browser'])) $ok = true;
+if ($row && $row['user_id'] == $_SESSION[$skpre . '_' . 'user_id']) $ok = true;
+if (isset($_SESSION[$skpre . '_' . 'source_browser'])) $ok = true;
 $view_reinfo = "";
 
 // 如果用户有权限查看编译错误信息
 if ($ok == true) {
-    if ($row['user_id'] != $_SESSION[$OJ_NAME . '_' . 'user_id'])
+    if ($row['user_id'] != $_SESSION[$skpre . '_' . 'user_id'])
         $view_mail_link = "<a href='mail.php?to_user={$row['user_id']}&title=$MSG_SUBMIT $id'>Mail the auther</a>";
 
     // 获取编译错误信息

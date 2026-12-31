@@ -21,8 +21,8 @@ if(isset($OJ_LANG)){
 
 $profile='';
 
-if(isset($_SESSION[$OJ_NAME.'_'.'user_id'])){
-  $sid=$_SESSION[$OJ_NAME.'_'.'user_id'];
+if(isset($_SESSION[$skpre.'_'.'user_id'])){
+  $sid=$_SESSION[$skpre.'_'.'user_id'];
 
   $profile.= "<li><a href=".$path_fix."modifypage.php>$MSG_REG_INFO</a></li>&nbsp;<li><a href='".$path_fix."userinfo.php?user=$sid'><span id=red>$MSG_USERINFO</span></a></li>";
 
@@ -61,11 +61,11 @@ if(isset($_SESSION[$OJ_NAME.'_'.'user_id'])){
   }
 }
 
-if(isset($_SESSION[$OJ_NAME.'_'.'balloon'])){
+if(isset($_SESSION[$skpre.'_'.'balloon'])){
   $profile.= "<li><a href='".$path_fix."balloon.php'>$MSG_BALLOON</a></li>&nbsp;";
 }
 
-if(isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'contest_creator'])||isset($_SESSION[$OJ_NAME.'_'.'problem_editor'])){
+if(isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'contest_creator'])||isset($_SESSION[$skpre.'_'.'problem_editor'])){
   $profile.= "<li><a href=".$path_fix."admin/>$MSG_ADMIN</a></li>&nbsp;";
 }
 

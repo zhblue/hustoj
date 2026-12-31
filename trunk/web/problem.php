@@ -31,7 +31,7 @@ if (isset($_GET['id'])) {
     $sql = "select c.contest_id,c.title from contest c inner join contest_problem cp on c.contest_id=cp.contest_id and cp.problem_id=?  WHERE ( c.`end_time`>'$now' and c.defunct='N' ) or c.`private` IN ('1','3') ";
     $used_in_contests = mysql_query_cache($sql, $id);
 
-    if (isset($_SESSION[$OJ_NAME . '_' . 'administrator']) || isset($_SESSION[$OJ_NAME . '_' . 'problem_verifiter']) || isset($_SESSION[$OJ_NAME . '_' . 'contest_creator']) || isset($_SESSION[$OJ_NAME . '_' . 'problem_editor']))
+    if (isset($_SESSION[$skpre . '_' . 'administrator']) || isset($_SESSION[$skpre . '_' . 'problem_verifiter']) || isset($_SESSION[$skpre . '_' . 'contest_creator']) || isset($_SESSION[$skpre . '_' . 'problem_editor']))
 	{
 		$sql = "SELECT * FROM `problem` WHERE `problem_id`=?";
 		$result = mysql_query_cache($sql, $id);
@@ -56,14 +56,14 @@ if (isset($_GET['id'])) {
     $cid = intval($_GET['cid']);
     $pid = intval($_GET['pid']);
     require_once("contest-check.php");
-    if (isset($_SESSION[$OJ_NAME . '_' . 'administrator']) || isset($_SESSION[$OJ_NAME . '_' . 'contest_creator']) || isset($_SESSION[$OJ_NAME . '_' . 'problem_editor']))
+    if (isset($_SESSION[$skpre . '_' . 'administrator']) || isset($_SESSION[$skpre . '_' . 'contest_creator']) || isset($_SESSION[$skpre . '_' . 'problem_editor']))
         $sql = "SELECT langmask,private,defunct FROM `contest` WHERE `contest_id`=?";
     else
         $sql = "SELECT langmask,private,defunct FROM `contest` WHERE `defunct`='N' AND `contest_id`=? AND (`start_time`<='$now' AND ('$now'<`end_time` or private='N') )";
 
     $result = mysql_query_cache($sql, $cid);
     $rows_cnt = empty($result) ? 0 : count($result);
-    if (empty($result) && !$OJ_FREE_PRACTICE && !isset($_SESSION[$OJ_NAME . '_administrator']) && !isset($_SESSION[$OJ_NAME . "_c" . $cid])) {
+    if (empty($result) && !$OJ_FREE_PRACTICE && !isset($_SESSION[$skpre . '_administrator']) && !isset($_SESSION[$skpre . "_c" . $cid])) {
         $view_errors = "<title>$MSG_CONTEST</title><h2>No such Contest!</h2>";
         require("template/" . $OJ_TEMPLATE . "/error.php");
         exit(0);
@@ -72,13 +72,13 @@ if (isset($_GET['id'])) {
     $row = $result[0] ?? [0, 0, 'N'];
     $contest_ok = true;
 
-    if ($row[1] && !isset($_SESSION[$OJ_NAME . '_' . 'c' . $cid]))
+    if ($row[1] && !isset($_SESSION[$skpre . '_' . 'c' . $cid]))
         $contest_ok = false;
 
     if ($row[2] == 'Y')
         $contest_ok = false;
 
-    if (isset($_SESSION[$OJ_NAME . '_' . 'administrator']) || isset($_SESSION[$OJ_NAME . '_' . 'contest_creator']) || isset($_SESSION[$OJ_NAME . '_' . 'problem_editor']))
+    if (isset($_SESSION[$skpre . '_' . 'administrator']) || isset($_SESSION[$skpre . '_' . 'contest_creator']) || isset($_SESSION[$skpre . '_' . 'problem_editor']))
         $contest_ok = true;
 
     $ok_cnt = $rows_cnt == 1;
@@ -140,7 +140,7 @@ if (count($result) != 1) {
         $view_title = "<title>$MSG_NO_SUCH_PROBLEM!</title>";
         $view_errors .= "<h2>$MSG_NO_SUCH_PROBLEM!</h2>";
     }
-    if (!(isset($_SESSION[$OJ_NAME . '_administrator']) || isset($_SESSION[$OJ_NAME . '_problem_editor']))) {
+    if (!(isset($_SESSION[$skpre . '_administrator']) || isset($_SESSION[$skpre . '_problem_editor']))) {
         require("template/" . $OJ_TEMPLATE . "/error.php");
         exit(0);
     }
@@ -164,7 +164,7 @@ if ($flag || problem_locked($id, 28)) {
     // 使用$OJ_NOIP_TISHI 条件语句确定是否显示提示信息
     if (isset($OJ_NOIP_HINT) && $OJ_NOIP_HINT) {
         //$row['hint'] = $MSG_NOIP_NOHINT;
-    } else if (!(isset($_SESSION[$OJ_NAME . '_administrator']) || isset($_SESSION[$OJ_NAME . '_contest_creator']))) {
+    } else if (!(isset($_SESSION[$skpre . '_administrator']) || isset($_SESSION[$skpre . '_contest_creator']))) {
         $row['hint'] = $MSG_NOIP_NOHINT;
     }
 }

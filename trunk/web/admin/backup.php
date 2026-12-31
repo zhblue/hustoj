@@ -1,7 +1,7 @@
 <?php
 require_once("admin-header.php");
 
-if (!isset($_SESSION[$OJ_NAME.'_administrator'])){
+if (!isset($_SESSION[$skpre.'_administrator'])){
     exit(1);
 }
 ?>

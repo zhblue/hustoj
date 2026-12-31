@@ -88,7 +88,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                 </div>
 
                 <?php
-                    if (isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'.'source_browser'])) {
+                    if (isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'.'source_browser'])) {
                         if (isset($_GET['showsim']))
                             $showsim = intval($_GET['showsim']);
                         else
@@ -130,7 +130,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                         <th>语言</th>
                         <th>代码长度</th>
                         <th>提交时间</th>
-                        <?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])) { ?>
+                        <?php if (isset($_SESSION[$skpre.'_'.'administrator'])) { ?>
                             <th><?php echo $MSG_JUDGER; ?></th>
                         <?php } ?>
                     </tr>

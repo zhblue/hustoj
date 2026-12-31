@@ -3,7 +3,7 @@
 require_once('include/init.php');
 require_once('include/problem_solution.inc.php');
 
-$user_id = isset($_SESSION[$OJ_NAME . '_user_id']) ? $_SESSION[$OJ_NAME . '_user_id'] : '';
+$user_id = isset($_SESSION[$skpre . '_user_id']) ? $_SESSION[$skpre . '_user_id'] : '';
 $is_manager = problem_solution_is_manager();
 
 $view_user_id = $user_id;

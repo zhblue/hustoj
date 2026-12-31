@@ -14,12 +14,12 @@ if(stripos($_SERVER['REQUEST_URI'],"template")!==false)exit();
                   $url!='lostpassword.php'&&
                   $url!='lostpassword2.php'&&
                   $url!='registerpage.php'
-                  ) && !isset($_SESSION[$OJ_NAME.'_'.'user_id'])){
+                  ) && !isset($_SESSION[$skpre.'_'.'user_id'])){
  
            header("location:".$path_fix."loginpage.php");
            exit();
         }
-  $_SESSION[$OJ_NAME.'_'.'profile_csrf']=rand();
+  $_SESSION[$skpre.'_'.'profile_csrf']=rand();
   if($OJ_ONLINE){
     require_once($path_fix.'include/online.php');
     $on = new online();
@@ -110,7 +110,7 @@ if(stripos($_SERVER['REQUEST_URI'],"template")!==false)exit();
       <li class="dropdown">
             <a href="#" class="dropdown-toggle" data-toggle="dropdown"><span id="profile">Login</span><span class="caret"></span></a>
             <ul class="dropdown-menu" role="menu">
-<script src="<?php echo $path_fix."template/$OJ_TEMPLATE/profile.php?profile_csrf=".$_SESSION[$OJ_NAME.'_'.'profile_csrf'];?>" ></script>
+<script src="<?php echo $path_fix."template/$OJ_TEMPLATE/profile.php?profile_csrf=".$_SESSION[$skpre.'_'.'profile_csrf'];?>" ></script>
               <!--<li><a href="../navbar-fixed-top/">Fixed top</a></li>-->
       </ul>
       </li>

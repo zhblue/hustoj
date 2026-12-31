@@ -7,6 +7,7 @@ const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:8080';
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const SKPRE = require('crypto').createHash('md5').update(new URL(BASE_URL).host + 'HUSTOJ').digest('hex');
 
 // lostpassword.php 把随机 token 存进会话而不回显；测试端直接读 PHP 会话文件取出 token。
 async function sessionLostKey(ctx) {
@@ -15,7 +16,7 @@ async function sessionLostKey(ctx) {
   if (!cookie) throw new Error('PHPSESSID cookie not found');
   const file = path.join(os.tmpdir(), 'sess_' + cookie.value);
   const txt = fs.readFileSync(file, 'utf8');
-  const m = txt.match(/HUSTOJ_lost_key\|s:\d+:"([^"]+)"/);
+  const m = txt.match(new RegExp(SKPRE + '_lost_key\\|s:\\d+:"([^"]+)"'));
   if (!m) throw new Error('lost_key not in session file: ' + txt.slice(0, 200));
   return m[1];
 }

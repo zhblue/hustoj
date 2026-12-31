@@ -15,7 +15,7 @@ $section = 8;
 $start = $page > $section ? $page - $section : 1;
 $end = $page + $section > $view_total_page ? $view_total_page : $page + $section;
 $lg_postfix = isset($postfix) ? htmlentities($postfix, ENT_QUOTES, 'UTF-8') : '';
-$lg_logged = isset($_SESSION[$OJ_NAME.'_user_id']);
+$lg_logged = isset($_SESSION[$skpre.'_user_id']);
 ?>
 <div class="lg-page lg-problemset">
     <div class="lg-card lg-toolbar">
@@ -81,7 +81,7 @@ $lg_logged = isset($_SESSION[$OJ_NAME.'_user_id']);
                     echo "<td class=\"lg-problem-title-cell\">";
                     echo "<a href=\"problem.php?id=".$row['problem_id']."\">".$row['title']."</a>";
                     if ($row['defunct'] == 'Y') {
-                        echo "<a href=\"admin/problem_df_change.php?id=".$row['problem_id']."&getkey=".htmlentities($_SESSION[$OJ_NAME.'_getkey'])."\"><span class=\"label label-danger\">未公开</span></a>";
+                        echo "<a href=\"admin/problem_df_change.php?id=".$row['problem_id']."&getkey=".htmlentities($_SESSION[$skpre.'_getkey'])."\"><span class=\"label label-danger\">未公开</span></a>";
                     }
                     if (intval($row['coin']) > 0) {
                         echo str_repeat("<span style='color:#f39c11' title='奖励题目'>✦</span>", min(intval($row['coin']), 5));

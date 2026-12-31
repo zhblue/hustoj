@@ -26,7 +26,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
         <?php echo $MSG_END_TIME; ?>: <?php echo htmlentities($view_end_time, ENT_QUOTES, 'UTF-8'); ?><br>
         <?php echo $MSG_CONTEST_CREATOR; ?>: <?php echo htmlentities($view_contest['user_id'], ENT_QUOTES, 'UTF-8'); ?></p>
       <?php if ($view_registered) { ?><p class="text-success"><?php echo $MSG_CONTEST_REGISTERED; ?></p><?php }
-      else if (!$view_error && isset($_SESSION[$OJ_NAME . '_user_id'])) { ?>
+      else if (!$view_error && isset($_SESSION[$skpre . '_user_id'])) { ?>
         <form method="post" action="contest_register.php?cid=<?php echo intval($cid); ?>">
           <input type="hidden" name="cid" value="<?php echo intval($cid); ?>">
           <?php require_once('./include/set_post_key.php'); ?>

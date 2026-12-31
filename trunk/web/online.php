@@ -17,7 +17,7 @@ $users = $on->getAll();
 $view_online = array();
 $i = 0;
 
-if (isset($_SESSION[$OJ_NAME . '_' . 'administrator'])) {
+if (isset($_SESSION[$skpre . '_' . 'administrator'])) {
 
     $sql = "SELECT user_id,password,ip,time FROM `loginlog`";
     $search = isset($_GET['search']) ? $_GET['search'] : '';
@@ -26,7 +26,7 @@ if (isset($_SESSION[$OJ_NAME . '_' . 'administrator'])) {
         $search = "%$search%";
     } else {
         $sql = $sql . " where user_id<>? ";
-        $search = $_SESSION[$OJ_NAME . '_' . 'user_id'];
+        $search = $_SESSION[$skpre . '_' . 'user_id'];
     }
     $sql = $sql . "  order by `log_id` desc LIMIT 0,50";
 

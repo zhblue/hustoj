@@ -4,15 +4,15 @@ require("admin-header.php");
 require_once("../include/set_get_key.php");
 require_once('../include/const.inc.php');
 
-if(!(isset($_SESSION[$OJ_NAME.'_'.'administrator'])
-        || isset($_SESSION[$OJ_NAME.'_'.'problem_editor'])
-        || isset($_SESSION[$OJ_NAME.'_'.'contest_creator'])
+if(!(isset($_SESSION[$skpre.'_'.'administrator'])
+        || isset($_SESSION[$skpre.'_'.'problem_editor'])
+        || isset($_SESSION[$skpre.'_'.'contest_creator'])
         )){
   exit(1);
 }
 
 // 批量删除是不可逆操作，只允许管理员发起。
-$can_batch_delete = isset($_SESSION[$OJ_NAME.'_'.'administrator']);
+$can_batch_delete = isset($_SESSION[$skpre.'_'.'administrator']);
 
 
 if(isset($OJ_LANG)){
@@ -113,8 +113,8 @@ echo "</select>";
       <td><?php echo $MSG_SAVED_DATE?></td>
 	   <td><?php echo $MSG_SOURCE ?></td><!--分类-->
       <?php
-      if(isset($_SESSION[$OJ_NAME.'_'.'administrator']) ||isset($_SESSION[$OJ_NAME.'_'.'problem_editor'])){
-        if(isset($_SESSION[$OJ_NAME.'_'.'administrator']) ||isset($_SESSION[$OJ_NAME.'_'.'problem_editor']))
+      if(isset($_SESSION[$skpre.'_'.'administrator']) ||isset($_SESSION[$skpre.'_'.'problem_editor'])){
+        if(isset($_SESSION[$skpre.'_'.'administrator']) ||isset($_SESSION[$skpre.'_'.'problem_editor']))
           echo "<td>$MSG_PROBLEM_STATUS</td>  <td>$MSG_COIN</td>  <td>$MSG_DELETE</td>";
           echo "<td>$MSG_EDIT</td><td>$MSG_TESTDATA</td>";
       }
@@ -130,7 +130,7 @@ echo "</select>";
       <?php if ($can_batch_delete) { ?>
       <input type=submit name='batch_delete' value='<?php echo $MSG_DELETE?>' class='btn btn-danger' onclick='return submitBatchDelete(this.form);'>
       <?php } ?>
-      <?php if (isset($_SESSION[$OJ_NAME."_administrator"])) { ?><span class='btn btn-primary' onclick='$(".ai.label.label-primary").click();'>AI-category</span> <?php } ?>
+      <?php if (isset($_SESSION[$skpre."_administrator"])) { ?><span class='btn btn-primary' onclick='$(".ai.label.label-primary").click();'>AI-category</span> <?php } ?>
       </td>
     </tr>
     <?php    
@@ -175,21 +175,21 @@ echo "</select>";
 	if(count(array_filter(array_map('trim', $cate))) < 3) echo "<span class='ai label label-primary' onclick=ai_gen(this,".$row['problem_id'].") > AI+ </span>";
 		echo "</div></td>";
 		
-        if(isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'problem_editor'])){
-          if(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'.'problem_editor'])){
-            echo "<td><a href=problem_df_change.php?id=".$row['problem_id']."&getkey=".htmlentities($_SESSION[$OJ_NAME.'_'.'getkey'], ENT_QUOTES, 'UTF-8').">".($row['defunct']=="N"?"<span titlc='click to reserve it' class=green>$MSG_AVAILABLE</span>":"<span class=red title='click to be available'>$MSG_RESERVED</span>")."</a></td>";
+        if(isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'problem_editor'])){
+          if(isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'.'problem_editor'])){
+            echo "<td><a href=problem_df_change.php?id=".$row['problem_id']."&getkey=".htmlentities($_SESSION[$skpre.'_'.'getkey'], ENT_QUOTES, 'UTF-8').">".($row['defunct']=="N"?"<span titlc='click to reserve it' class=green>$MSG_AVAILABLE</span>":"<span class=red title='click to be available'>$MSG_RESERVED</span>")."</a></td>";
           echo "<td><span fd='coin' problem_id='" . $row['problem_id'] . "'>" . intval($row['coin']) . "</span></td>";
-		    if(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'."p".$row['problem_id']]) ){
+		    if(isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'."p".$row['problem_id']]) ){
 			    ?>
 			           <td>  <a href=# onclick='javascript:if(confirm(<?php echo json_encode($MSG_DELETE."[".htmlentities($row['title'],ENT_QUOTES,"UTF-8")."]?")?>)) 
-					     location.href="problem_del.php?id=<?php echo $row['problem_id']?>&getkey=<?php echo htmlentities($_SESSION[$OJ_NAME.'_'.'getkey'], ENT_QUOTES, 'UTF-8')?>"'>
+					     location.href="problem_del.php?id=<?php echo $row['problem_id']?>&getkey=<?php echo htmlentities($_SESSION[$skpre.'_'.'getkey'], ENT_QUOTES, 'UTF-8')?>"'>
 						<?php echo $MSG_DELETE ?>
 			              </a> </td>
 			        <?php
 		    }
           }
-      if(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'."p".$row['problem_id']]) ){
-        echo "<td><a href=problem_edit.php?id=".$row['problem_id']."&getkey=".htmlentities($_SESSION[$OJ_NAME.'_'.'getkey'], ENT_QUOTES, 'UTF-8').">$MSG_EDIT</a>";
+      if(isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'."p".$row['problem_id']]) ){
+        echo "<td><a href=problem_edit.php?id=".$row['problem_id']."&getkey=".htmlentities($_SESSION[$skpre.'_'.'getkey'], ENT_QUOTES, 'UTF-8').">$MSG_EDIT</a>";
         echo "<td><a href='javascript:phpfm(".$row['problem_id'].");'>$MSG_TEST_DATA</a>";
       }
     }

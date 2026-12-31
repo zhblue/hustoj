@@ -53,7 +53,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                 }
         }
         
-        if(isset($_SESSION[$OJ_NAME.'_'.'administrator'])){
+        if(isset($_SESSION[$skpre.'_'.'administrator'])){
         
             echo "<tr><td width='100%' colspan='5'><form>IP<input type='text' name='search'><input type='submit' value='$MSG_SEARCH' ></form></td></tr>";
       

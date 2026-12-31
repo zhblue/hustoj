@@ -5,7 +5,7 @@ if(PHP_SAPI === 'cli'){
 }else{
 	require_once (dirname(__FILE__)."/admin-header.php");
 	require_once(dirname(dirname(__FILE__))."/include/check_post_key.php");
-	if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_problem_importer']))) {
+	if (!(isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_problem_importer']))) {
 	  exit(1);
 	}
 }
@@ -50,13 +50,13 @@ function getLang($language) {
 }
 
 function submitSolution($pid,$solution,$language) {
-  global $OJ_NAME,$_SESSION;
+  global $OJ_NAME, $skpre,$_SESSION;
   $language = getLang($language);
   $len = mb_strlen($solution,'utf-8');
   if(PHP_SAPI === 'cli') {
   	$user_id='admin';
   }else{
-  	$user_id=$_SESSION[$OJ_NAME.'_'.'user_id']??"admin";
+  	$user_id=$_SESSION[$skpre.'_'.'user_id']??"admin";
   }
   $sql = "SELECT nick FROM users WHERE user_id=?";
   $nick = pdo_query($sql, $user_id);
@@ -143,7 +143,7 @@ function get_extension($file) {
 }
 
 function import_fps($tempfile) {
-  global $OJ_DATA,$OJ_REDIS,$OJ_REDISSERVER,$OJ_REDISPORT,$OJ_REDISQNAME,$domain,$DOMAIN,$OJ_NAME,$OJ_REMOTE_JUDGE,$user_id;
+  global $OJ_DATA,$OJ_REDIS,$OJ_REDISSERVER,$OJ_REDISPORT,$OJ_REDISQNAME,$domain,$DOMAIN,$OJ_NAME, $skpre,$OJ_REMOTE_JUDGE,$user_id;
   $xmlDoc = simplexml_load_file($tempfile, 'SimpleXMLElement', LIBXML_PARSEHUGE);
   $searchNodes = $xmlDoc->xpath("/fps/item");
   $spid = 0;
@@ -213,7 +213,7 @@ function import_fps($tempfile) {
       pdo_query($sql, $user_id??"admin", "p$pid");
 
       pdo_query($sql, $user_id??"admin", "p$pid");
-      $_SESSION[$OJ_NAME.'_'."p$pid"] = true;
+      $_SESSION[$skpre.'_'."p$pid"] = true;
 
       $basedir = "$OJ_DATA/$pid";
       @mkdir($basedir);
@@ -387,7 +387,7 @@ function import_fps($tempfile) {
 
   if ($spid>0) {
     require_once(dirname(dirname(__FILE__))."/include/set_get_key.php");
-    //echo "<br><a class=blue href=contest_add.php?spid=$spid&getkey=".$_SESSION[$OJ_NAME.'_'.'getkey'].">Use these problems to create a contest.</a>";
+    //echo "<br><a class=blue href=contest_add.php?spid=$spid&getkey=".$_SESSION[$skpre.'_'.'getkey'].">Use these problems to create a contest.</a>";
   }
 }
 

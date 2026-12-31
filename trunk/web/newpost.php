@@ -1,7 +1,7 @@
 <?php
 require_once("discuss_func.inc.php");
 echo "<title>HUST Online Judge WebBoard >> New Thread</title>";
-if (!isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+if (!isset($_SESSION[$skpre . '_' . 'user_id'])) {
     echo "<script>location.replace('loginpage.php')</script>";
     exit(0);
 }
@@ -34,7 +34,7 @@ if (isset($_GET['cid'])) {
             <td width='5%' class='center'></td>
             <td width='15%' class='hidden-xs center'>
                 <?php
-                echo "<a href='../userinfo.php?user=".htmlentities($_SESSION[$OJ_NAME.'_'.'user_id'], ENT_QUOTES, 'UTF-8')."'>".htmlentities($_SESSION[$OJ_NAME.'_'.'user_id'], ENT_QUOTES, 'UTF-8')."</a>";
+                echo "<a href='../userinfo.php?user=".htmlentities($_SESSION[$skpre.'_'.'user_id'], ENT_QUOTES, 'UTF-8')."'>".htmlentities($_SESSION[$skpre.'_'.'user_id'], ENT_QUOTES, 'UTF-8')."</a>";
                 ?>
             </td>
             <td colspan=2>

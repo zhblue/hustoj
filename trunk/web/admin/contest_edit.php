@@ -4,7 +4,7 @@
   require_once("../include/const.inc.php");
 
   require_once("admin-header.php");
-  if(!(isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'contest_creator']))){
+  if(!(isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'contest_creator']))){
     exit(1);
   }
   echo "<center><h3>"."Edit-".$MSG_CONTEST."</h3></center>";
@@ -61,7 +61,7 @@ if(isset($_POST['startdate'])){
 
   $cid=intval($_POST['cid']);
 
-  if(!(isset($_SESSION[$OJ_NAME.'_'."m$cid"])||isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'contest_creator']))) exit();
+  if(!(isset($_SESSION[$skpre.'_'."m$cid"])||isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'contest_creator']))) exit();
 
   $description = str_replace("<p>", "", $description); 
   $description = str_replace("</p>", "<br />", $description);

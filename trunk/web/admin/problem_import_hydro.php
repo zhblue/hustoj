@@ -2,7 +2,7 @@
 require_once ("admin-header.php");
 require_once("../include/check_post_key.php");
 
-if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_problem_importer'])  )) {
+if (!(isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_problem_importer'])  )) {
   exit(1);
 }
 
@@ -200,8 +200,8 @@ if ($_FILES["fps"]["error"] > 0) {
                     array_push($inserted, basename(dirname($file_name)));
 
                     $sql = "INSERT INTO `privilege` (`user_id`,`rightstr`) VALUES(?,?)";
-                    pdo_query($sql, $_SESSION[$OJ_NAME . '_' . 'user_id'], "p$pid");
-                    $_SESSION[$OJ_NAME . '_' . "p$pid"] = true;
+                    pdo_query($sql, $_SESSION[$skpre . '_' . 'user_id'], "p$pid");
+                    $_SESSION[$skpre . '_' . "p$pid"] = true;
                 }
             } elseif (basename($file_name) == "problem_zh.md" || basename($file_name) == "problem.md") {
                 $file_content = replaceLT($file_content);
@@ -226,8 +226,8 @@ if ($_FILES["fps"]["error"] > 0) {
                     array_push($inserted, basename(dirname($file_name)));
 
                     $sql = "INSERT INTO `privilege` (`user_id`,`rightstr`) VALUES(?,?)";
-                    pdo_query($sql, $_SESSION[$OJ_NAME . '_' . 'user_id'], "p$pid");
-                    $_SESSION[$OJ_NAME . '_' . "p$pid"] = true;
+                    pdo_query($sql, $_SESSION[$skpre . '_' . 'user_id'], "p$pid");
+                    $_SESSION[$skpre . '_' . "p$pid"] = true;
                     echo "new PID:<a href='../problem.php?id=$pid'>" . htmlentities($title, ENT_QUOTES, "UTF-8") . "</a>";
                 } else if(in_array( basename(dirname($file_name)) , $inserted)) {
                     $sql = "UPDATE problem SET description=? WHERE problem_id=?";

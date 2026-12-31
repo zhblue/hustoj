@@ -15,7 +15,7 @@ if (!isset($_GET['id'])) {
     require("template/" . $OJ_TEMPLATE . "/error.php");
     exit(0);
 }
-if (!isset($_SESSION[$OJ_NAME . '_' . 'printer'])) {
+if (!isset($_SESSION[$skpre . '_' . 'printer'])) {
 
     $view_errors = "Not privileged!\n";
     require("template/" . $OJ_TEMPLATE . "/error.php");

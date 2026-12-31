@@ -1,6 +1,6 @@
 <?php require_once("admin-header.php");
 require_once("../include/check_get_key.php");
-if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']))){
+if (!(isset($_SESSION[$skpre.'_'.'administrator']))){
 	exit(1);
 }
 ?>

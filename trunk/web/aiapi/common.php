@@ -154,7 +154,7 @@ if(basename($_SERVER['PHP_SELF'])!=="cron.php"){
 		$is_problem_solution = true;
 	}
 	$ai_tutor_history = array();
-	if( isset($_SESSION[$OJ_NAME.'_administrator']) &&  basename($http_referer)=="aidba.php"){
+	if( isset($_SESSION[$skpre.'_administrator']) &&  basename($http_referer)=="aidba.php"){
 		$purpose=$_POST['purpose'];
 		$dbSqlPath = '/home/judge/src/install/db.sql';
 		$dbSchema = file_exists($dbSqlPath) ? file_get_contents($dbSqlPath) : "无法读取数据库结构文件。";
@@ -162,7 +162,7 @@ if(basename($_SERVER['PHP_SELF'])!=="cron.php"){
 		$prompt_user="任务目标：\"{$purpose}\"。\n\n 列名含义: ".json_encode($hustoj_zh_columns)." \n\n";
 	
 	}
-	if((isset($_SESSION[$OJ_NAME.'_administrator'])|| isset($_SESSION[$OJ_NAME.'_problem_editor']) ) ){
+	if((isset($_SESSION[$skpre.'_administrator'])|| isset($_SESSION[$skpre.'_problem_editor']) ) ){
 			$keyword="Linux运维";
 		if( basename($http_referer)=="news_add_page.php"){
 				$title=$_GET['title'];
@@ -231,7 +231,7 @@ if(basename($_SERVER['PHP_SELF'])!=="cron.php"){
 			$table="compileinfo";
 		}
 
-		if(isset($_SESSION[$OJ_NAME."_source_browser"])){
+		if(isset($_SESSION[$skpre."_source_browser"])){
 			$code_suggestion=$MSG_AI_CODE_SUGGESTION_SOURCE_BROWSER;
 		}else{
 			$code_suggestion=$MSG_AI_CODE_SUGGESTION;
@@ -260,7 +260,7 @@ if(basename($_SERVER['PHP_SELF'])!=="cron.php"){
 		if(!empty($problem["sample_output"])) $problem_text.="<br>\n\n## ".$MSG_Sample_Output."<br>\n\n".$problem["sample_output"]."<br>\n\n";
 		if(!empty($problem["hint"])) $problem_text.="<br>\n\n## ".$MSG_HINT."<br>\n\n".$problem["hint"]."<br>\n\n";
 		
-		if(!(isset($_SESSION[$OJ_NAME."_source_browser"])|| $user_id==$_SESSION[$OJ_NAME."_user_id"] )){
+		if(!(isset($_SESSION[$skpre."_source_browser"])|| $user_id==$_SESSION[$skpre."_user_id"] )){
 			echo $MSG_AI_INVALID_PARAM;
 			exit();
 		}
@@ -299,7 +299,7 @@ if(basename($_SERVER['PHP_SELF'])!=="cron.php"){
 	// 题目推荐（recommend.php）：根据近期做题记录与系统分类，给出练习建议
 	// ---------------------------------------------------------------------------
 	if (basename($http_referer) == "recommend.php" || isset($_POST['recent'])) {
-		if (!isset($_SESSION[$OJ_NAME . '_user_id'])) {
+		if (!isset($_SESSION[$skpre . '_user_id'])) {
 			echo "login required";
 			exit();
 		}
@@ -340,7 +340,7 @@ if(basename($_SERVER['PHP_SELF'])!=="cron.php"){
 			. "该用户最近做过的 " . count($recent) . " 道题目如下（标题 + 分类）：\n" . $recent_text;
 
 		// 历史 AI 答疑：受长度预算约束，查询失败时返回空串，原推荐流程照常工作
-		$history_text = recommend_ai_history_text($_SESSION[$OJ_NAME . '_user_id']);
+		$history_text = recommend_ai_history_text($_SESSION[$skpre . '_user_id']);
 		if ($history_text !== '') {
 			$prompt_user .= "\n【历史 AI 答疑记录】（用户过去就具体题目向 AI 求助的摘要，按时间倒序，已做长度截断）：\n" . $history_text . "\n";
 		}
@@ -355,11 +355,17 @@ if(basename($_SERVER['PHP_SELF'])!=="cron.php"){
 	if ($is_ai_tutor) {
 		require_once(dirname(__FILE__) . "/../include/ai_tutor.inc.php");
 
-		if (!isset($_SESSION[$OJ_NAME . '_user_id'])) {
+		// AI助教总开关（$OJ_AI_TUTOR，默认开启）：关闭后拒绝一切助教请求
+		if (isset($OJ_AI_TUTOR) && !$OJ_AI_TUTOR) {
+			echo "AI 助教暂未开放。";
+			exit();
+		}
+
+		if (!isset($_SESSION[$skpre . '_user_id'])) {
 			echo "login required";
 			exit();
 		}
-		$tutor_user = $_SESSION[$OJ_NAME . '_user_id'];
+		$tutor_user = $_SESSION[$skpre . '_user_id'];
 		$tutor_question = isset($_POST['message']) ? trim((string)$_POST['message']) : '';
 		if ($tutor_question === '') {
 			echo "请输入你的问题。";
@@ -446,7 +452,7 @@ if(basename($_SERVER['PHP_SELF'])!=="cron.php"){
 	// ---------------------------------------------------------------------------
 	if ($is_problem_solution) {
 		require_once(dirname(__FILE__) . "/../include/problem_solution.inc.php");
-		if (!(isset($_SESSION[$OJ_NAME . '_administrator']) || isset($_SESSION[$OJ_NAME . '_problem_editor']))) {
+		if (!(isset($_SESSION[$skpre . '_administrator']) || isset($_SESSION[$skpre . '_problem_editor']))) {
 			echo "permission denied";
 			exit();
 		}
@@ -464,7 +470,7 @@ if(basename($_SERVER['PHP_SELF'])!=="cron.php"){
 				exit();
 			}
 		} else {
-			$ps_uid = isset($_SESSION[$OJ_NAME . '_user_id']) ? $_SESSION[$OJ_NAME . '_user_id'] : 'admin';
+			$ps_uid = isset($_SESSION[$skpre . '_user_id']) ? $_SESSION[$skpre . '_user_id'] : 'admin';
 			$ps_aid = intval(pdo_query(
 				"INSERT INTO `problem_solution` (`problem_id`,`user_id`,`title`,`content`,`source`,`status`,`create_time`,`update_time`) VALUES (?,?,'','','ai',0,NOW(),NOW())",
 				$ps_pid, $ps_uid
@@ -525,23 +531,23 @@ if(basename($_SERVER['PHP_SELF'])!=="cron.php"){
 		// 同一篇题解已有进行中的生成任务时直接复用
 		$ps_existing = pdo_query(
 			"SELECT id FROM openai_task_queue WHERE user_id=? AND task_type='problem_solution.php' AND solution_id=? AND status IN (0,1) ORDER BY id DESC LIMIT 1",
-			$_SESSION[$OJ_NAME . '_user_id'], $ps_aid
+			$_SESSION[$skpre . '_user_id'], $ps_aid
 		);
 		if (!empty($ps_existing) && intval($ps_existing[0][0]) > 0) {
 			$insert_id = intval($ps_existing[0][0]);
 		} else {
-			$insert_id = pdo_query($sql, $_SESSION[$OJ_NAME . '_user_id'], 'problem_solution.php', $ps_aid, $ps_pid, json_encode($data));
+			$insert_id = pdo_query($sql, $_SESSION[$skpre . '_user_id'], 'problem_solution.php', $ps_aid, $ps_pid, json_encode($data));
 		}
 	} else if ($is_ai_tutor) {
 		// AI助教每条提问都独立处理，不做 1 分钟同键去重（防刷由上面的频率限制负责）
-		$insert_id = pdo_query($sql,$_SESSION[$OJ_NAME.'_user_id'],'ai_tutor.php',0,$pid,json_encode($data));
+		$insert_id = pdo_query($sql,$_SESSION[$skpre.'_user_id'],'ai_tutor.php',0,$pid,json_encode($data));
 	} else {
 		$check_sql="SELECT id FROM openai_task_queue WHERE user_id=? AND task_type=? AND solution_id=? AND problem_id=? AND status IN (0,1) AND update_date > DATE_SUB(NOW(), INTERVAL 1 MINUTE)";
-		$check_result=pdo_query($check_sql,$_SESSION[$OJ_NAME.'_user_id'],basename($http_referer),$sid,$pid);
+		$check_result=pdo_query($check_sql,$_SESSION[$skpre.'_user_id'],basename($http_referer),$sid,$pid);
 		if($check_result[0][0] > 0){
 				$insert_id = $check_result[0][0];  // 重复的请求直接返回id
 		}else{
-				$insert_id = pdo_query($sql,$_SESSION[$OJ_NAME.'_user_id'],basename($http_referer),$sid,$pid,json_encode($data));
+				$insert_id = pdo_query($sql,$_SESSION[$skpre.'_user_id'],basename($http_referer),$sid,$pid,json_encode($data));
 		}
 	}
 	echo $insert_id;

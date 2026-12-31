@@ -1,6 +1,6 @@
 <?php require_once("admin-header.php");
 
-if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'.'password_setter']) )){
+if (!(isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'.'password_setter']) )){
 	exit(1);
 }
 

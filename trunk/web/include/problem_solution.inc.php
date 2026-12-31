@@ -3,21 +3,21 @@
 // 状态：0=待审核/草稿，1=已发布，2=已拒绝
 if (!function_exists('problem_solution_is_manager')) {
     function problem_solution_is_manager() {
-        global $OJ_NAME;
-        return isset($_SESSION[$OJ_NAME . '_administrator']) || isset($_SESSION[$OJ_NAME . '_problem_editor']);
+        global $OJ_NAME, $skpre;
+        return isset($_SESSION[$skpre . '_administrator']) || isset($_SESSION[$skpre . '_problem_editor']);
     }
 }
 
 if (!function_exists('problem_solution_problem_visible')) {
     // 与 problem.php 的题目可见性逻辑保持一致；管理员/题目编辑可查看隐藏题
     function problem_solution_problem_visible($pid) {
-        global $OJ_NAME, $OJ_FREE_PRACTICE;
+        global $OJ_NAME, $skpre, $OJ_FREE_PRACTICE;
         $pid = intval($pid);
         if ($pid <= 0) return false;
         $now = date('Y-m-d H:i', time());
         if (problem_solution_is_manager()
-            || isset($_SESSION[$OJ_NAME . '_problem_verifiter'])
-            || isset($_SESSION[$OJ_NAME . '_contest_creator'])) {
+            || isset($_SESSION[$skpre . '_problem_verifiter'])
+            || isset($_SESSION[$skpre . '_contest_creator'])) {
             $rows = pdo_query("SELECT * FROM `problem` WHERE `problem_id`=?", $pid);
         } else if (!empty($OJ_FREE_PRACTICE)) {
             $rows = pdo_query("SELECT * FROM `problem` WHERE `problem_id`=? AND `defunct`='N'", $pid);
@@ -65,8 +65,8 @@ if (!function_exists('problem_solution_can_view')) {
         if ($manager) return true;
         if (intval($row['status']) === 1) return true;
         if ($user_id === null) {
-            global $OJ_NAME;
-            $user_id = isset($_SESSION[$OJ_NAME . '_user_id']) ? $_SESSION[$OJ_NAME . '_user_id'] : '';
+            global $OJ_NAME, $skpre;
+            $user_id = isset($_SESSION[$skpre . '_user_id']) ? $_SESSION[$skpre . '_user_id'] : '';
         }
         return ($user_id !== '' && (string)$row['user_id'] === (string)$user_id);
     }

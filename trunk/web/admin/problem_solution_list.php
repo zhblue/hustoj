@@ -1,7 +1,7 @@
 <?php
 require("admin-header.php");
 
-if (!(isset($_SESSION[$OJ_NAME . '_administrator']) || isset($_SESSION[$OJ_NAME . '_problem_editor']))) {
+if (!(isset($_SESSION[$skpre . '_administrator']) || isset($_SESSION[$skpre . '_problem_editor']))) {
     exit(1);
 }
 require_once("../include/problem_solution.inc.php");
