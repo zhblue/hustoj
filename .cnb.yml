@@ -41,6 +41,7 @@ $:
             attachments:
               - "./e2e/test-results/**"
               - "./php-server.log"
+              - "./e2e-cnb.log"
 
     - &deb-pipeline
       name: deb
@@ -58,6 +59,13 @@ $:
           settings:
             attachments:
               - "./dist/*.deb"
+      failStages:
+        - name: 上传 deb 构建日志
+          image: cnbcool/attachments:latest
+          allowFailure: true
+          settings:
+            attachments:
+              - "./build-deb.log"
 
   pull_request:
     - *e2e-pipeline

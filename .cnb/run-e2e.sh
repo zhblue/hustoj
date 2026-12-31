@@ -6,6 +6,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+# 同时写入日志文件，失败时由 failStages 作为附件上传，便于排查
+exec > >(tee "$ROOT/e2e-cnb.log") 2>&1
+
 export BASE_URL="${BASE_URL:-http://127.0.0.1:8080}"
 export OJ_DATA_DIR="${OJ_DATA_DIR:-/home/judge/data}"
 export TMPDIR="${TMPDIR:-/tmp}"

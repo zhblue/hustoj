@@ -5,12 +5,16 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+# 同时写入日志文件，失败时由 failStages 作为附件上传，便于排查
+exec > >(tee "$ROOT/build-deb.log") 2>&1
+set -x
+
 export DEBIAN_FRONTEND=noninteractive
 
 echo "==> [1/4] 安装打包工具"
 apt-get update
 apt-get install -y --no-install-recommends \
-  ca-certificates git debhelper build-essential dpkg-dev fakeroot
+  ca-certificates git debhelper build-essential libmysqlclient-dev dpkg-dev fakeroot
 
 echo "==> [2/4] 获取 hustoj-deb-ubuntu 打包模板"
 rm -rf /tmp/hustoj-deb-ubuntu
