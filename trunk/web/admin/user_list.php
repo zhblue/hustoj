@@ -94,8 +94,7 @@ if(isset($_GET['keyword']) && $_GET['keyword']!=""){
         }
         if($row['school']=="") $row['school']="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
         echo "<td fd='school' user_id='".$row['user_id']."'>".$row['school']."</td>";
-        if($row['group_name']=="") $row['group_name']="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
-        echo "<td fd='group_name' user_id='".$row['user_id']."'>".htmlspecialchars($row['group_name'], ENT_QUOTES, 'UTF-8')."</td>";
+        echo "<td fd='group_name' user_id='".$row['user_id']."'>".htmlspecialchars((string)$row['group_name'], ENT_QUOTES, 'UTF-8')."</td>";
         if($row['parent_phone']=="") $row['parent_phone']="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
         echo "<td fd='parent_phone' user_id='".$row['user_id']."'>".$row['parent_phone']."</td>";
         echo "<td>".$row['accesstime']."</td>";
@@ -157,7 +156,7 @@ function admin_mod(){
 		console.log("field:"+fd);
 
                 $(this).dblclick(function(){
-                        let oldval=sp.text();
+                        let oldval=sp.text().replace(/\u00a0/g,'').trim();
                         sp.html("<form onsubmit='return false;'><input type=hidden name='m' value='user_update_"+fd+"'><input type='hidden' name='user_id' value='"+user_id+"'><input type='text' name='"+fd+"' value='"+oldval+"' selected='true' class='input-large' size=20 ></form>");
                         let ipt=sp.find("input[name="+fd+"]");
                         ipt.focus();

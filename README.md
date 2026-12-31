@@ -163,6 +163,13 @@ Star us, please!
 	
 日期  | 类型 |  更新内容 | 图
 ------- | :--:  | :--: | :-------
+12-31 | 更新 | 新增「AI 助教」：多轮对话式编程答疑，可携带当前题目与学生最近一次提交，支持数学公式渲染，按积分计费；题目页可在页内打开悬浮窗，支持拖动、调整大小、最小化，方便一边看题面一边提问。 |
+12-31 | 更新 | 新增 AI 助教总开关 `$OJ_AI_TUTOR` 与后台 `ai_tutor` 权限：关闭开关后仅拥有 `ai_tutor` 权限的用户可用，且这类用户使用 AI 功能不扣积分。 |
+12-31 | 更新 | 新增题目题解功能：后台编辑/审核、用户投稿、AI 辅助生成题解。 |
+12-31 | 更新 | 会话前缀改用 `$skpre`（`md5(域名 + $OJ_NAME)`），`$OJ_NAME` 可包含空格等字符；升级后旧会话失效需重新登录。 |
+12-31 | 更新 | 新增 Playwright E2E 自动化测试与 GitHub Actions CI，覆盖登录、判题、比赛、AI 助教等核心流程，并修复多处 PHP 8 兼容问题。 |
+12-31 | 更新 | 安全加固：修复存储型 XSS、SQL 注入，以及 bshark 内置 moment 的 locale 路径穿越（CVE-2022-24785）。 |
+12-31 | 更新 | 新增 `docs/WorkBuddy.md`：介绍如何用 WorkBuddy 安装部署 HUSTOJ 并进行二次开发；支持在 Windows 10/11 上通过 WSL2 一键安装。 |
 10-26 | 更新 | 新增多组AI开发的皮肤模板 | http://demo.hustoj.com
 10-18 | 更新 | 增加NOI Linux 2.0 桌面模拟器，支持模拟看试题要求、创建目录结构、创建源码文件，模拟体验Geany和CodeBlockly编译运行程序，体验简单Linux命令行。|<img width="1221" height="768" alt="image" src="https://github.com/user-attachments/assets/34987fc9-ea3c-410a-a1df-b47e7d23d75c" />
 05-17 | 更新 | 支持基于testlib.h的交互器判题| 感谢Firefly提供的交互器例子。
