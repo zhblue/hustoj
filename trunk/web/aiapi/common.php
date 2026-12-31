@@ -367,6 +367,15 @@ if(basename($_SERVER['PHP_SELF'])!=="cron.php"){
 			echo "login required";
 			exit();
 		}
+		// 一次性提问令牌：每次提交必须携带页面发放的令牌，校验后立即作废并下发新令牌，
+		// 防止脚本绕过页面直接刷接口套取缓存中的他人答案。
+		$tutor_ask_token = isset($_POST['ask_token']) ? (string)$_POST['ask_token'] : '';
+		if (!ai_tutor_consume_ask_token($tutor_ask_token)) {
+			echo "页面已过期，请刷新页面后重试。";
+			exit();
+		}
+		$tutor_next_token = ai_tutor_issue_ask_token();
+		header('X-AI-Tutor-Token: ' . $tutor_next_token);
 		$tutor_user = $_SESSION[$skpre . '_user_id'];
 		// 拥有 ai_tutor 权限的用户使用 AI 功能不扣除积分
 		$tutor_privileged = ai_tutor_user_has_privilege($tutor_user);
@@ -447,6 +456,15 @@ if(basename($_SERVER['PHP_SELF'])!=="cron.php"){
 		}
 		$prompt_user = $tutor_ctx . "【学生当前问题】\n" . $tutor_question
 			. "\n\n请用循序渐进的提示帮助我理解，不要直接给出完整答案代码。";
+
+		// 复用已有答案：如果队列中已有其他用户问过完全相同的问题（同一题目/提交上下文与历史），
+		// 直接返回已完成任务的答案，不再插入新的 AI 请求、不消耗积分。
+		$tutor_cached = ai_tutor_find_cached_answer($tutor_pid, $prompt_user, $ai_tutor_history);
+		if ($tutor_cached !== null) {
+			header('Content-Type: application/json; charset=utf-8');
+			echo json_encode(array('cached' => true, 'answer' => $tutor_cached['answer'], 'token' => $tutor_next_token), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+			exit();
+		}
 	}
 
 	// ---------------------------------------------------------------------------

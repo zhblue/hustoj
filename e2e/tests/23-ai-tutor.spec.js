@@ -35,6 +35,12 @@ function sqlLiteral(s) {
   return "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "''") + "'";
 }
 
+async function fetchAskToken(ctx) {
+  const body = await (await ctx.get('/ai_tutor.php')).text();
+  const m = body.match(/"askToken":"([^"]+)"/);
+  return m ? m[1] : '';
+}
+
 function clearTutorTasks() {
   exec("DELETE FROM openai_task_queue WHERE id >= 9100 OR task_type='ai_tutor.php'");
 }
@@ -315,6 +321,7 @@ test.describe('ai tutor', () => {
     const res = await ctx.post('/aiapi/demo.php', {
       form: {
         action: 'ai_tutor',
+        ask_token: await fetchAskToken(ctx),
         message: '为什么我的代码会超时？',
         pid: '1000',
         attach_submission: '1',
@@ -357,14 +364,124 @@ test.describe('ai tutor', () => {
     await ctx.dispose();
   });
 
+  test('POST ai_tutor reuses completed answer for identical question without inserting new task', async ({ playwright }) => {
+    clearTutorTasks();
+    exec("UPDATE users SET coin_earned=100, coin_bonus=0, coin_spent=0 WHERE user_id='testuser'");
+    exec("UPDATE users SET coin_earned=100, coin_bonus=0, coin_spent=0 WHERE user_id='user2'");
+    const ctx = await newCtx(playwright, 'testuser');
+    const ctx2 = await newCtx(playwright, 'user2');
+    const question = '缓存复用测试：为什么二分边界总写错？';
+    try {
+      const post = async (c, extra) => {
+        const askToken = await fetchAskToken(c);
+        const r = await c.post('/aiapi/demo.php', {
+          form: { action: 'ai_tutor', ask_token: askToken, message: question, pid: '0', attach_submission: '0', history: '[]', ...extra },
+          failOnStatusCode: false,
+        });
+        return r.text();
+      };
+
+      let text = (await post(ctx)).trim();
+      expect(text).toMatch(/^\d+$/);
+      const firstId = parseInt(text, 10);
+      const answer = '## 缓存答案\n检查二分边界与循环不变量。';
+      exec(
+        `UPDATE openai_task_queue SET status=2, response_body=${sqlLiteral(JSON.stringify({ choices: [{ message: { content: answer } }] }))}, update_date=NOW() WHERE id=${firstId}`
+      );
+      const countBefore = query("SELECT COUNT(1) FROM openai_task_queue WHERE task_type='ai_tutor.php'");
+
+      // 另一个用户问完全相同的问题（同一题目上下文与历史）：直接返回已有答案，不插入新任务
+      text = (await post(ctx2)).trim();
+      assertNoPhpError(text, 'POST ai_tutor cached');
+      const hit = JSON.parse(text);
+      expect(hit.cached).toBe(true);
+      expect(hit.answer).toBe(answer);
+      expect(query("SELECT COUNT(1) FROM openai_task_queue WHERE task_type='ai_tutor.php'")).toBe(countBefore);
+      expect(query("SELECT coin_spent FROM users WHERE user_id='user2'")).toBe('0');
+
+      // 同一句话但题目上下文不同，不能复用（重新入队）
+      text = (await post(ctx2, { pid: '1000' })).trim();
+      expect(text).toMatch(/^\d+$/);
+      const secondId = parseInt(text, 10);
+      expect(secondId).not.toBe(firstId);
+      expect(query("SELECT COUNT(1) FROM openai_task_queue WHERE task_type='ai_tutor.php'")).toBe(String(parseInt(countBefore, 10) + 1));
+      exec(`DELETE FROM openai_task_queue WHERE id=${secondId}`);
+    } finally {
+      clearTutorTasks();
+      exec("UPDATE users SET coin_earned=100, coin_bonus=0, coin_spent=0 WHERE user_id='testuser'");
+      exec("UPDATE users SET coin_earned=0, coin_bonus=0, coin_spent=0 WHERE user_id='user2'");
+      await ctx.dispose();
+      await ctx2.dispose();
+    }
+  });
+
+  test('ai_tutor requires a one-time ask token and rotates it on every request', async ({ playwright }) => {
+    clearTutorTasks();
+    exec("UPDATE users SET coin_earned=100, coin_bonus=0, coin_spent=0 WHERE user_id='testuser'");
+    const ctx = await newCtx(playwright, 'testuser');
+    try {
+      // 直接 POST 不带令牌：被拒绝，不查缓存也不入队
+      let res = await ctx.post('/aiapi/demo.php', {
+        form: { action: 'ai_tutor', message: '令牌缺失测试', pid: '0', attach_submission: '0', history: '[]' },
+        failOnStatusCode: false,
+      });
+      let text = (await res.text()).trim();
+      expect(text).toContain('页面已过期');
+      expect(query("SELECT COUNT(1) FROM openai_task_queue WHERE task_type='ai_tutor.php'")).toBe('0');
+
+      // 页面加载后拿到一次性令牌
+      const page = await (await ctx.get('/ai_tutor.php')).text();
+      const m = page.match(/"askToken":"([a-f0-9]+)"/);
+      expect(m, 'askToken should be embedded in page config').toBeTruthy();
+      const token1 = m[1];
+
+      res = await ctx.post('/aiapi/demo.php', {
+        form: { action: 'ai_tutor', ask_token: token1, message: '令牌一次性测试', pid: '0', attach_submission: '0', history: '[]' },
+        failOnStatusCode: false,
+      });
+      text = (await res.text()).trim();
+      expect(text).toMatch(/^\d+$/);
+      const token2 = res.headers()['x-ai-tutor-token'];
+      expect(token2).toBeTruthy();
+      expect(token2).not.toBe(token1);
+
+      // 同一个令牌再次使用必须被拒绝
+      res = await ctx.post('/aiapi/demo.php', {
+        form: { action: 'ai_tutor', ask_token: token1, message: '令牌重放测试', pid: '0', attach_submission: '0', history: '[]' },
+        failOnStatusCode: false,
+      });
+      text = (await res.text()).trim();
+      expect(text).toContain('页面已过期');
+      expect(query("SELECT COUNT(1) FROM openai_task_queue WHERE task_type='ai_tutor.php'")).toBe('1');
+
+      // 响应头下发的新令牌可继续用于下一次提问，并再次轮换
+      res = await ctx.post('/aiapi/demo.php', {
+        form: { action: 'ai_tutor', ask_token: token2, message: '令牌轮换测试', pid: '0', attach_submission: '0', history: '[]' },
+        failOnStatusCode: false,
+      });
+      text = (await res.text()).trim();
+      expect(text).toMatch(/^\d+$/);
+      const token3 = res.headers()['x-ai-tutor-token'];
+      expect(token3).toBeTruthy();
+      expect(token3).not.toBe(token2);
+    } finally {
+      clearTutorTasks();
+      exec("UPDATE users SET coin_earned=100, coin_bonus=0, coin_spent=0 WHERE user_id='testuser'");
+      await ctx.dispose();
+    }
+  });
+
   test('POST ai_tutor validation branches', async ({ playwright }) => {
     clearTutorTasks();
     const ctx = await newCtx(playwright, 'testuser');
-    const post = (form) =>
-      ctx.post('/aiapi/demo.php', {
-        form: { action: 'ai_tutor', pid: '0', attach_submission: '0', ...form },
+    const post = async (form) => {
+      const askToken = await fetchAskToken(ctx);
+      const r = await ctx.post('/aiapi/demo.php', {
+        form: { action: 'ai_tutor', ask_token: askToken, pid: '0', attach_submission: '0', ...form },
         failOnStatusCode: false,
-      }).then((r) => r.text());
+      });
+      return r.text();
+    };
 
     // anonymous
     const anon = await newCtx(playwright, null);
@@ -413,9 +530,10 @@ test.describe('ai tutor', () => {
     exec(`DELETE FROM openai_task_queue WHERE id=${id}`);
     const ctx2 = await newCtx(playwright, 'user2');
     exec("UPDATE users SET coin_earned=10, coin_bonus=0, coin_spent=0 WHERE user_id='user2'");
+    const token2 = await fetchAskToken(ctx2);
     text = await ctx2
       .post('/aiapi/demo.php', {
-        form: { action: 'ai_tutor', message: '没有提交记录测试', pid: '1000', attach_submission: '1', history: '[]' },
+        form: { action: 'ai_tutor', ask_token: token2, message: '没有提交记录测试', pid: '1000', attach_submission: '1', history: '[]' },
       })
       .then((r) => r.text());
     // user2 has seed submissions on 1000 (solutions 13/14), so context should include them
@@ -453,8 +571,9 @@ test.describe('ai tutor', () => {
         expect(pageBody).toContain('你拥有 AI 助教权限，提问不消耗积分');
 
         // zero balance is fine for privileged users
+        const privilegedToken = await fetchAskToken(ctx);
         const res = await ctx.post('/aiapi/demo.php', {
-          form: { action: 'ai_tutor', message: '特权用户零积分提问', pid: '1000', attach_submission: '0' },
+          form: { action: 'ai_tutor', ask_token: privilegedToken, message: '特权用户零积分提问', pid: '1000', attach_submission: '0' },
           failOnStatusCode: false,
         });
         const text = (await res.text()).trim();
@@ -647,6 +766,34 @@ test.describe('ai tutor', () => {
     exec('DELETE FROM openai_task_queue');
     exec('DELETE FROM solution_ai_answer WHERE solution_id=999999');
     exec("UPDATE users SET coin_earned=100, coin_bonus=0, coin_spent=0 WHERE user_id='testuser'");
+  });
+
+  test('browser displays cached answer immediately without polling', async ({ browser }) => {
+    const context = await browser.newContext({ storageState: storageFor('testuser'), baseURL: BASE_URL });
+    const page = await context.newPage();
+    let polled = false;
+
+    await page.route('**/aiapi/demo.php', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ cached: true, answer: '## 复用答案\n\n队列里已有相同问题的解答。' }),
+      })
+    );
+    await page.route('**/aiapi/ajax.php?id=*', (route) => {
+      polled = true;
+      return route.fulfill({ status: 200, contentType: 'text/plain', body: 'waiting' });
+    });
+
+    await page.goto('/ai_tutor.php');
+    await page.fill('#ai-tutor-input', '重复的问题');
+    await page.click('#ai-tutor-send');
+
+    const bubble = page.locator('.ai-tutor-msg.assistant .ai-tutor-bubble');
+    await expect(bubble).toContainText('复用答案', { timeout: 10000 });
+    await expect(bubble.locator('h2')).toContainText('复用答案');
+    expect(polled).toBe(false);
+    await context.close();
   });
 
   test('browser chat flow renders markdown safely and clears history', async ({ browser }) => {

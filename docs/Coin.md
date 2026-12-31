@@ -29,7 +29,7 @@ HUSTOJ 内置一套积分（源码与界面中称为 `coin`，可通过语言包
 | 教师/管理员奖励或扣减 | 后台用户列表可编辑 `coin_bonus`、`coin_spent` | `admin/user_list.php`、`admin/ajax.php` |
 | 收藏/Star 奖励 | 检测到用户给官方仓库点 Star 后可置 `starred=1` 并 `coin_bonus += 5` | `include/my_func.inc.php` |
 | AI 运行错误答疑 | 完成任务后 `coin_spent += $OJ_AI_API_PRICE`（默认 1） | `aiapi/cron.php` |
-| AI 助教提问 | 完成后 `coin_spent += $OJ_AI_API_PRICE`（默认 1） | `aiapi/cron.php` |
+| AI 助教提问 | 完成后 `coin_spent += $OJ_AI_API_PRICE`（默认 1）；若命中相同问题的已有答案直接复用则不扣积分 | `aiapi/cron.php`、`aiapi/common.php` |
 | 拥有 `ai_tutor` 权限的用户 | 使用 AI 功能（AI 助教、运行错误 AI 答疑等）不扣除积分，也不校验余额；`$OJ_AI_TUTOR` 关闭时仍可使用 AI 助教 | `include/init.php`、`aiapi/common.php`、`aiapi/cron.php` |
 | 下载 WA 测试数据 | 要求余额 `> 0` 且开启 `$OJ_DOWNLOAD`，当前 `download.php` 只校验余额、不扣减 | `download.php` |
 | 大样例 `sample.zip` | 默认不校验积分（可用 `$OJ_SAMPLE_ZIP_LOGIN` 要求登录） | `download.php` |
