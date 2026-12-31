@@ -18,7 +18,8 @@ const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:8080';
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const WEB_ROOT = path.join(REPO_ROOT, 'trunk', 'web');
 const AIAPI_DIR = path.join(WEB_ROOT, 'aiapi');
-const PHP_BIN = process.env.PHP_BIN || path.resolve(__dirname, '../../../phpbin/php.exe');
+const LOCAL_PHP_BIN = path.resolve(__dirname, '../../../phpbin/php.exe');
+const PHP_BIN = process.env.PHP_BIN || (fs.existsSync(LOCAL_PHP_BIN) ? LOCAL_PHP_BIN : 'php');
 const PHP_INI = process.env.PHP_INI || path.resolve(__dirname, '../../../php-local.ini');
 const STUB_PROVIDER = path.join(AIAPI_DIR, '_e2e_ai_stub.php');
 
@@ -36,6 +37,15 @@ function sqlLiteral(s) {
 
 function clearTutorTasks() {
   exec("DELETE FROM openai_task_queue WHERE id >= 9100 OR task_type='ai_tutor.php'");
+}
+
+function grantAiTutor(userId) {
+  exec(`DELETE FROM privilege WHERE user_id=${sqlLiteral(userId)} AND rightstr='ai_tutor'`);
+  exec(`INSERT INTO privilege (user_id,rightstr,valuestr,defunct) VALUES (${sqlLiteral(userId)},'ai_tutor','true','N')`);
+}
+
+function revokeAiTutor(userId) {
+  exec(`DELETE FROM privilege WHERE user_id=${sqlLiteral(userId)} AND rightstr='ai_tutor'`);
 }
 
 // mariadb CLI batch mode escapes tabs/newlines, so read JSON columns as HEX.
@@ -62,6 +72,8 @@ test.describe('ai tutor', () => {
 
   test.afterAll(() => {
     clearTutorTasks();
+    revokeAiTutor('testuser');
+    revokeAiTutor('user2');
     exec("UPDATE users SET coin_earned=100, coin_bonus=0, coin_spent=0 WHERE user_id='testuser'");
     if (fs.existsSync(STUB_PROVIDER)) fs.rmSync(STUB_PROVIDER, { force: true });
   });
@@ -419,8 +431,61 @@ test.describe('ai tutor', () => {
     await ctx2.dispose();
   });
 
+  test('ai_tutor privilege overrides disabled switch and waives coin check', async ({ playwright }) => {
+    clearTutorTasks();
+    exec("UPDATE users SET coin_earned=0, coin_bonus=0, coin_spent=0 WHERE user_id='testuser'");
+    grantAiTutor('testuser');
+    try {
+      await withGlobal('$OJ_AI_TUTOR = false;', async () => {
+        const ctx = await newCtx(playwright, 'testuser');
+        const problemBody = await expectPageOk(await ctx.get('/problem.php?id=1000'), 'problem.php privileged');
+        expect(problemBody).toContain('ai_tutor.php?pid=1000');
+
+        const listBody = await expectPageOk(await ctx.get('/problemset.php'), 'problemset.php privileged');
+        expect(listBody).toContain('/ai_tutor.php');
+
+        const pageRes = await ctx.get('/ai_tutor.php?pid=1000');
+        expect(pageRes.status()).toBe(200);
+        const pageBody = await pageRes.text();
+        assertNoPhpError(pageBody, 'ai_tutor.php privileged');
+        expect(pageBody).not.toContain('AI 助教已被管理员关闭');
+        expect(pageBody).toContain('"canAsk":true');
+        expect(pageBody).toContain('你拥有 AI 助教权限，提问不消耗积分');
+
+        // zero balance is fine for privileged users
+        const res = await ctx.post('/aiapi/demo.php', {
+          form: { action: 'ai_tutor', message: '特权用户零积分提问', pid: '1000', attach_submission: '0' },
+          failOnStatusCode: false,
+        });
+        const text = (await res.text()).trim();
+        assertNoPhpError(text, 'POST ai_tutor privileged');
+        expect(text).toMatch(/^\d+$/);
+        const id = parseInt(text, 10);
+        expect(id).toBeGreaterThan(0);
+        exec(`DELETE FROM openai_task_queue WHERE id=${id}`);
+        await ctx.dispose();
+
+        // 普通用户仍被总开关拦截
+        const ctx2 = await newCtx(playwright, 'user2');
+        const problem2 = await expectPageOk(await ctx2.get('/problem.php?id=1000'), 'problem.php ordinary');
+        expect(problem2).not.toContain('ai_tutor.php?pid=1000');
+        const page2 = await (await ctx2.get('/ai_tutor.php?pid=1000')).text();
+        expect(page2).toContain('AI 助教已被管理员关闭');
+        expect(page2).toContain('"canAsk":false');
+        const res2 = await ctx2.post('/aiapi/demo.php', {
+          form: { action: 'ai_tutor', message: '关闭后提问', pid: '1000', attach_submission: '0' },
+          failOnStatusCode: false,
+        });
+        expect((await res2.text()).trim()).toContain('AI 助教暂未开放');
+        await ctx2.dispose();
+      });
+    } finally {
+      revokeAiTutor('testuser');
+      exec("UPDATE users SET coin_earned=100, coin_bonus=0, coin_spent=0 WHERE user_id='testuser'");
+    }
+  });
+
   test('aiapi/cron.php processes ai_tutor task and charges coin_spent', async () => {
-    test.skip(!fs.existsSync(PHP_BIN), 'local PHP binary not available');
     clearTutorTasks();
     exec('DELETE FROM openai_task_queue');
     exec("UPDATE users SET coin_earned=100, coin_bonus=0, coin_spent=0 WHERE user_id='testuser'");
@@ -500,6 +565,88 @@ test.describe('ai tutor', () => {
     const spent = parseInt(query("SELECT coin_spent FROM users WHERE user_id='testuser'"), 10);
     expect(spent).toBe(1); // $OJ_AI_API_PRICE default is 1
     exec('DELETE FROM openai_task_queue');
+  });
+
+  test('aiapi/cron.php skips coin deduction for ai_tutor privilege users', async () => {
+    clearTutorTasks();
+    exec('DELETE FROM openai_task_queue');
+    exec('DELETE FROM solution_ai_answer WHERE solution_id=999999');
+    exec("UPDATE users SET coin_earned=100, coin_bonus=0, coin_spent=0 WHERE user_id='testuser'");
+    grantAiTutor('testuser');
+
+    const received = [];
+    const server = http.createServer((req, res) => {
+      let raw = '';
+      req.on('data', (c) => (raw += c));
+      req.on('end', () => {
+        received.push(raw);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ choices: [{ message: { content: '## 提示\n特权用户不扣积分。' } }] }));
+      });
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const port = server.address().port;
+
+    const requestBody = JSON.stringify({
+      model: 'stub-model',
+      messages: [{ role: 'user', content: '特权用户测试' }],
+    });
+    exec(
+      'INSERT INTO openai_task_queue (user_id,task_type,solution_id,problem_id,request_body,status,create_date,update_date) VALUES ' +
+        `('testuser','ai_tutor.php',0,1000,${sqlLiteral(requestBody)},0,NOW(),NOW()),` +
+        `('testuser','reinfo.php',999999,0,${sqlLiteral(requestBody)},0,NOW(),NOW())`
+    );
+
+    fs.writeFileSync(
+      STUB_PROVIDER,
+      [
+        '<?php',
+        `$url = 'http://127.0.0.1:${port}/v1/chat/completions';`,
+        "$apiKey = 'test-key';",
+        '$models = array("stub-model");',
+        '$temperature = 0.2;',
+        'if(basename(get_included_files()[0])!="cron.php") require_once(dirname(__FILE__)."/common.php");',
+      ].join('\n')
+    );
+
+    const phpArgs = fs.existsSync(PHP_INI) ? ['-c', PHP_INI] : [];
+    try {
+      await withGlobal('$OJ_AI_API_URL = "aiapi/_e2e_ai_stub.php";', async () => {
+        const out = await new Promise((resolve, reject) => {
+          const child = spawn(PHP_BIN, [...phpArgs, path.join(AIAPI_DIR, 'cron.php')], {
+            cwd: AIAPI_DIR,
+            stdio: ['ignore', 'pipe', 'pipe'],
+          });
+          let stdout = '';
+          let stderr = '';
+          child.stdout.on('data', (d) => (stdout += d));
+          child.stderr.on('data', (d) => (stderr += d));
+          child.on('error', reject);
+          child.on('close', (code) => resolve({ code, stdout, stderr }));
+          setTimeout(() => {
+            try { child.kill(); } catch (e) { /* ignore */ }
+            reject(new Error('cron.php timed out'));
+          }, 30000);
+        });
+        expect(out.code, `cron exit ${out.code}: ${out.stdout}\n${out.stderr}`).toBe(0);
+      });
+    } finally {
+      if (fs.existsSync(STUB_PROVIDER)) fs.rmSync(STUB_PROVIDER, { force: true });
+      revokeAiTutor('testuser');
+      await new Promise((resolve) => server.close(resolve));
+    }
+
+    expect(received.length).toBe(2);
+    const spent = parseInt(query("SELECT coin_spent FROM users WHERE user_id='testuser'"), 10);
+    expect(spent).toBe(0);
+    const done = parseInt(
+      query("SELECT COUNT(1) FROM openai_task_queue WHERE status=2 AND task_type IN ('ai_tutor.php','reinfo.php')"),
+      10
+    );
+    expect(done).toBe(2);
+    exec('DELETE FROM openai_task_queue');
+    exec('DELETE FROM solution_ai_answer WHERE solution_id=999999');
+    exec("UPDATE users SET coin_earned=100, coin_bonus=0, coin_spent=0 WHERE user_id='testuser'");
   });
 
   test('browser chat flow renders markdown safely and clears history', async ({ browser }) => {

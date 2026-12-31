@@ -60,9 +60,11 @@ if ($pid > 0 && !empty($user_id)) {
     $view_has_submission = !empty($subs) && is_array($subs);
 }
 
-$view_tutor_disabled = (isset($OJ_AI_TUTOR) && !$OJ_AI_TUTOR);
+$view_tutor_privileged = !empty($OJ_AI_TUTOR_PRIVILEGED) || ai_tutor_user_has_privilege($user_id);
+$view_tutor_disabled = (isset($OJ_AI_TUTOR) && !$OJ_AI_TUTOR) && !$view_tutor_privileged;
 $view_ai_enabled = !$view_tutor_disabled && !empty($OJ_AI_API_URL);
-$view_price = isset($OJ_AI_API_PRICE) ? intval($OJ_AI_API_PRICE) : 0;
+// 拥有 ai_tutor 权限的用户使用 AI 功能不扣除积分，等效价格为 0
+$view_price = $view_tutor_privileged ? 0 : (isset($OJ_AI_API_PRICE) ? intval($OJ_AI_API_PRICE) : 0);
 $view_coin = isset($coin) ? intval($coin) : 0;
 $view_can_ask = $view_ai_enabled && ($view_price <= 0 || $view_coin >= $view_price);
 

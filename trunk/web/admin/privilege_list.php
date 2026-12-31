@@ -17,7 +17,7 @@ $escape = static function ($value) {
 $privileges = "'administrator','source_browser','contest_creator','user_adder'," .
     "'http_judge','problem_editor','tag_adder','problem_importer'," .
     "'problem_verifiter','password_setter','printer','balloon','vip'," .
-    "'problem_start','problem_end','service_port'";
+    "'problem_start','problem_end','service_port','ai_tutor'";
 
 $keyword = trim((string)($_GET['keyword'] ?? ''));
 $page = max(1, intval($_GET['page'] ?? 1));

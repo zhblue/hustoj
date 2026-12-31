@@ -79,6 +79,7 @@
 | `vip` | VIP 标识（预留） |
 | `problem_start` / `problem_end` | 配合 `valuestr` 指定 HTTP 判题账号领取题号范围 |
 | `service_port` | 调用 `service.php` 自测接口 |
+| `ai_tutor` | AI 助教特权：`$OJ_AI_TUTOR` 关闭时仍可使用 AI 助教，且使用 AI 功能不扣除积分 |
 | `teacher` | 教师身份（部分页面判断） |
 
 特殊权限：`c<cid>`（私有/可注册比赛的参赛资格）、`s<pid>`（单题源码查看）、`p<pid>`（导入题目时给操作者的单题管理/查看权限）、`m<cid>`（比赛相关会话/管理标记）。完整说明与 `contest_type` 位标志见 [权限与比赛锁定标志](/Permissions)。

@@ -136,6 +136,27 @@ if (!function_exists('ai_tutor_sanitize_history')) {
     }
 }
 
+if (!function_exists('ai_tutor_user_has_privilege')) {
+    // 判断用户是否拥有 ai_tutor 权限（privilege 表 rightstr='ai_tutor' 且未停用）。
+    // 拥有该权限的用户：$OJ_AI_TUTOR 关闭时仍可使用 AI 助教；使用 AI 功能不扣除积分。
+    function ai_tutor_user_has_privilege($user_id = null) {
+        global $skpre;
+        if ($user_id === null || $user_id === '') {
+            if (!isset($skpre) || !isset($_SESSION[$skpre . '_user_id'])) return false;
+            $user_id = $_SESSION[$skpre . '_user_id'];
+        }
+        $user_id = (string)$user_id;
+        if ($user_id === '') return false;
+        $rows = pdo_query(
+            "SELECT valuestr FROM privilege WHERE user_id=? AND rightstr='ai_tutor' AND defunct='N' LIMIT 1",
+            $user_id
+        );
+        if (empty($rows) || !is_array($rows)) return false;
+        $val = isset($rows[0]['valuestr']) ? strtolower(trim((string)$rows[0]['valuestr'])) : 'true';
+        return !in_array($val, array('false', '0', 'no', 'off'), true);
+    }
+}
+
 if (!function_exists('ai_tutor_user_balance')) {
     // 返回用户当前可用积分（coin_earned + coin_bonus - coin_spent）。
     function ai_tutor_user_balance($user_id) {

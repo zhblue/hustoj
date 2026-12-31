@@ -355,8 +355,10 @@ if(basename($_SERVER['PHP_SELF'])!=="cron.php"){
 	if ($is_ai_tutor) {
 		require_once(dirname(__FILE__) . "/../include/ai_tutor.inc.php");
 
-		// AI助教总开关（$OJ_AI_TUTOR，默认开启）：关闭后拒绝一切助教请求
-		if (isset($OJ_AI_TUTOR) && !$OJ_AI_TUTOR) {
+		// AI助教总开关（$OJ_AI_TUTOR，默认开启）：关闭后拒绝助教请求；
+		// 拥有 ai_tutor 权限的用户例外，仍可使用 AI 助教。
+		$tutor_privileged_before_login = isset($_SESSION[$skpre . '_user_id']) && ai_tutor_user_has_privilege($_SESSION[$skpre . '_user_id']);
+		if (isset($OJ_AI_TUTOR) && !$OJ_AI_TUTOR && !$tutor_privileged_before_login) {
 			echo "AI 助教暂未开放。";
 			exit();
 		}
@@ -366,6 +368,8 @@ if(basename($_SERVER['PHP_SELF'])!=="cron.php"){
 			exit();
 		}
 		$tutor_user = $_SESSION[$skpre . '_user_id'];
+		// 拥有 ai_tutor 权限的用户使用 AI 功能不扣除积分
+		$tutor_privileged = ai_tutor_user_has_privilege($tutor_user);
 		$tutor_question = isset($_POST['message']) ? trim((string)$_POST['message']) : '';
 		if ($tutor_question === '') {
 			echo "请输入你的问题。";
@@ -377,9 +381,9 @@ if(basename($_SERVER['PHP_SELF'])!=="cron.php"){
 			exit();
 		}
 
-		// 积分校验（$OJ_AI_API_PRICE <= 0 表示免费）
+		// 积分校验（$OJ_AI_API_PRICE <= 0 表示免费；拥有 ai_tutor 权限的用户不扣积分，无需校验余额）
 		$tutor_price = isset($OJ_AI_API_PRICE) ? intval($OJ_AI_API_PRICE) : 0;
-		if ($tutor_price > 0) {
+		if ($tutor_price > 0 && !$tutor_privileged) {
 			$tutor_balance = ai_tutor_user_balance($tutor_user);
 			if ($tutor_balance < $tutor_price) {
 				echo "积分不足，每次提问需要 {$tutor_price} 积分，当前余额 {$tutor_balance} 积分。";
