@@ -25,7 +25,7 @@ if (isset($OJ_MAIL) && !$OJ_MAIL) {
 $view_title = $MSG_MAIL;
 $to_user = "";
 $title = "";
-$from_user = isset($_SESSION[$OJ_NAME . '_' . 'user_id']) ? $_SESSION[$OJ_NAME . '_' . 'user_id'] : "";
+$from_user = isset($_SESSION[$skpre . '_' . 'user_id']) ? $_SESSION[$skpre . '_' . 'user_id'] : "";
 if (isset($_GET['to_user'])) {
     $to_user = $_GET['to_user'];
 }
@@ -33,7 +33,7 @@ if (isset($_GET['title'])) {
     $title = $_GET['title'];
 }
 
-if (!isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+if (!isset($_SESSION[$skpre . '_' . 'user_id'])) {
     $view_errors = "<a href=loginpage.php>$MSG_Login</a>";
     require("template/" . $OJ_TEMPLATE . "/error.php");
     exit ();
@@ -55,7 +55,7 @@ if (isset($_GET['vid'])) {
     $vid = intval($_GET['vid']);
     $sql = "SELECT * FROM `mail` WHERE `mail_id`=?
 								and (to_user=? or from_user=?)";
-    $result = pdo_query($sql, $vid, $_SESSION[$OJ_NAME . '_' . 'user_id'], $_SESSION[$OJ_NAME . '_' . 'user_id']);
+    $result = pdo_query($sql, $vid, $_SESSION[$skpre . '_' . 'user_id'], $_SESSION[$skpre . '_' . 'user_id']);
     if (!empty($result)) {
         $row = $result[0];
         $from_user = $row['from_user'];
@@ -75,7 +75,7 @@ if (isset($_POST['to_user'])) {
     $to_user = $_POST ['to_user'];
     $title = $_POST ['title'];
     $content = $_POST ['content'];
-    $from_user = $_SESSION[$OJ_NAME . '_' . 'user_id'];
+    $from_user = $_SESSION[$skpre . '_' . 'user_id'];
     if (false) {
         $to_user = stripslashes($to_user);
         $title = stripslashes($title);
@@ -105,7 +105,7 @@ if (isset($_POST['to_user'])) {
 //list mail
 $sql = "SELECT * FROM `mail` WHERE to_user=? or from_user=?
 					order by mail_id desc";
-$result = pdo_query($sql, $_SESSION[$OJ_NAME . '_' . 'user_id'], $_SESSION[$OJ_NAME . '_' . 'user_id']);
+$result = pdo_query($sql, $_SESSION[$skpre . '_' . 'user_id'], $_SESSION[$skpre . '_' . 'user_id']);
 $view_mail = array();
 $i = 0;
 foreach ($result as $row) {

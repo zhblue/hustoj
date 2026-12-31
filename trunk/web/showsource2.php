@@ -32,7 +32,7 @@ $sproblem_id = $row['problem_id'];
 $view_user_id = $suser_id = $row['user_id'];
 $contest_id = $row['contest_id'];
 
-if (!(isset($_SESSION[$OJ_NAME . "_source_browser"]) || isset($_SESSION[$OJ_NAME . "_administrator"]))) {
+if (!(isset($_SESSION[$skpre . "_source_browser"]) || isset($_SESSION[$skpre . "_administrator"]))) {
     if ($contest_id > 0) {
         $sql = "select start_time,end_time from contest where contest_id=?";
         $result = pdo_query($sql, $contest_id);
@@ -78,7 +78,7 @@ if (!(isset($_SESSION[$OJ_NAME . "_source_browser"]) || isset($_SESSION[$OJ_NAME
 
 
 if (isset($OJ_EXAM_CONTEST_ID)) {
-    if ($contest_id < $OJ_EXAM_CONTEST_ID && !isset($_SESSION[$OJ_NAME . '_' . 'source_browser'])) {
+    if ($contest_id < $OJ_EXAM_CONTEST_ID && !isset($_SESSION[$skpre . '_' . 'source_browser'])) {
         $view_errors = "<center>";
         $view_errors .= "<h3>$MSG_CONTEST_ID : " . $OJ_EXAM_CONTEST_ID . "+ </h3>";
         $view_errors .= "<p> $MSG_SOURCE_NOT_ALLOWED_FOR_EXAM </p>";
@@ -90,16 +90,16 @@ if (isset($OJ_EXAM_CONTEST_ID)) {
     }
 }
 
-if (isset($OJ_AUTO_SHARE) && $OJ_AUTO_SHARE && isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+if (isset($OJ_AUTO_SHARE) && $OJ_AUTO_SHARE && isset($_SESSION[$skpre . '_' . 'user_id'])) {
     $sql = "SELECT 1 FROM solution where 
 			result=4 and problem_id=$sproblem_id and user_id=?";
-    $rrs = pdo_query($sql, $_SESSION[$OJ_NAME . '_' . 'user_id']);
+    $rrs = pdo_query($sql, $_SESSION[$skpre . '_' . 'user_id']);
     $ok = (count($rrs) > 0);
 
 }
 $view_source = "No source code available!";
-if (isset($_SESSION[$OJ_NAME . '_' . 'user_id']) && $row && $owner == $_SESSION[$OJ_NAME . '_' . 'user_id']) $ok = true;
-if (isset($_SESSION[$OJ_NAME . '_' . 'source_browser'])) $ok = true;
+if (isset($_SESSION[$skpre . '_' . 'user_id']) && $row && $owner == $_SESSION[$skpre . '_' . 'user_id']) $ok = true;
+if (isset($_SESSION[$skpre . '_' . 'source_browser'])) $ok = true;
 
 $sql = "SELECT `source` FROM `source_code_user` WHERE `solution_id`=?";
 $result = pdo_query($sql, $id);

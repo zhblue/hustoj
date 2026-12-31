@@ -2,7 +2,7 @@
 require_once ("admin-header.php");
 require_once("../include/check_post_key.php");
 
-if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_problem_importer'])  )) {
+if (!(isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_problem_importer'])  )) {
   exit(1);
 }
 
@@ -284,7 +284,7 @@ function kat_write($path, $content, $mode = 0) {
 }
 
 function import_kattis_problem($zip, $map, $root, $OJ_DATA) {
-  global $KAT_YAML_MAX, $KAT_TEXT_MAX, $KAT_DATA_MAX, $KAT_DESC_MAX, $OJ_NAME, $DB_NAME;
+  global $KAT_YAML_MAX, $KAT_TEXT_MAX, $KAT_DATA_MAX, $KAT_DESC_MAX, $OJ_NAME, $skpre, $DB_NAME;
   if (!isset($DB_NAME) || $DB_NAME === '') $DB_NAME = 'jol';
 
   $prefix = ($root === '' ? '' : $root . '/');
@@ -363,8 +363,8 @@ function import_kattis_problem($zip, $map, $root, $OJ_DATA) {
   if (!file_exists($OJ_DATA . "/" . $pid)) @mkdir($OJ_DATA . "/" . $pid, 0755, true);
 
   $sql = "INSERT INTO `privilege` (`user_id`,`rightstr`) VALUES(?,?)";
-  pdo_query($sql, $_SESSION[$OJ_NAME . '_' . 'user_id'], "p$pid");
-  $_SESSION[$OJ_NAME . '_' . "p$pid"] = true;
+  pdo_query($sql, $_SESSION[$skpre . '_' . 'user_id'], "p$pid");
+  $_SESSION[$skpre . '_' . "p$pid"] = true;
 
   $written = 0;
   $missing_out = 0;

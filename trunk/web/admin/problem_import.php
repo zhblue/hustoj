@@ -2,7 +2,7 @@
   require_once("../include/db_info.inc.php");
   require_once("admin-header.php");
 
-  if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'.'contest_creator']) || isset($_SESSION[$OJ_NAME.'_problem_importer']))) {
+  if (!(isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'.'contest_creator']) || isset($_SESSION[$skpre.'_problem_importer']))) {
     exit(1);
   }
 
@@ -67,7 +67,7 @@
     <form class='form-inline aj-up' action='problem_import_xml.php' method=post enctype="multipart/form-data">
       <div class='form-group'>
         <input class='form-control' type=file name=fps required>
-        editor:<input class='form-control' type=text name='user_id' value='<?php echo htmlentities($_SESSION[$OJ_NAME.'_user_id'])?>' >
+        editor:<input class='form-control' type=text name='user_id' value='<?php echo htmlentities($_SESSION[$skpre.'_user_id'])?>' >
         <button class='btn btn-success btn-sm' type=submit>Upload to HUSTOJ</button>
       </div>
       <?php require("../include/set_post_key.php");?>

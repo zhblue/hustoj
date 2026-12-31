@@ -19,9 +19,9 @@ if (!function_exists('mb_trim')) {
 	}
 }
 function checkmail(){
-	global $OJ_NAME,$_SESSION;
+	global $OJ_NAME, $skpre,$_SESSION;
 	$sql="SELECT count(1) AS cnt FROM `mail` WHERE new_mail=1 AND `to_user`=?";
-	$result=pdo_query($sql,$_SESSION[$OJ_NAME.'_'.'user_id']);
+	$result=pdo_query($sql,$_SESSION[$skpre.'_'.'user_id']);
 	if(!$result) return '';
 	$row=$result[0];
 	$cnt=isset($row['cnt']) ? intval($row['cnt']) : (isset($row[0]) ? intval($row[0]) : 0);
@@ -248,8 +248,8 @@ function problem_locked($problem_id,$level=1){
 }
 
 function source_available($solution_id,$contest_id=0){
-	global $OJ_NAME,$_SESSION,$ip;
-	if(isset($_SESSION[$OJ_NAME."_administrator"])||isset($_SESSION[$OJ_NAME."_source_browser"])){
+	global $OJ_NAME, $skpre,$_SESSION,$ip;
+	if(isset($_SESSION[$skpre."_administrator"])||isset($_SESSION[$skpre."_source_browser"])){
 		return true;
 	}
 	$sql="select user_id,problem_id,contest_id from solution where solution_id=?";
@@ -261,7 +261,7 @@ function source_available($solution_id,$contest_id=0){
 		$problem_id=$result[0]["problem_id"];
 		$solution_cid=$result[0]["contest_id"];
 		if($problem_id==0) return false;
-		if($user_id!=$_SESSION[$OJ_NAME."_user_id"]) return false;
+		if($user_id!=$_SESSION[$skpre."_user_id"]) return false;
 		if($contest_id>0 && $solution_cid!=$contest_id){
 			$sql="select contest_type,subnet from contest where contest_id=? ";
 			$result=pdo_query($sql,$contest_id);
@@ -759,10 +759,10 @@ $now=date('Y-m-d H:i', time());
 }
 function check_ac($cid,$pid,$noip){
   //require_once("./include/db_info.inc.php");
-  global $OJ_NAME;
+  global $OJ_NAME, $skpre;
   if($noip){
     $sql="SELECT count(*) FROM `solution` WHERE `contest_id`=? AND `num`=? and `problem_id`!=0  AND `user_id`=?";
-    $result=pdo_query($sql,$cid,$pid,$_SESSION[$OJ_NAME.'_'.'user_id']);
+    $result=pdo_query($sql,$cid,$pid,$_SESSION[$skpre.'_'.'user_id']);
     $row=$result[0];
     $sub=intval($row[0]);
   if ($sub>0) return "<div class='label label-default'>?</div>";
@@ -770,13 +770,13 @@ function check_ac($cid,$pid,$noip){
     
   }
   $sql="SELECT count(*) FROM `solution` WHERE `contest_id`=? AND `num`=? AND `result`='4' AND `user_id`=?";
-  $result=pdo_query($sql,$cid,$pid,$_SESSION[$OJ_NAME.'_'.'user_id']);
+  $result=pdo_query($sql,$cid,$pid,$_SESSION[$skpre.'_'.'user_id']);
   $row=$result[0];
   $ac=intval($row[0]);
   if ($ac>0) return "<div class='label label-success'>Y</div>";
   
   $sql="SELECT count(*) FROM `solution` WHERE `contest_id`=? AND `num`=? AND `result`!=4 and `problem_id`!=0  AND `user_id`=?";
-  $result=pdo_query($sql,$cid,$pid,$_SESSION[$OJ_NAME.'_'.'user_id']);
+  $result=pdo_query($sql,$cid,$pid,$_SESSION[$skpre.'_'.'user_id']);
   $row=$result[0];
   $sub=intval($row[0]);
   

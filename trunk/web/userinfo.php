@@ -88,7 +88,7 @@ if (!empty($bible)) {
 }
 $now = date('Y-m-d H:i', time());
 $exceptions = array();
-if (isset($OJ_NOIP_KEYWORD) && $OJ_NOIP_KEYWORD && !isset($_SESSION[$OJ_NAME . "_administrator"])) {  // && !isset($_SESSION[$OJ_NAME."_administrator"])   管理员不受限
+if (isset($OJ_NOIP_KEYWORD) && $OJ_NOIP_KEYWORD && !isset($_SESSION[$skpre . "_administrator"])) {  // && !isset($_SESSION[$skpre."_administrator"])   管理员不受限
 
     $sql = "select contest_id from contest c where  c.start_time<'$now' and c.end_time>'$now' and ( c.title like '%$OJ_NOIP_KEYWORD%' or ((c.contest_type & 20) >0 and end_time>now() ) )";
     $row = mysql_query_cache($sql);
@@ -102,7 +102,7 @@ if (!empty($exceptions)) {
     $not_in_noip = "";
 }
 $view_title = $user . "@" . $OJ_NAME;
-if (isset($_SESSION[$OJ_NAME . '_' . 'administrator']))
+if (isset($_SESSION[$skpre . '_' . 'administrator']))
     $sql = "select * FROM `users` WHERE `user_id`=? ";
 else
     $sql = "select * FROM `users` WHERE `user_id`=? and user_id not in ($OJ_RANK_HIDDEN) ";
@@ -159,7 +159,7 @@ $coin_bonus = intval($row['coin_bonus']);
 $coin_spent = intval($row['coin_spent']);
 $coin_balance = $coin_earned + $coin_bonus - $coin_spent;
 
-if (isset($_SESSION[$OJ_NAME . '_' . 'administrator'])) {
+if (isset($_SESSION[$skpre . '_' . 'administrator'])) {
     $sql = "select user_id,password,ip,`time` FROM `loginlog` WHERE `user_id`=? order by `time` desc LIMIT 0,50";
     $view_userinfo = mysql_query_cache($sql, $user);
 }
@@ -191,10 +191,10 @@ foreach ($result as $row) {
 }
 
 $acc_arr = array();
-if (isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+if (isset($_SESSION[$skpre . '_' . 'user_id'])) {
     $sql = "select distinct `problem_id` FROM `solution` WHERE `user_id`=? AND `result`=4 $not_in_noip";
     if (isset($pids) && $pids != "") $sql .= " and problem_id in ($pids)";
-    $result = mysql_query_cache($sql, $_SESSION[$OJ_NAME . '_' . 'user_id']);
+    $result = mysql_query_cache($sql, $_SESSION[$skpre . '_' . 'user_id']);
     foreach ($result as $row)
         $acc_arr[$row[0]] = true;
 }

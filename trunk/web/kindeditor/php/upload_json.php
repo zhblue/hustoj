@@ -7,12 +7,12 @@
  *
  */
 require_once("../../include/db_info.inc.php");
-if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator'])
-      ||isset($_SESSION[$OJ_NAME.'_'.'problem_editor'])
-      ||isset($_SESSION[$OJ_NAME.'_'.'contest_creator'])
+if (!(isset($_SESSION[$skpre.'_'.'administrator'])
+      ||isset($_SESSION[$skpre.'_'.'problem_editor'])
+      ||isset($_SESSION[$skpre.'_'.'contest_creator'])
      )){
         echo "<a href='../loginpage.php'>".(isset($MSG_Login)?$MSG_Login:"Please Login First!")."</a>";
-	//echo $_SESSION[$OJ_NAME.'_'.'administrator']."[$OJ_NAME]";
+	//echo $_SESSION[$skpre.'_'.'administrator']."[$OJ_NAME]";
         exit(1);
 }
 

@@ -2,8 +2,8 @@
 require_once("include/curl.php");
 $unixnow = time();
 $cid = abs(intval($_GET['cid']));
-if (isset($_SESSION[$OJ_NAME . "_user_id"]))
-    $user_id = $_SESSION[$OJ_NAME . "_user_id"];
+if (isset($_SESSION[$skpre . "_user_id"]))
+    $user_id = $_SESSION[$skpre . "_user_id"];
 else
     $user_id = "";
 if ($cid < 0) $cid = -$cid;
@@ -49,7 +49,7 @@ if (!in_subnet_of_contest($ip, $cid)) {
 }
 
 // 检查比赛是否存在或是否已关闭（非管理员无法访问已关闭比赛）
-if ($rows_cnt == 0 || ($row['defunct'] == 'Y' && !isset($_SESSION[$OJ_NAME . '_administrator']))) {
+if ($rows_cnt == 0 || ($row['defunct'] == 'Y' && !isset($_SESSION[$skpre . '_administrator']))) {
     $view_title = "比赛已经关闭!";
     $contest_ok = false;
 } else {
@@ -57,10 +57,10 @@ if ($rows_cnt == 0 || ($row['defunct'] == 'Y' && !isset($_SESSION[$OJ_NAME . '_a
     $view_private = $row['private'];
     $view_contest_creator = $row['user_id'];
     if ($password != "" && $password == $row['password'])
-        $_SESSION[$OJ_NAME . '_' . 'c' . $cid] = true;
+        $_SESSION[$skpre . '_' . 'c' . $cid] = true;
 
     // 检查私人比赛权限
-    if ($row['private'] && !isset($_SESSION[$OJ_NAME . '_' . 'c' . $cid])) {
+    if ($row['private'] && !isset($_SESSION[$skpre . '_' . 'c' . $cid])) {
 
         $sql = "SELECT count(*) FROM `privilege` WHERE `user_id`=? AND `rightstr`=?";
         $result = mysql_query_cache($sql, $user_id, "c$cid");
@@ -68,7 +68,7 @@ if ($rows_cnt == 0 || ($row['defunct'] == 'Y' && !isset($_SESSION[$OJ_NAME . '_a
         $ccnt = intval($row[0]);
         if ($ccnt > 0) {
             $contest_ok = true;
-            $_SESSION[$OJ_NAME . '_' . 'c' . $cid] = true;
+            $_SESSION[$skpre . '_' . 'c' . $cid] = true;
         } else {
             $contest_ok = false;
         }
@@ -77,7 +77,7 @@ if ($rows_cnt == 0 || ($row['defunct'] == 'Y' && !isset($_SESSION[$OJ_NAME . '_a
 //                      $contest_ok = false;
 
     // 管理员和比赛创建者拥有特殊权限
-    if (isset($_SESSION[$OJ_NAME . '_' . 'administrator']) || isset($_SESSION[$OJ_NAME . '_' . 'contest_creator']))
+    if (isset($_SESSION[$skpre . '_' . 'administrator']) || isset($_SESSION[$skpre . '_' . 'contest_creator']))
         $contest_ok = true;
 
     // 判断比赛是否已经结束
@@ -85,7 +85,7 @@ if ($rows_cnt == 0 || ($row['defunct'] == 'Y' && !isset($_SESSION[$OJ_NAME . '_a
     else $contest_is_over = false;
 
     // 检查比赛是否还未开始，未开始则显示错误页面
-    if (!isset($_SESSION[$OJ_NAME . '_' . 'administrator']) && $unixnow < $start_time) {
+    if (!isset($_SESSION[$skpre . '_' . 'administrator']) && $unixnow < $start_time) {
         $view_errors = "<center>";
         $view_errors .= "<h3>$MSG_CONTEST_ID : $view_cid - $view_title</h3>";
         if($OJ_FRIENDLY_LEVEL>0) $view_errors .= "<p>$view_description</p>";
@@ -101,12 +101,12 @@ if ($rows_cnt == 0 || ($row['defunct'] == 'Y' && !isset($_SESSION[$OJ_NAME . '_a
 
 // 处理个人限时赛功能
 if (!isset($OJ_CONTEST_LIMIT_KEYWORD)) $OJ_CONTEST_LIMIT_KEYWORD = "限时";
-if ($contest_ok && str_contains($view_description, $OJ_CONTEST_LIMIT_KEYWORD) && isset($_SESSION[$OJ_NAME . "_user_id"])) {
+if ($contest_ok && str_contains($view_description, $OJ_CONTEST_LIMIT_KEYWORD) && isset($_SESSION[$skpre . "_user_id"])) {
     //echo "<!-- 个人限时赛  -->";
     $contest_limit_minutes = intval(getPartByMark($view_description, $OJ_CONTEST_LIMIT_KEYWORD, "分钟"));  //允许比赛描述中用 "限时xx分钟" 规定个人做题时间。
     if ($contest_limit_minutes == 0) $contest_limit_minutes = 120;
     //echo "<!-- $contest_limit_minutes mins -->";
-    $user_id = $_SESSION[$OJ_NAME . "_user_id"];
+    $user_id = $_SESSION[$skpre . "_user_id"];
     $first_login_contest = mysql_query_cache("select time from loginlog where user_id=? and password=?", $user_id, "c" . $cid);
     if (empty($first_login_contest)) {
         //echo "<!-- 首次访问  -->";
@@ -128,7 +128,7 @@ if ($contest_ok && str_contains($view_description, $OJ_CONTEST_LIMIT_KEYWORD) &&
     }
     $unixnow = time();
     //echo "<!-- $unixnow - $first_login_contest = ".($unixnow-$first_login_contest)." -->";
-    if ($unixnow - $first_login_contest >= $contest_limit_minutes * 60 && !isset($_SESSION[$OJ_NAME . "_m" . $cid]) && !isset($_SESSION[$OJ_NAME . "_administrator"])) {
+    if ($unixnow - $first_login_contest >= $contest_limit_minutes * 60 && !isset($_SESSION[$skpre . "_m" . $cid]) && !isset($_SESSION[$skpre . "_administrator"])) {
         $contest_ok = false;
 
         $view_errors = "<center>";

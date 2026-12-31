@@ -181,8 +181,18 @@ if (!class_exists('Redis')) {
     const hostOpts = { extraHTTPHeaders: { Referer: `${BASE_URL}/`, Host: 'my.hustoj.com' } };
     await withGlobal('$OJ_SaaS_ENABLE = true;\n$DOMAIN = "my.hustoj.com";\n$domain = "my.hustoj.com";', async () => {
       const guest = await newCtx(playwright, null, hostOpts);
-      const user = await newCtx(playwright, 'testuser', hostOpts);
-      const admin = await newCtx(playwright, 'admin', hostOpts);
+      const loginUnderHost = async (userId) => {
+        const c = await newCtx(playwright, null, hostOpts);
+        await c.get('/loginpage.php');
+        const r = await c.post('/login.php', {
+          form: { user_id: userId, password: md5('root123'), submit: '1' },
+          failOnStatusCode: false,
+        });
+        checkNoPhp(await r.text(), `saas login ${userId}`);
+        return c;
+      };
+      const user = await loginUnderHost('testuser');
+      const admin = await loginUnderHost('admin');
       try {
         // missing SaaS conf file -> init else-branch echo
         if (fs.existsSync(saasConf)) fs.unlinkSync(saasConf);

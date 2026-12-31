@@ -87,7 +87,7 @@ echo"<option value=$i ".( $lastlang==$i?"selected":"").">
 <input class="btn btn-success" title="WAF gives you reset ? try this." type=button value="Encoded <?php echo $MSG_SUBMIT?>"  onclick="encoded_submit();">
 <input type=hidden id="encoded_submit_mark" name="reverse2" value="reverse"/>
 <?php }?>
-<?php if (isset($_SESSION[$OJ_NAME.'_administrator'])){?>
+<?php if (isset($_SESSION[$skpre.'_administrator'])){?>
 <input class="btn btn-danger" title="AI everythin..." type=button value="AI一下"  onclick="ai_gen('Main.'+$('#language option:selected').text().trim());" id='ai_bt'>
 <?php }?>
 <!--选择题状态-->
@@ -259,7 +259,7 @@ window.OJ_SUBMIT = {
 window.OJ_SUBMIT_EDITOR = {
   lastlang: <?php echo intval($lastlang); ?>,
   isContest: <?php echo isset($id) ? 'false' : 'true'; ?>,
-  userId: <?php echo json_encode(isset($_SESSION[$OJ_NAME.'_user_id']) ? htmlentities($_SESSION[$OJ_NAME.'_user_id']) : ''); ?>
+  userId: <?php echo json_encode(isset($_SESSION[$skpre.'_user_id']) ? htmlentities($_SESSION[$skpre.'_user_id']) : ''); ?>
 };
 </script>
 <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/submit-editor.js"></script>

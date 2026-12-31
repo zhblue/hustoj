@@ -35,7 +35,7 @@ header("Pramga: no-cache");
 $imgtype = 'gif';
 $len = 4;
 $vcodetype = 'n';
-if (isset($_SESSION[$OJ_NAME . '_' . "vfail"]) && $_SESSION[$OJ_NAME . '_' . "vfail"]) {
+if (isset($_SESSION[$skpre . '_' . "vfail"]) && $_SESSION[$skpre . '_' . "vfail"]) {
     $len = 8;
     $vcodetype = 'c';
 
@@ -44,7 +44,7 @@ $width = 15 * $len;
 $height = 24;
 /* 生成随机字符串并写入SESSION */
 $vcode = get_rand_string($len, $vcodetype);
-$_SESSION[$OJ_NAME . '_' . 'vcode'] = $vcode;
+$_SESSION[$skpre . '_' . 'vcode'] = $vcode;
 header("Content-type: image/" . $imgtype);
 
 if ($imgtype != 'gif' && function_exists('imagecreatetruecolor')) {

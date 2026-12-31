@@ -1,6 +1,6 @@
 <?php require_once("admin-header.php");
 require_once("../include/email.class.php");
-if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']))) {
+if (!(isset($_SESSION[$skpre.'_'.'administrator']))) {
 	exit(1);
 }
 ?>
@@ -29,12 +29,12 @@ if (isset($_POST['do'])) {
 
 	$sql = "insert into `privilege`(user_id,rightstr,valuestr,defunct) values(?,?,?,'N')";
 	$link= 'http://'.$_SERVER['HTTP_HOST'].dirname($_SERVER['REQUEST_URI']);
-        $msg = $_SESSION[$OJ_NAME.'_user_id']." $MSG_ADD $rightstr [$valuestr] $MSG_PRIVILEGE -> $user_id @  ".date('Y-m-d h:i:s a', time());
+        $msg = $_SESSION[$skpre.'_user_id']." $MSG_ADD $rightstr [$valuestr] $MSG_PRIVILEGE -> $user_id @  ".date('Y-m-d h:i:s a', time());
         $msg .="\n\nmessage from site: $link";
         if(!empty($user_id)) $rows = pdo_query($sql,$user_id,$rightstr,$valuestr);
         if ($OJ_ADMIN=="root@localhost"){
                 $sql="select email from users where user_id=? ";
-                $OJ_ADMIN=pdo_query($sql,$_SESSION[$OJ_NAME.'_user_id'])[0][0];
+                $OJ_ADMIN=pdo_query($sql,$_SESSION[$skpre.'_user_id'])[0][0];
 		//email($OJ_ADMIN,"Privilege Add Warning!",$msg);
         }else{
        	 	email($OJ_ADMIN,"Privilege Add Warning!",$msg);
@@ -128,7 +128,7 @@ if (isset($_POST['do'])) {
 		<div class="col-sm-offset-4 col-sm-2">
 			<input type='hidden' name='do' value='do'>
 			<button type="submit" name="contest" value="do" class="btn btn-default btn-block" ><?php echo $MSG_SAVE?></button>
-			<input type=hidden name="postkey" value="<?php echo htmlentities($_SESSION[$OJ_NAME.'_'.'postkey'], ENT_QUOTES, 'UTF-8')?>">
+			<input type=hidden name="postkey" value="<?php echo htmlentities($_SESSION[$skpre.'_'.'postkey'], ENT_QUOTES, 'UTF-8')?>">
 		</div>
 		<div class="col-sm-2">
 			<button type="reset" class="btn btn-default btn-block"><?php echo $MSG_RESET?></button>
@@ -163,7 +163,7 @@ if (isset($_POST['do'])) {
 		<div class="col-sm-offset-4 col-sm-2">
 			<input type='hidden' name='do' value='do'>
 			<button type="submit" name="psv" value="do" class="btn btn-default btn-block" ><?php echo $MSG_SAVE?></button>
-			<input type=hidden name="postkey" value="<?php echo htmlentities($_SESSION[$OJ_NAME.'_'.'postkey'], ENT_QUOTES, 'UTF-8')?>">
+			<input type=hidden name="postkey" value="<?php echo htmlentities($_SESSION[$skpre.'_'.'postkey'], ENT_QUOTES, 'UTF-8')?>">
 			</div>
 		<div class="col-sm-2">
 			<button type="reset" class="btn btn-default btn-block"><?php echo $MSG_RESET?></button>

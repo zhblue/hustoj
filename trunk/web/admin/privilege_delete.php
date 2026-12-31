@@ -8,7 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 require_once("../include/check_post_key.php");
 
-if (!isset($_SESSION[$OJ_NAME . '_administrator'])) {
+if (!isset($_SESSION[$skpre . '_administrator'])) {
     http_response_code(403);
     exit("Forbidden");
 }
@@ -17,7 +17,7 @@ if (isset($_POST['uid'], $_POST['rightstr'])) {
     $user_id = (string)$_POST['uid'];
     $rightstr = (string)$_POST['rightstr'];
 
-    if ($_SESSION[$OJ_NAME . "_user_id"] === $user_id &&
+    if ($_SESSION[$skpre . "_user_id"] === $user_id &&
         $rightstr === "administrator") {
         exit("Can't remove administrator for yourself!");
     }

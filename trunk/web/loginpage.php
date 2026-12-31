@@ -10,14 +10,14 @@ require_once("./include/db_info.inc.php");
 require_once("./include/setlang.php");
 $view_title = "LOGIN";
 
-if (isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+if (isset($_SESSION[$skpre . '_' . 'user_id'])) {
     header("location:index.php");
     echo "<a href=logout.php>Please logout First!</a>";
     exit(1);
 }
 
 /////////////////////////Template
-if ($OJ_LONG_LOGIN == true && isset($_COOKIE[$OJ_NAME . "_user"]) && isset($_COOKIE[$OJ_NAME . "_check"])) {
+if ($OJ_LONG_LOGIN == true && isset($_COOKIE[$skpre . "_user"]) && isset($_COOKIE[$skpre . "_check"])) {
     ?>
     <script>
         let xhr = new XMLHttpRequest();

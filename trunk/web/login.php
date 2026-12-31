@@ -6,15 +6,15 @@ if (isset($OJ_CSRF) && $OJ_CSRF) require_once("./include/csrf_check.php");
 $use_cookie = false;
 $login = false;
 $user_id = $_POST['user_id'] ?? "";
-if ($OJ_LONG_LOGIN && isset($_COOKIE[$OJ_NAME . "_user"]) && isset($_COOKIE[$OJ_NAME . "_check"])) {
-    $C_check = $_COOKIE[$OJ_NAME . "_check"];
-    $C_user = $_COOKIE[$OJ_NAME . "_user"];
+if ($OJ_LONG_LOGIN && isset($_COOKIE[$skpre . "_user"]) && isset($_COOKIE[$skpre . "_check"])) {
+    $C_check = $_COOKIE[$skpre . "_check"];
+    $C_user = $_COOKIE[$skpre . "_user"];
     $use_cookie = true;
     $C_num = strlen($C_check) - 1;
     $C_num = ($C_num * $C_num) % 7;
     if ($C_check[strlen($C_check) - 1] != $C_num) {
-        setcookie($OJ_NAME . "_check", "", 0);
-        setcookie($OJ_NAME . "_user", "", 0);
+        setcookie($skpre . "_check", "", 0);
+        setcookie($skpre . "_user", "", 0);
         echo "<script>\n alert('$MSG_COOKIE_ERROR (-1)'); \n history.go(-1); \n </script>";
         exit(0);
     }
@@ -28,8 +28,8 @@ $C_len = strlen($C_info[1]);
     if (substr($C_check, 0, -1) == sha1($C_res))
         $login = $C_user;
     else {
-        setcookie($OJ_NAME . "_check", "", 0);
-        setcookie($OJ_NAME . "_user", "", 0);
+        setcookie($skpre . "_check", "", 0);
+        setcookie($skpre . "_user", "", 0);
         echo "<script>\n alert('$MSG_COOKIE_ERROR (-2)'); \n history.go(-1); \n </script>";
         exit(0);
     }
@@ -37,8 +37,8 @@ $C_len = strlen($C_info[1]);
 $vcode = "";
 if (!$use_cookie) {
     if (isset($_POST['vcode'])) $vcode = trim($_POST['vcode']);
-    if ($OJ_VCODE && ($vcode != ($_SESSION[$OJ_NAME . '_' . "vcode"] ?? null) || $vcode == "" || $vcode == null)) {
-        $_SESSION[$OJ_NAME . '_' . "vfail"] = true;
+    if ($OJ_VCODE && ($vcode != ($_SESSION[$skpre . '_' . "vcode"] ?? null) || $vcode == "" || $vcode == null)) {
+        $_SESSION[$skpre . '_' . "vfail"] = true;
         echo "<script language='javascript'>\n";
         echo "alert('Verify Code Wrong!');\n";
         echo "history.go(-1);\n";
@@ -67,30 +67,30 @@ if ($login) {
     $group_row = pdo_query("select group_name,nick from users where user_id=?", $login);
     if (!empty($group_row)) {
         $group_name = $group_row[0]['group_name'];
-        $_SESSION[$OJ_NAME . '_nick'] = $group_row[0]['nick'];
-        $_SESSION[$OJ_NAME . '_group_name'] = $group_name;
+        $_SESSION[$skpre . '_nick'] = $group_row[0]['nick'];
+        $_SESSION[$skpre . '_group_name'] = $group_name;
     }
     if (empty($group_name)) {
         $sql = "SELECT * FROM `privilege` WHERE `user_id`=?";
-        $_SESSION[$OJ_NAME . '_' . 'user_id'] = $login;
+        $_SESSION[$skpre . '_' . 'user_id'] = $login;
         $result = pdo_query($sql, $login);
     } else {  // 如果去掉下面的 and rightstr like 'c%' 则能获得该组的所有权限，如：在teacher组可以有teacher用户的所有权限。管理方便，但需谨慎使用。
         $sql = "SELECT * FROM `privilege` WHERE `user_id`=? or (user_id=? and rightstr like 'c%' )";
-        $_SESSION[$OJ_NAME . '_' . 'user_id'] = $login;
+        $_SESSION[$skpre . '_' . 'user_id'] = $login;
         $result = pdo_query($sql, $login, $group_name);
     }
     // 对用户权限进行session转存
     foreach ($result as $row) {
         if (isset($row['valuestr']))
-            $_SESSION[$OJ_NAME . '_' . $row['rightstr']] = $row['valuestr'];
+            $_SESSION[$skpre . '_' . $row['rightstr']] = $row['valuestr'];
         else
-            $_SESSION[$OJ_NAME . '_' . $row['rightstr']] = true;
+            $_SESSION[$skpre . '_' . $row['rightstr']] = true;
     }
-    if (isset($_SESSION[$OJ_NAME . '_vip'])) {  // VIP mark can access all [VIP] marked contest vip权限用户可以参加所有标记了[VIP]字样的比赛
+    if (isset($_SESSION[$skpre . '_vip'])) {  // VIP mark can access all [VIP] marked contest vip权限用户可以参加所有标记了[VIP]字样的比赛
         $sql = "select contest_id from contest where title like '%[VIP]%'";
         $result = pdo_query($sql);
         foreach ($result as $row) {
-            $_SESSION[$OJ_NAME . '_c' . $row['contest_id']] = true;
+            $_SESSION[$skpre . '_c' . $row['contest_id']] = true;
         }
     }
 
@@ -107,13 +107,13 @@ if ($login) {
         }
         $C_res = sha1($C_res);
         $C_time = time() + 86400 * $OJ_KEEP_TIME;
-        setcookie($OJ_NAME . "_user", $login, $C_time);
-        setcookie($OJ_NAME . "_check", $C_res . (strlen($C_res) * strlen($C_res)) % 7, $C_time);
+        setcookie($skpre . "_user", $login, $C_time);
+        setcookie($skpre . "_check", $C_res . (strlen($C_res) * strlen($C_res)) % 7, $C_time);
     }
     echo "<script language='javascript'>\n";
-    if (isset($_SESSION[$OJ_NAME . "_administrator"]))
+    if (isset($_SESSION[$skpre . "_administrator"]))
         echo "window.location.href='admin/';\n";
-    else if (isset($_SESSION[$OJ_NAME . "_contest_creator"]))
+    else if (isset($_SESSION[$skpre . "_contest_creator"]))
         echo "window.location.href='contest.php?my';\n";
     else if ($OJ_NEED_LOGIN)
         echo "window.location.href='index.php';\n";

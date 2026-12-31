@@ -39,7 +39,7 @@ if($view_content){
     </tr>
     <tr>
         <td style="padding: 8px;">
-            To: <input name="to_user" class="mdui-textfield-input" size=10 value="<?php if ($from_user==$_SESSION[$OJ_NAME.'_user_id']||$from_user=="") echo htmlentities($to_user) ;else echo htmlentities($from_user);?>">
+            To: <input name="to_user" class="mdui-textfield-input" size=10 value="<?php if ($from_user==$_SESSION[$skpre.'_user_id']||$from_user=="") echo htmlentities($to_user) ;else echo htmlentities($from_user);?>">
         </td>
     </tr>
     <tr>

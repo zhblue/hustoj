@@ -71,7 +71,7 @@ class online{
 	 */
 	function __construct()
 	{
-		global $OJ_NAME,$OJ_LIP_URL;
+		global $OJ_NAME, $skpre,$OJ_LIP_URL;
 		$this->ip = ($_SERVER['REMOTE_ADDR']);
 	         if( !empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ){
 	                    $REMOTE_ADDR = $_SERVER['HTTP_X_FORWARDED_FOR'];               
@@ -81,8 +81,8 @@ class online{
 		if((!empty($OJ_LIP_URL)) && isset($_COOKIE['lip']) ){
 			$this->ip=long2ip(intval($_COOKIE['lip']));
 		}
-		if(isset($_SESSION[$OJ_NAME.'_'.'user_id']))
-			$this->ua = htmlentities($_SESSION[$OJ_NAME.'_'.'user_id'],ENT_QUOTES,"UTF-8");
+		if(isset($_SESSION[$skpre.'_'.'user_id']))
+			$this->ua = htmlentities($_SESSION[$skpre.'_'.'user_id'],ENT_QUOTES,"UTF-8");
 		else
 			$this->ua ="guest";
 		$this->ua .= "@".htmlentities($_SERVER['HTTP_USER_AGENT'] ?? '',ENT_QUOTES,"UTF-8");

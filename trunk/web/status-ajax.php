@@ -29,7 +29,7 @@ if (!empty($result)) {
     $contest_id = $row['contest_id'];
     if ($row['result']>=16 && $OJ_REMOTE_JUDGE) trigger_judge($solution_id);
     if (isset($_GET['tr']) && ($row['problem_id'] == 0 || ($row['problem_id'] > 0 && $OJ_SHOW_DIFF && !contest_locked($contest_id, 16))) &&
-        (isset($_SESSION[$OJ_NAME . '_' . 'user_id']) && $_SESSION[$OJ_NAME . '_' . 'user_id'] == $row['user_id'])) {
+        (isset($_SESSION[$skpre . '_' . 'user_id']) && $_SESSION[$skpre . '_' . 'user_id'] == $row['user_id'])) {
 
         $res = $row['result'];
 
@@ -60,7 +60,7 @@ if (!empty($result)) {
     } else {
         if (isset($_GET['q']) && "user_id" == $_GET['q']) {
             echo $row['user_id'] . "[" . htmlspecialchars($row['nick'], ENT_QUOTES, 'UTF-8', false) . "]";      // ajax onmouseover show who was copycated or shared the code to him
-        } else if ((isset($OJ_PUBLIC_STATUS) && $OJ_PUBLIC_STATUS) || (isset($_SESSION[$OJ_NAME . '_' . 'user_id']) && $_SESSION[$OJ_NAME . '_' . 'user_id'] == $row['user_id']) || isset($_SESSION[$OJ_NAME . '_' . 'source_browser'])) {
+        } else if ((isset($OJ_PUBLIC_STATUS) && $OJ_PUBLIC_STATUS) || (isset($_SESSION[$skpre . '_' . 'user_id']) && $_SESSION[$skpre . '_' . 'user_id'] == $row['user_id']) || isset($_SESSION[$skpre . '_' . 'source_browser'])) {
             $contest_id = $row['contest_id'];
 
             if ($contest_id > 0 && $row['problem_id'] > 0) {
@@ -76,7 +76,7 @@ if (!empty($result)) {
             if (isset($_GET['t']) && "json" == $_GET['t']) {
                 echo json_encode($row);
             } else {
-                if (isset($_SESSION[$OJ_NAME . '_' . 'administrator']))
+                if (isset($_SESSION[$skpre . '_' . 'administrator']))
                     echo $row['result'] . "," . $row['memory'] . " KB," . $row['time'] . " ms," . $row['judger'] . "," . ($row['pass_rate'] * 100) . "," . $row['user_id'];
                 else
                     echo $row['result'] . "," . $row['memory'] . " KB," . $row['time'] . " ms," . "none," . ($row['pass_rate'] * 100) . "," . $row['user_id'];

@@ -34,7 +34,7 @@ if ($cid <= 0) {
         $view_start_timestamp = strtotime($view_start_time);
         $view_end_timestamp = strtotime($view_end_time);
         $now = time();
-        $user_id = isset($_SESSION[$OJ_NAME . '_user_id']) ? $_SESSION[$OJ_NAME . '_user_id'] : '';
+        $user_id = isset($_SESSION[$skpre . '_user_id']) ? $_SESSION[$skpre . '_user_id'] : '';
 
         if ($view_private != 3) {
             $view_error = $MSG_REGISTERABLE_ONLY;
@@ -47,7 +47,7 @@ if ($cid <= 0) {
             $privilege_result = pdo_query("SELECT COUNT(1) FROM `privilege` WHERE `user_id`=? AND `rightstr`=? AND `defunct`='N'", $user_id, 'c' . $cid);
             $view_registered = !empty($privilege_result) && intval($privilege_result[0][0]) > 0;
             if ($view_registered) {
-                $_SESSION[$OJ_NAME . '_c' . $cid] = true;
+                $_SESSION[$skpre . '_c' . $cid] = true;
             }
 
             if ($_SERVER['REQUEST_METHOD'] == 'POST') {
@@ -58,7 +58,7 @@ if ($cid <= 0) {
                     $view_error = $MSG_REGISTER_CLOSED;
                 } else if (!$view_registered) {
                     pdo_query("INSERT INTO `privilege` (`user_id`,`rightstr`) VALUES(?,?)", $user_id, 'c' . $cid);
-                    $_SESSION[$OJ_NAME . '_c' . $cid] = true;
+                    $_SESSION[$skpre . '_c' . $cid] = true;
                     header('Location: contest_register.php?cid=' . $cid . '&registered=1');
                     exit(0);
                 }

@@ -1,7 +1,7 @@
 <?php
 require_once("admin-header.php");
 
-if(!(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'.'problem_editor']))){
+if(!(isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'.'problem_editor']))){
   exit(1);
 }
 
@@ -54,7 +54,7 @@ if(isset($_POST['enable'])&&$plist){
 
   if($defunct=='Y') $sql = "UPDATE `problem` SET `defunct`='N' WHERE `problem_id`=?";
   else $sql = "UPDATE `problem` SET `defunct`='Y' WHERE `problem_id`=?";
-   if(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'."p".$id]) ){
+   if(isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'."p".$id]) ){
         pdo_query($sql,$id) ;
    }
 }

@@ -1,7 +1,7 @@
 <?php
 require_once("admin-header.php");
 
-if (!isset($_SESSION[$OJ_NAME.'_'.'administrator'])) {
+if (!isset($_SESSION[$skpre.'_'.'administrator'])) {
     http_response_code(403);
     exit($MSG_BATCH_DELETE_FORBIDDEN);
 }

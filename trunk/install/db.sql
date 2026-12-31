@@ -280,6 +280,21 @@ CREATE TABLE `openai_task_queue` (
   KEY `idx_user_status` (`user_id`,`status`)
 ) ENGINE=MyISAM AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COMMENT='异步任务队列-MyISAM版';
 
+CREATE TABLE IF NOT EXISTS `problem_solution` (
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '题解ID',
+  `problem_id` int(11) NOT NULL DEFAULT 0 COMMENT '题目ID',
+  `user_id` varchar(48) NOT NULL DEFAULT '' COMMENT '作者用户名',
+  `title` varchar(200) NOT NULL DEFAULT '' COMMENT '题解标题',
+  `content` mediumtext COMMENT '题解内容(Markdown)',
+  `source` varchar(16) NOT NULL DEFAULT 'admin' COMMENT '来源(admin/user/ai)',
+  `status` tinyint(4) NOT NULL DEFAULT 0 COMMENT '状态(0=待审核/草稿,1=已发布,2=已拒绝)',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_problem_status` (`problem_id`,`status`),
+  KEY `idx_user_status` (`user_id`,`status`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COMMENT='题目题解';
+
 delimiter //
 
 -- ============================================================

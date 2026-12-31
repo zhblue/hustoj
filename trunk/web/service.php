@@ -10,13 +10,13 @@ ini_set("display_errors", "Off");  //set this to "On" for debugging  ,especially
 function login($m)
 {
     // 拥有service_port权限的账号才能登陆接口
-    global $OJ_GUEST,$OJ_NAME, $_SESSION;
-     if(isset($_SESSION[$OJ_NAME . "_user_id"])){ // 开启下面两行，允许已登录的用户使用
-        $_SESSION[$OJ_NAME . "_service_port"] = true;
+    global $OJ_GUEST,$OJ_NAME, $skpre, $_SESSION;
+     if(isset($_SESSION[$skpre . "_user_id"])){ // 开启下面两行，允许已登录的用户使用
+        $_SESSION[$skpre . "_service_port"] = true;
         return array("login" => "ok");
      }else if($OJ_GUEST){ // 若开启GUEST模式，自动登陆
-        $_SESSION[$OJ_NAME . "_service_port"] = true;
-        if(!isset($_SESSION[$OJ_NAME . "_user_id"])) $_SESSION[$OJ_NAME . "_user_id"] ="Guest";
+        $_SESSION[$skpre . "_service_port"] = true;
+        if(!isset($_SESSION[$skpre . "_user_id"])) $_SESSION[$skpre . "_user_id"] ="Guest";
         return array("login" => "ok");
      }else{
          // 拥有service_port权限的账号才能登陆接口
@@ -28,8 +28,8 @@ function login($m)
                 $sql = "select * from privilege where rightstr=? and user_id=? ";
                 $result = pdo_query($sql, "service_port", $m->user_id);
                 if (is_array($result) && count($result) > 0) {
-                    $_SESSION[$OJ_NAME . "_service_port"] = true;
-                    $_SESSION[$OJ_NAME . "_user_id"] = $m->user_id;
+                    $_SESSION[$skpre . "_service_port"] = true;
+                    $_SESSION[$skpre . "_user_id"] = $m->user_id;
                     return array("login" => "ok");
                 }
             }
@@ -41,13 +41,13 @@ function login($m)
 
 function submit($m)
 {
-    global $ip, $OJ_NAME, $_SESSION;
+    global $ip, $OJ_NAME, $skpre, $_SESSION;
     $problem_id = $m->problem_id;
     $language = $m->language;
     $source = $m->source;
     $len = strlen($source);
     $sql = "INSERT INTO solution(problem_id,user_id,nick,in_date,language,ip,code_length,result) VALUES(?,?,?,NOW(),?,?,?,14)";
-    $insert_id = pdo_query($sql, $problem_id, $_SESSION[$OJ_NAME . "_user_id"], "service_port", $language, $ip, $len);
+    $insert_id = pdo_query($sql, $problem_id, $_SESSION[$skpre . "_user_id"], "service_port", $language, $ip, $len);
     if ($insert_id > 0) {
         $sql = "INSERT INTO `source_code`(`solution_id`,`source`) VALUES(?,?)";
         pdo_query($sql, $insert_id, $source);
@@ -66,8 +66,8 @@ function submit($m)
 
 function query($m)
 {
-    global $ip, $OJ_NAME, $_SESSION;
-    $user_id = $_SESSION[$OJ_NAME . "_user_id"];
+    global $ip, $OJ_NAME, $skpre, $_SESSION;
+    $user_id = $_SESSION[$skpre . "_user_id"];
     $solution_id = $m->solution_id;
     $sql = "select * from solution where solution_id=? and user_id=? and ip=? ";
     $ret = pdo_query($sql, $solution_id, $user_id, $ip);
@@ -83,8 +83,8 @@ function query($m)
 
 function ce($m)
 {
-    global $ip, $OJ_NAME, $_SESSION;
-    $user_id = $_SESSION[$OJ_NAME . "_user_id"];
+    global $ip, $OJ_NAME, $skpre, $_SESSION;
+    $user_id = $_SESSION[$skpre . "_user_id"];
     $solution_id = $m->solution_id;
     $sql = "select * from solution where solution_id=? and user_id=? and ip=? ";
     $ret = pdo_query($sql, $solution_id, $user_id, $ip);
@@ -103,8 +103,8 @@ function ce($m)
 
 function re($m)
 {
-    global $ip, $OJ_NAME, $_SESSION;
-    $user_id = $_SESSION[$OJ_NAME . "_user_id"];
+    global $ip, $OJ_NAME, $skpre, $_SESSION;
+    $user_id = $_SESSION[$skpre . "_user_id"];
     $solution_id = $m->solution_id;
     $sql = "select * from solution where solution_id=? and user_id=? and ip=? ";
     $ret = pdo_query($sql, $solution_id, $user_id, $ip);
@@ -129,7 +129,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ret = array("error" => "not implemented yet ");
     if ($m->action == "login") {
         $ret = login($m);
-    } else if (isset($_SESSION[$OJ_NAME . "_service_port"])) {
+    } else if (isset($_SESSION[$skpre . "_service_port"])) {
         switch ($m->action) {
             case "submit":
                 $ret = submit($m);
@@ -148,7 +148,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     echo json_encode($ret);
-} else if (isset($_SESSION[$OJ_NAME . "_service_port"])) {
+} else if (isset($_SESSION[$skpre . "_service_port"])) {
     ?>
     请使用F12调试这个接口的示例，帮助理解如何开发对接。如果看不懂这些东西如何使用，也许您不适合使用这个接口，请删除本文件。
     Press F12 to watch network payload in Devtab,if you don't know what to do, you need to learn more before using this page.

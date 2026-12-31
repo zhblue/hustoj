@@ -13,6 +13,7 @@ const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:8080';
 const WEB_ROOT = path.resolve(__dirname, '../../trunk/web');
 const DATA_ROOT = process.env.OJ_DATA_DIR || 'C:/home/judge/data';
 const md5 = (s) => crypto.createHash('md5').update(s).digest('hex');
+const SKPRE = md5(new URL(BASE_URL).host + 'HUSTOJ');
 
 async function newCtx(playwright, user, extra = {}) {
   const o = {
@@ -672,7 +673,7 @@ test.describe('deep branch coverage round 2', () => {
 
       // --- index long login cookie script ---
       await withGlobal('$OJ_LONG_LOGIN = true;', async () => {
-        const b = await getAllOk(guest, '/index.php', 'index long login cookie', { headers: { Cookie: 'HUSTOJ_user=testuser; HUSTOJ_check=abc' } });
+        const b = await getAllOk(guest, '/index.php', 'index long login cookie', { headers: { Cookie: `${SKPRE}_user=testuser; ${SKPRE}_check=abc` } });
         expect(b).toContain('XMLHttpRequest');
       });
 

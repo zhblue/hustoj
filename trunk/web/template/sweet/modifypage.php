@@ -37,7 +37,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
         </div>
         <div class="form-group">
           <label class="col-sm-4 control-label"><?php echo $MSG_USER_ID?></label>
-          <div class="col-sm-4"><label class="col-sm-2 control-label"><?php echo htmlentities($_SESSION[$OJ_NAME.'_'.'user_id'], ENT_QUOTES, 'UTF-8')?></label></div>
+          <div class="col-sm-4"><label class="col-sm-2 control-label"><?php echo htmlentities($_SESSION[$skpre.'_'.'user_id'], ENT_QUOTES, 'UTF-8')?></label></div>
           <?php require_once('./include/set_post_key.php');?>
         </div>
         <div class="form-group">
@@ -59,7 +59,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
         <div class="form-group">
           <label class="col-sm-4 control-label"><?php echo $MSG_SCHOOL?></label>
           <div class="col-sm-4"><input name="school" class="form-control" value="<?php echo htmlentities($row['school'],ENT_QUOTES,"UTF-8")?>" type="text"></div>
-          <?php if(isset($_SESSION[$OJ_NAME."_printer"])) echo "$MSG_HELP_BALLOON_SCHOOL";?>
+          <?php if(isset($_SESSION[$skpre."_printer"])) echo "$MSG_HELP_BALLOON_SCHOOL";?>
         </div>
         <div class="form-group">
           <label class="col-sm-4 control-label"><?php echo $MSG_EMAIL?></label>

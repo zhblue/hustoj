@@ -1,12 +1,17 @@
 <?php
+// 确保站点配置已加载（db_info.inc.php 末尾会加载 global.php），
+// 这样直接 require init.php 的页面也能沿用自定义的 $OJ_NAME 等配置，再计算会话前缀
+require_once(dirname(__FILE__) . "/db_info.inc.php");
 if (!isset($OJ_NAME) || $OJ_NAME === null) $OJ_NAME = 'HUSTOJ';
-$OJ_NAME=str_replace(' ','_',(string)$OJ_NAME); //避免空格影响session解析
+$OJ_NAME=(string)$OJ_NAME;
 // 启用 XSS 保护，仅对同源资源启用
 header("X-XSS-Protection: 1; mode=block; sameorigin");
 header("X-Download-Options: noopen");
 header("Referrer-Policy: same-origin");
 //header("X-Permitted-Cross-Domain-Policies: none");
 $domain=basename($_SERVER["HTTP_HOST"]??"");
+// session key 前缀：md5(域名 + $OJ_NAME)，避免 $OJ_NAME 含空格等字符时影响 session 键
+if (!isset($skpre) || $skpre === '') $skpre = md5($domain . $OJ_NAME);
 if (session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params([
         'lifetime' => 0,
@@ -59,8 +64,8 @@ if ( isset($OJ_CUSTOM_TEMPLATE) && $OJ_CUSTOM_TEMPLATE && $tp !== '' && is_dir($
 
 
 //自动识别语言
-if (isset($_SESSION[$OJ_NAME . '_' . 'OJ_LANG'])) {
-	$OJ_LANG=$_SESSION[$OJ_NAME . '_' . 'OJ_LANG'];
+if (isset($_SESSION[$skpre . '_' . 'OJ_LANG'])) {
+	$OJ_LANG=$_SESSION[$skpre . '_' . 'OJ_LANG'];
 } else if (isset($_COOKIE['lang']) && in_array($_COOKIE['lang'], array("cn", "ug", "en", 'fa', 'ko', 'th'))) {
 	$OJ_LANG=$_COOKIE['lang'];
 } else if (isset($_GET['lang']) && in_array($_GET['lang'], array("cn", "ug", "en", 'fa', 'ko', 'th'))) {
@@ -118,16 +123,16 @@ $ip = filter_var($ip, FILTER_VALIDATE_IP) ? $ip : '0.0.0.0';
 if(isset($OJ_LIP_URL) && isset($_COOKIE['lip']) ){
 	 $ip=long2ip(intval($_COOKIE['lip']));
 }
-if(isset($_SESSION[$OJ_NAME.'_user_id'])&&!empty($_SESSION[$OJ_NAME.'_user_id']) &&isset($OJ_LIMIT_TO_1_IP)&& $OJ_LIMIT_TO_1_IP){
+if(isset($_SESSION[$skpre.'_user_id'])&&!empty($_SESSION[$skpre.'_user_id']) &&isset($OJ_LIMIT_TO_1_IP)&& $OJ_LIMIT_TO_1_IP){
         $sql="select ip from loginlog where user_id=? order by time desc limit 1";
-        $rows=pdo_query($sql,$_SESSION[$OJ_NAME.'_user_id'] );
+        $rows=pdo_query($sql,$_SESSION[$skpre.'_user_id'] );
         if(!empty($rows))$lastip=$rows[0];
         if(!empty($lastip)) $lastip=$lastip['ip'];
         if(!empty($lastip) && $ip!=$lastip){
-                $last_user = $_SESSION[$OJ_NAME.'_user_id'];
-                unset($_SESSION[$OJ_NAME.'_'.'user_id']);
-                setcookie($OJ_NAME."_user","");
-                setcookie($OJ_NAME."_check","");
+                $last_user = $_SESSION[$skpre.'_user_id'];
+                unset($_SESSION[$skpre.'_'.'user_id']);
+                setcookie($skpre."_user","");
+                setcookie($skpre."_check","");
                 $view_errors=$last_user." Logged in another ip address:$lastip != $ip, auto logout!";
                 session_destroy();
                 echo $view_errors;
@@ -139,7 +144,7 @@ if(isset($_SESSION[$OJ_NAME.'_user_id'])&&!empty($_SESSION[$OJ_NAME.'_user_id'])
 $OJ_LOG_FILE="/var/log/hustoj/{$OJ_NAME}.log";
 require_once(dirname(__FILE__) . "/logger.php");
 
-$logger=new Logger(isset($_SESSION[$OJ_NAME . '_' . 'user_id'])?$_SESSION[$OJ_NAME . '_' . 'user_id']:"guest", 
+$logger=new Logger(isset($_SESSION[$skpre . '_' . 'user_id'])?$_SESSION[$skpre . '_' . 'user_id']:"guest", 
 					$OJ_LOG_FILE, 
 					$OJ_LOG_DATETIME_FORMAT, 
 					$OJ_LOG_ENABLED, 
@@ -211,10 +216,10 @@ if (isset($OJ_FRIENDLY_LEVEL) && $OJ_FRIENDLY_LEVEL == -1) {
 				// private: 0=公开 1=私有 3=可注册，非 0 一律按私有处理
 				if (intval($ojf_contest['private']) == 0) {
 					$ojf_allow = true; // 公开比赛，成绩单照常
-				} else if (isset($_SESSION[$OJ_NAME . '_' . 'administrator'])) {
+				} else if (isset($_SESSION[$skpre . '_' . 'administrator'])) {
 					$ojf_allow = true; // 管理员
 				} else {
-					$ojf_user = $_SESSION[$OJ_NAME . '_' . 'user_id'] ?? "";
+					$ojf_user = $_SESSION[$skpre . '_' . 'user_id'] ?? "";
 					if ($ojf_user !== "" && $ojf_user === $ojf_contest['user_id'])
 						$ojf_allow = true; // 该场比赛的 contest_creator
 				}
@@ -224,7 +229,7 @@ if (isset($OJ_FRIENDLY_LEVEL) && $OJ_FRIENDLY_LEVEL == -1) {
 		if (!$ojf_allow) {
 			if (isset($logger)) {
 				$logger->logging("warning", "private contest rank blocked: [$ojf_script] cid=$ojf_cid user="
-					. ($_SESSION[$OJ_NAME . '_' . 'user_id'] ?? "guest")
+					. ($_SESSION[$skpre . '_' . 'user_id'] ?? "guest")
 					. " ip=" . ($_SERVER['REMOTE_ADDR'] ?? "-"));
 			}
 			$ojf_base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
@@ -238,7 +243,7 @@ if (isset($OJ_FRIENDLY_LEVEL) && $OJ_FRIENDLY_LEVEL == -1) {
 	}
 }
 //管理员常开内邮，接收入侵警告
-if(isset($_SESSION[$OJ_NAME.'_administrator'])) $OJ_MAIL=true;
+if(isset($_SESSION[$skpre.'_administrator'])) $OJ_MAIL=true;
 
 if(!isset($OJ_SUBMIT_COOLDOWN_TIME)) $OJ_SUBMIT_COOLDOWN_TIME=3;
 // if using EXAM or ON site auto turn off free practice
@@ -252,8 +257,8 @@ if (!isset($path_fix)) { $path_fix = ""; }
 if (!empty($OJ_CDN_URL)) {
         header('Access-Control-Allow-Origin:'.$OJ_CDN_URL);
 }
-if(isset($_SESSION[$OJ_NAME."_user_id"])){
-	 $coin_rows=pdo_query("select coin_earned,coin_bonus,coin_spent from users where user_id=?",$_SESSION[$OJ_NAME."_user_id"]);
+if(isset($_SESSION[$skpre."_user_id"])){
+	 $coin_rows=pdo_query("select coin_earned,coin_bonus,coin_spent from users where user_id=?",$_SESSION[$skpre."_user_id"]);
 	 if(!empty($coin_rows) && isset($coin_rows[0])){
 		 $coins=$coin_rows[0];
 		 $coin=$coins['coin_earned']+$coins['coin_bonus']-$coins['coin_spent'];

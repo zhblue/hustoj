@@ -6,15 +6,15 @@ require_once("./include/my_func.inc.php");
 session_start();
 $code = $_REQUEST["code"];
 if (empty($code)) {
-    $_SESSION[$OJ_NAME . '_' . 'state'] = md5(uniqid(rand(), TRUE));
+    $_SESSION[$skpre . '_' . 'state'] = md5(uniqid(rand(), TRUE));
     $dialog_url = "https://graph.qq.com/oauth2.0/authorize?response_type=code&client_id="
             . $OJ_QQ_AKEY . "&redirect_uri=" . urlencode($OJ_QQ_CBURL) . "&state="
-            . $_SESSION[$OJ_NAME . '_' . 'state'];
+            . $_SESSION[$skpre . '_' . 'state'];
     echo("<script> top.location.href='" . $dialog_url . "'</script>");
 }
 
 //get Access Token
-if (!empty($_REQUEST['state']) && !empty($_SESSION[$OJ_NAME . '_' . 'state']) && hash_equals($_SESSION[$OJ_NAME . '_' . 'state'], (string)$_REQUEST['state'])) {
+if (!empty($_REQUEST['state']) && !empty($_SESSION[$skpre . '_' . 'state']) && hash_equals($_SESSION[$skpre . '_' . 'state'], (string)$_REQUEST['state'])) {
     $token_url = "https://graph.qq.com/oauth2.0/token?grant_type=authorization_code&"
             . "client_id=" . $OJ_QQ_AKEY . "&redirect_uri=" . urlencode($OJ_QQ_CBURL)
             . "&client_secret=" . $OJ_QQ_ASEC . "&code=" . $code;
@@ -82,7 +82,7 @@ if (!empty($_REQUEST['state']) && !empty($_SESSION[$OJ_NAME . '_' . 'state']) &&
     }
     //login it
     session_regenerate_id(true);
-    $_SESSION[$OJ_NAME . '_' . 'user_id'] = $user_id;
+    $_SESSION[$skpre . '_' . 'user_id'] = $user_id;
     // redirect it
     header("Location: ./");
 } else {

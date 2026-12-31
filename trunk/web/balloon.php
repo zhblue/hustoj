@@ -12,11 +12,11 @@ require_once('./include/setlang.php');
 $view_title = $MSG_SUBMIT;
 
 // 检查用户是否已登录
-if (!isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+if (!isset($_SESSION[$skpre . '_' . 'user_id'])) {
     $view_errors = "<a href=loginpage.php>$MSG_Login</a>";
     require("template/" . $OJ_TEMPLATE . "/error.php");
     exit(0);
-//      $_SESSION[$OJ_NAME.'_'.'user_id']="Guest";
+//      $_SESSION[$skpre.'_'.'user_id']="Guest";
 }
 
 // 如果是POST请求，需要验证提交密钥
@@ -25,10 +25,10 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 }
 
 // 检查用户是否有气球权限
-if (isset($_SESSION[$OJ_NAME . '_' . 'balloon'])) {
+if (isset($_SESSION[$skpre . '_' . 'balloon'])) {
 
     // 获取当前用户的学校信息
-    $school = mysql_query_cache("select school from users where user_id=?", $_SESSION[$OJ_NAME . "_user_id"])[0][0];
+    $school = mysql_query_cache("select school from users where user_id=?", $_SESSION[$skpre . "_user_id"])[0][0];
     $cid = intval($_GET['cid'] ?? 0);
     if ($cid == 0) $cid = 1000;
 

@@ -25,7 +25,7 @@ $problemid = $row['pid'];
 $titles = $row['title'];
 $toplevels = $row['top_level'];
 
-$isadmin = isset($_SESSION[$OJ_NAME . '_' . 'administrator']);
+$isadmin = isset($_SESSION[$skpre . '_' . 'administrator']);
 ?>
 <center>
     <table style='width:80%;' table class='table table-hover'>
@@ -46,8 +46,8 @@ $isadmin = isset($_SESSION[$OJ_NAME . '_' . 'administrator']);
         $i = 0;
         foreach ($result as $row) {
             $url = "threadadmin.php?target=reply&rid=" . $row['rid'] . "&tid={$tid}&action=";
-            if (isset($_SESSION[$OJ_NAME . '_' . 'user_id']))
-                $isuser = strtolower($row['author_id']) == strtolower($_SESSION[$OJ_NAME . '_' . 'user_id']);
+            if (isset($_SESSION[$skpre . '_' . 'user_id']))
+                $isuser = strtolower($row['author_id']) == strtolower($_SESSION[$skpre . '_' . 'user_id']);
             else
                 $isuser = false;
             ?>
@@ -85,13 +85,13 @@ $isadmin = isset($_SESSION[$OJ_NAME . '_' . 'administrator']);
 
                     <div class="mon" style="display:inline;text-align:right;float:left;font-size:80%;">
                         <?php
-                        if (isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+                        if (isset($_SESSION[$skpre . '_' . 'user_id'])) {
                             echo "<span>[ <a onclick=\"reply(" . $row['rid'] . ")\">" . $MSG_REPLY . "</a> ]</span>";
                         }
                         if ($isuser || $isadmin) {
                             //echo "<span>[ <a href=\"#\">Edit</a> ]</span>";
                         }
-                        if (isset($_SESSION[$OJ_NAME . '_' . 'administrator']) && $i != 0) {
+                        if (isset($_SESSION[$skpre . '_' . 'administrator']) && $i != 0) {
                             if ($row['status'] == 0) {
                                 echo "<span>[ <a href=\"" . $url . "disable\">" . $MSG_DISABLE . "</a> ]</span>";
                             } else {
@@ -150,14 +150,14 @@ $isadmin = isset($_SESSION[$OJ_NAME . '_' . 'administrator']);
         }
         ?>
 
-        <?php if (isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) { ?>
+        <?php if (isset($_SESSION[$skpre . '_' . 'user_id'])) { ?>
             <tr>
                 <td width='5%' class='center'>
                     #?
                 </td>
                 <td width='15%' class='center'>
                     <?php
-                    echo "<a href='../userinfo.php?user=".htmlentities($_SESSION[$OJ_NAME.'_'.'user_id'], ENT_QUOTES, 'UTF-8')."'>".htmlentities($_SESSION[$OJ_NAME.'_'.'user_id'], ENT_QUOTES, 'UTF-8')."</a>";
+                    echo "<a href='../userinfo.php?user=".htmlentities($_SESSION[$skpre.'_'.'user_id'], ENT_QUOTES, 'UTF-8')."'>".htmlentities($_SESSION[$skpre.'_'.'user_id'], ENT_QUOTES, 'UTF-8')."</a>";
                     ?>
                 </td>
                 <td colspan=2>

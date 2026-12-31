@@ -10,7 +10,7 @@ $lost_email = isset($_POST['email']) ? $_POST['email'] : '';
 $vcode = '';
 $error_msg = '';
 if (isset($_POST['vcode'])) $vcode = trim($_POST['vcode']);
-if ((isset($OJ_VCODE) && $OJ_VCODE) && $lost_user_id && ($vcode != ($_SESSION[$OJ_NAME . '_' . "vcode"] ?? '') || $vcode == "" || $vcode == null)) {
+if ((isset($OJ_VCODE) && $OJ_VCODE) && $lost_user_id && ($vcode != ($_SESSION[$skpre . '_' . "vcode"] ?? '') || $vcode == "" || $vcode == null)) {
     echo "<script language='javascript'>\n";
     echo "alert('Verify Code Wrong!');\n";
     echo "history.go(-1);\n";
@@ -25,8 +25,8 @@ $sql = "SELECT `email` FROM `users` WHERE `user_id`=? and defunct='N' ";
 $result = pdo_query($sql, $lost_user_id);
 $row = isset($result[0]) ? $result[0] : null;
 if ($row && $row['email'] == $lost_email && strpos($lost_email, '@')) {
-    $_SESSION[$OJ_NAME . '_' . 'lost_user_id'] = $lost_user_id;
-    $_SESSION[$OJ_NAME . '_' . 'lost_key'] = getToken(16);
+    $_SESSION[$skpre . '_' . 'lost_user_id'] = $lost_user_id;
+    $_SESSION[$skpre . '_' . 'lost_key'] = getToken(16);
 
 
     require_once("include/email.class.php");     // 新版本的邮件发送信息请填写到这个文件中
@@ -41,7 +41,7 @@ if ($row && $row['email'] == $lost_email && strpos($lost_email, '@')) {
     邮箱信息备忘*/
 
     $mailtitle = "OJ系统密码重置激活";//邮件主题
-    $mailcontent = "$lost_user_id:\n您好！\n您通过[" . basename($ip) . "]在{$OJ_NAME}系统选择了找回密码服务,为了验证您的身份,请将下面字串输入口令重置页面以确认身份:" . $_SESSION[$OJ_NAME . '_' . 'lost_key'] . "\n 注意：验证通过后，上面这个字符串将成为您的新密码!\n\n\nHUSTOJ在线评测系统";//邮件内容
+    $mailcontent = "$lost_user_id:\n您好！\n您通过[" . basename($ip) . "]在{$OJ_NAME}系统选择了找回密码服务,为了验证您的身份,请将下面字串输入口令重置页面以确认身份:" . $_SESSION[$skpre . '_' . 'lost_key'] . "\n 注意：验证通过后，上面这个字符串将成为您的新密码!\n\n\nHUSTOJ在线评测系统";//邮件内容
 
     /* 弃用存留，不做修改
             $mailtype = "TXT";//邮件格式（HTML/TXT）,TXT为文本邮件
@@ -52,7 +52,7 @@ if ($row && $row['email'] == $lost_email && strpos($lost_email, '@')) {
     邮箱信息备忘*/
 
     if ($SMTP_USER == "mailer@qq.com") {
-        file_get_contents("http://demo.hustoj.com/email-proxy.php?email=" . $row['email'] . "&token=" . $_SESSION[$OJ_NAME . '_' . 'lost_key']);
+        file_get_contents("http://demo.hustoj.com/email-proxy.php?email=" . $row['email'] . "&token=" . $_SESSION[$skpre . '_' . 'lost_key']);
     } else {
         email($row['email'], $mailtitle, $mailcontent);
     }

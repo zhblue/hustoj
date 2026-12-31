@@ -189,9 +189,9 @@ $remote_user='账号';    //  远程系统具有 service_port 的可用状态(�
 $remote_pass='密码';      //账号、密码 注意保存，更新时可能覆盖此文件
 $remote_cookie=$OJ_DATA.'/'.get_domain($remote_site).'.cookie';
 $remote_delay=5;
-if(isset($_POST[$OJ_NAME.'_refer'])){
-	header("location:".$_SESSION[$OJ_NAME.'_refer']);
-	unset($_SESSION[$OJ_NAME.'_refer']);
+if(isset($_POST[$skpre.'_refer'])){
+	header("location:".$_SESSION[$skpre.'_refer']);
+	unset($_SESSION[$skpre.'_refer']);
 }else{
 	if(time()-fileatime($remote_cookie.".sub")>$remote_delay && is_login($remote_site) ){
 		touch($remote_cookie.".sub");
@@ -199,9 +199,9 @@ if(isset($_POST[$OJ_NAME.'_refer'])){
 	}
 	if (!is_login($remote_site)){
 		var_dump(do_login($remote_site,$remote_user,$remote_pass));
-	}else if(isset($_SESSION[$OJ_NAME.'_refer'])){
-		header("location:".$_SESSION[$OJ_NAME.'_refer']);
-		unset($_SESSION[$OJ_NAME.'_refer']);
+	}else if(isset($_SESSION[$skpre.'_refer'])){
+		header("location:".$_SESSION[$skpre.'_refer']);
+		unset($_SESSION[$skpre.'_refer']);
 	}
 }
 if(time()-fileatime(__FILE__)>$remote_delay){

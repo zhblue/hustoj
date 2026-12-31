@@ -79,7 +79,7 @@ if (!empty($bible)) {
 //NOIP赛制比赛时，移除相关题目
 
 $exceptions = array();
-if (isset($OJ_NOIP_KEYWORD) && $OJ_NOIP_KEYWORD && !isset($_SESSION[$OJ_NAME . "_administrator"])) {  // 管理员不受限
+if (isset($OJ_NOIP_KEYWORD) && $OJ_NOIP_KEYWORD && !isset($_SESSION[$skpre . "_administrator"])) {  // 管理员不受限
     $now = date('Y-m-d H:i', time());
 $sql = "select contest_id from contest c where  c.start_time<'$now' and c.end_time>'$now' and ( c.title like '%$OJ_NOIP_KEYWORD%' or ( c.contest_type & 20 ) > 0 )";
     $row = pdo_query($sql);
@@ -94,14 +94,14 @@ if (!empty($exceptions)) {
     $not_in_noip = "";
 }
 if (isset($_GET['group_name'])) $group_name = basename($_GET['group_name']);
-else $group_name = isset($_SESSION[$OJ_NAME . '_group_name']) ? $_SESSION[$OJ_NAME . '_group_name'] : '';
+else $group_name = isset($_SESSION[$skpre . '_group_name']) ? $_SESSION[$skpre . '_group_name'] : '';
 if (isset($_GET['down'])) {
     header("Content-type:   application/excel");
     header("content-disposition:   attachment;   filename=$MSG_GROUP_NAME.$MSG_STATISTICS" . "_" . $group_name . ".xls");
 }
 $limit = 10;
-if (isset($_SESSION[$OJ_NAME . '_contest_creator'])) $limit += 70;
-if (isset($_SESSION[$OJ_NAME . '_administrator'])) $limit += 100;
+if (isset($_SESSION[$skpre . '_contest_creator'])) $limit += 70;
+if (isset($_SESSION[$skpre . '_administrator'])) $limit += 100;
 $users = pdo_query("select user_id,nick from users where group_name=? and defunct='N'  order by solved desc  limit $limit ", $group_name);
 $user_ida = array_column($users, 0);
 /////////////////////////Template

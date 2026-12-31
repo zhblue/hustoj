@@ -11,8 +11,8 @@ require_once("../include/my_func.inc.php");
 // 设置请求的URL
 $id=intval($_GET['id']);
 
-if(isset($_SESSION[$OJ_NAME.'_user_id'])){
-	$user_id=$_SESSION[$OJ_NAME.'_user_id'];
+if(isset($_SESSION[$skpre.'_user_id'])){
+	$user_id=$_SESSION[$skpre.'_user_id'];
 
 	$sql="select * from openai_task_queue where id=?";
 	$tasks=pdo_query($sql,$id);
@@ -24,13 +24,16 @@ if(isset($_SESSION[$OJ_NAME.'_user_id'])){
 				$response=$task['response_body'];
 				$data=json_decode($response);
 				 if(isset($data->choices[0]->message->content)){
-           //            if(!isset($_SESSION[$OJ_NAME.'_administrator']))
-           //                pdo_query("update users set coin_spent=coin_spent+1 where user_id=?", $_SESSION[$OJ_NAME . '_user_id'] );
+           //            if(!isset($_SESSION[$skpre.'_administrator']))
+           //                pdo_query("update users set coin_spent=coin_spent+1 where user_id=?", $_SESSION[$skpre . '_user_id'] );
                        echo ($data->choices[0]->message->content);
                  }else{
                        echo $response;
                  }
 
+			}else if($task['status']==3){
+				$msg = trim((string)$task['error_message']);
+				echo "AI 任务失败" . ($msg !== '' ? "：" . $msg : "，请稍后重试");
 			}else{
 				echo "waiting";	
 				$file = dirname(dirname(__FILE__)).'/cron.pid';

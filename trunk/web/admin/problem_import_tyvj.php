@@ -1,7 +1,7 @@
 <?php
 require_once ("admin-header.php");
 require_once("../include/check_post_key.php");
-if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_problem_importer']))) {
+if (!(isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_problem_importer']))) {
   exit(1);
 }
 
@@ -48,10 +48,10 @@ function getLang($language) {
 }
 
 function submitSolution($pid,$solution,$language) {
-  global $OJ_NAME,$_SESSION;
+  global $OJ_NAME, $skpre,$_SESSION;
   $language = getLang($language);
   $len = mb_strlen($solution,'utf-8');
-  $user_id=$_SESSION[$OJ_NAME.'_'.'user_id'];
+  $user_id=$_SESSION[$skpre.'_'.'user_id'];
   $sql = "SELECT nick FROM users WHERE user_id=?";
   $nick = pdo_query($sql, $user_id);
   if ($nick) {
@@ -62,7 +62,7 @@ function submitSolution($pid,$solution,$language) {
   }
 
   $sql = "INSERT INTO solution(problem_id,user_id,nick,in_date,language,ip,code_length,result) VALUES(?,?,?,NOW(),?,'127.0.0.1',?,14)";
-  $insert_id = pdo_query($sql, $pid,$_SESSION[$OJ_NAME.'_'.'user_id'],$nick, $language, $len);
+  $insert_id = pdo_query($sql, $pid,$_SESSION[$skpre.'_'.'user_id'],$nick, $language, $len);
 //  echo "submiting$language.....$insert_id";
 
   $sql = "INSERT INTO `source_code`(`solution_id`,`source`) VALUES(?,?)";
@@ -131,7 +131,7 @@ function get_extension($file) {
 }
 
 function import_fps($tempfile,$tempData) {
-  global $OJ_DATA,$OJ_REDIS,$OJ_REDISSERVER,$OJ_REDISPORT,$OJ_REDISQNAME,$domain,$DOMAIN,$OJ_NAME;
+  global $OJ_DATA,$OJ_REDIS,$OJ_REDISSERVER,$OJ_REDISPORT,$OJ_REDISQNAME,$domain,$DOMAIN,$OJ_NAME, $skpre;
   $xmlDoc = simplexml_load_file($tempfile, 'SimpleXMLElement', LIBXML_PARSEHUGE);
   $searchNodes = $xmlDoc->xpath("/DocumentElement");
   $spid = 0;
@@ -187,8 +187,8 @@ function import_fps($tempfile,$tempData) {
       if ($spid==0)
       	$spid = $pid;
       $sql = "INSERT INTO `privilege` (`user_id`,`rightstr`) VALUES(?,?)";
-      pdo_query($sql, $_SESSION[$OJ_NAME.'_'.'user_id'], "p$pid");
-      $_SESSION[$OJ_NAME.'_'."p$pid"] = true;
+      pdo_query($sql, $_SESSION[$skpre.'_'.'user_id'], "p$pid");
+      $_SESSION[$skpre.'_'."p$pid"] = true;
 
       $basedir = "$OJ_DATA/$pid";
       mkdir($basedir);
@@ -340,7 +340,7 @@ function import_fps($tempfile,$tempData) {
 
   if ($spid>0) {
     require_once("../include/set_get_key.php");
-    //echo "<br><a class=blue href=contest_add.php?spid=$spid&getkey=".$_SESSION[$OJ_NAME.'_'.'getkey'].">Use these problems to create a contest.</a>";
+    //echo "<br><a class=blue href=contest_add.php?spid=$spid&getkey=".$_SESSION[$skpre.'_'.'getkey'].">Use these problems to create a contest.</a>";
   }
 }
 

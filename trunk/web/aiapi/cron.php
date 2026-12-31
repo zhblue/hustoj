@@ -10,6 +10,7 @@ set_time_limit(0);
 
 require_once("../include/db_info.inc.php");
 require_once("../include/my_func.inc.php");
+require_once("../include/problem_solution.inc.php");
 // 设置请求的URL
 require_once(dirname(dirname(__FILE__))."/".$OJ_AI_API_URL);
 
@@ -95,6 +96,13 @@ do {
 
         echo "[CRON] 开始处理任务 #{$task['id']} ...\n";
 
+        // AI助教关闭时，直接结束队列中残留的助教任务（不调用 AI、不扣积分）
+        if ($task['task_type'] === 'ai_tutor.php' && isset($OJ_AI_TUTOR) && !$OJ_AI_TUTOR) {
+            pdo_query("UPDATE openai_task_queue SET status=3, error_message=? WHERE id=? AND status=1", 'AI 助教暂未开放', $task['id']);
+            echo "[CRON] AI助教已关闭，跳过任务 #{$task['id']}。\n";
+            continue;
+        }
+
         // 初始化 cURL
         $ch = curl_init();
         $timeout = $timeout ?? 600;
@@ -171,8 +179,8 @@ do {
         $response_body = is_array($response) ? json_encode($response) : $response;
         pdo_query("UPDATE openai_task_queue SET response_body=?, status=2 WHERE id=?", $response_body, $task['id']);
 
-        // 异步错误解析（solution_id > 0）
-        if ($task['solution_id'] > 0) {
+        // 异步错误解析（solution_id > 0；题解任务复用 solution_id 存题解ID，单独处理）
+        if ($task['solution_id'] > 0 && $task['task_type'] !== 'problem_solution.php') {
             if (isset($data['choices'][0]['message']['content'])) {
                 $answer = $data['choices'][0]['message']['content'];
                 $answer .= "<br> --- $model <br>";
@@ -182,6 +190,50 @@ do {
                 if($task['task_type']=="reinfo.php") pdo_query("update users set coin_spent=coin_spent+? where user_id=?",$OJ_AI_API_PRICE??1, $task['user_id'] );
             } else {
                 echo "[CRON] 警告: solution_id={$task['solution_id']} 但响应中无 choices[0].message.content\n";
+            }
+        }
+        // AI助教（solution_id 固定为 0）：成功返回后按次扣积分
+        if ($task['task_type'] === 'ai_tutor.php') {
+            if (isset($data['choices'][0]['message']['content']) && trim((string)$data['choices'][0]['message']['content']) !== '') {
+                $tutor_price = isset($OJ_AI_API_PRICE) ? intval($OJ_AI_API_PRICE) : 1;
+                if ($tutor_price > 0) {
+                    pdo_query("UPDATE users SET coin_spent=coin_spent+? WHERE user_id=?", $tutor_price, $task['user_id']);
+                }
+                echo "[CRON] AI助教任务 #{$task['id']} 已扣 {$tutor_price} 积分。\n";
+            } else {
+                echo "[CRON] 警告: AI助教任务 #{$task['id']} 响应中无 choices[0].message.content，不扣积分\n";
+            }
+        }
+        // AI 生成题解（solution_id 复用为 problem_solution.id）
+        if ($task['task_type'] === 'problem_solution.php') {
+            $ps_id = intval($task['solution_id']);
+            if ($ps_id > 0 && isset($data['choices'][0]['message']['content'])) {
+                $ps_content = problem_solution_strip_think($data['choices'][0]['message']['content']);
+                if ($ps_content !== '') {
+                    $ps_row = pdo_query("SELECT `title` FROM `problem_solution` WHERE `id`=?", $ps_id);
+                    if (!empty($ps_row)) {
+                        if (trim((string)$ps_row[0]['title']) === '') {
+                            $pt = pdo_query("SELECT `title` FROM `problem` WHERE `problem_id`=?", intval($task['problem_id']));
+                            $ps_title = (!empty($pt) && isset($pt[0]['title'])) ? ('题解：' . $pt[0]['title']) : 'AI 题解';
+                            pdo_query(
+                                "UPDATE `problem_solution` SET `content`=?, `title`=?, `source`='ai', `status`=0, `update_time`=NOW() WHERE `id`=?",
+                                $ps_content, $ps_title, $ps_id
+                            );
+                        } else {
+                            pdo_query(
+                                "UPDATE `problem_solution` SET `content`=?, `source`='ai', `status`=0, `update_time`=NOW() WHERE `id`=?",
+                                $ps_content, $ps_id
+                            );
+                        }
+                        echo "[CRON] 题解 #{$ps_id} 已生成。\n";
+                    } else {
+                        echo "[CRON] 警告: 题解任务 #{$task['id']} 对应的题解 #{$ps_id} 不存在\n";
+                    }
+                } else {
+                    echo "[CRON] 警告: 题解任务 #{$task['id']} 响应内容为空\n";
+                }
+            } else {
+                echo "[CRON] 警告: 题解任务 #{$task['id']} 响应中无 choices[0].message.content\n";
             }
         }
         // 批量生成题目分类（problem_id > 0）

@@ -35,7 +35,7 @@ window.OJ_PAGE_INIT = {
   marquee: <?php echo json_encode($view_marquee_msg, JSON_UNESCAPED_UNICODE); ?>,
   pathFix: <?php echo json_encode(isset($path_fix) ? $path_fix : ''); ?>,
   bg: <?php echo json_encode(isset($OJ_BG) ? $OJ_BG : ''); ?>,
-  canAddSource: <?php echo (isset($_SESSION[$OJ_NAME."_administrator"]) || isset($_SESSION[$OJ_NAME."_problem_editor"]) || isset($_SESSION[$OJ_NAME."_tag_adder"])) ? 'true' : 'false'; ?>,
+  canAddSource: <?php echo (isset($_SESSION[$skpre."_administrator"]) || isset($_SESSION[$skpre."_problem_editor"]) || isset($_SESSION[$skpre."_tag_adder"])) ? 'true' : 'false'; ?>,
   clickViewHint: <?php echo json_encode($MSG_CLICK_VIEW_HINT, JSON_UNESCAPED_UNICODE); ?>
 };
 </script>

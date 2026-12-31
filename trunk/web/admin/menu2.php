@@ -35,7 +35,7 @@
       <?php echo $MSG_NEWS."-".$MSG_ADMIN ?> <span class="caret"></span>
     </button>
     <ul class="dropdown-menu" role="menu">
-<?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])){?>
+<?php if (isset($_SESSION[$skpre.'_'.'administrator'])){?>
       <?php if ($OJ_TP=="bs3"){?>
         <li><a href="setmsg.php" target="main" title="<?php echo $MSG_HELP_SETMESSAGE?>"><b><?php echo $MSG_NEWS."-".$MSG_SETMESSAGE?></b></a></li>
       <?php }?>
@@ -51,17 +51,17 @@
       <?php echo $MSG_USER."-".$MSG_ADMIN ?> <span class="caret"></span>
     </button>
     <ul class="dropdown-menu" role="menu">
-<?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset( $_SESSION[$OJ_NAME.'_'.'password_setter'])){?>
+<?php if (isset($_SESSION[$skpre.'_'.'administrator'])||isset( $_SESSION[$skpre.'_'.'password_setter'])){?>
         <li><a href="user_list.php" target="main" title="<?php echo $MSG_HELP_USER_LIST?>"><b><?php echo $MSG_USER."-".$MSG_LIST?></b></a></li>
 <?php }?>
-<?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'user_adder'])){?>
+<?php if (isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'user_adder'])){?>
         <li><a href="user_add.php" target="main" title="<?php echo $MSG_HELP_USER_ADD?>"><b><?php echo $MSG_USER."-".$MSG_ADD?></b></a></li>
         <li><a href="user_import.php" target="main" title="<?php echo $MSG_HELP_USER_IMPORT ?>"><b><?php echo $MSG_USER."-".$MSG_IMPORT?></b></a></li>
 <?php }?>
-<?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset( $_SESSION[$OJ_NAME.'_'.'password_setter'])){?>
+<?php if (isset($_SESSION[$skpre.'_'.'administrator'])||isset( $_SESSION[$skpre.'_'.'password_setter'])){?>
         <li><a href="changepass.php" target="main" title="<?php echo $MSG_HELP_SETPASSWORD?>"><b><?php echo $MSG_USER."-".$MSG_SETPASSWORD?></b></a></li>
 <?php }?>
-<?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])){?>
+<?php if (isset($_SESSION[$skpre.'_'.'administrator'])){?>
         <li><a href="privilege_list.php" target="main" title="<?php echo $MSG_HELP_PRIVILEGE_LIST?>"><b><?php echo $MSG_USER."-".$MSG_PRIVILEGE."-".$MSG_LIST?></b></a></li>
         <li><a href="privilege_add.php" target="main" title="<?php echo $MSG_HELP_ADD_PRIVILEGE?>"><b><?php echo $MSG_USER."-".$MSG_PRIVILEGE."-".$MSG_ADD?></b></a></li>
 <?php }?>
@@ -74,13 +74,13 @@
       <?php echo $MSG_PROBLEM."-".$MSG_ADMIN ?> <span class="caret"></span>
     </button>
     <ul class="dropdown-menu" role="menu">
-<?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'problem_editor'])||isset($_SESSION[$OJ_NAME.'_'.'contest_creator'])) {?>
+<?php if (isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'problem_editor'])||isset($_SESSION[$skpre.'_'.'contest_creator'])) {?>
         <li><a href="problem_list.php" target="main" title="<?php echo $MSG_HELP_PROBLEM_LIST?>"><b><?php echo $MSG_PROBLEM."-".$MSG_LIST?></b></a></li>
 <?php }
-      if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'problem_editor'])) {?>
+      if (isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'problem_editor'])) {?>
         <li><a href="problem_add_page.php" target="main" title="<?php echo html_entity_decode($MSG_HELP_ADD_PROBLEM)?>"><b><?php echo $MSG_PROBLEM."-".$MSG_ADD?></b></a></li>
 <?php }
-      if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'problem_importer'])) {?>
+      if (isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'problem_importer'])) {?>
         <li><a href="problem_import.php" target="main" title="<?php echo $MSG_HELP_IMPORT_PROBLEM?>"><b><?php echo $MSG_PROBLEM."-".$MSG_IMPORT?></b></a></li>
         <li><a href="problem_export.php" target="main" title="<?php echo $MSG_HELP_EXPORT_PROBLEM?>"><b><?php echo $MSG_PROBLEM."-".$MSG_EXPORT?></b></a></li>
 <?php }?>
@@ -93,7 +93,7 @@
       <?php echo $MSG_CONTEST."-".$MSG_ADMIN ?> <span class="caret"></span>
     </button>
     <ul class="dropdown-menu" role="menu">
-<?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'contest_creator'])){?>
+<?php if (isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'contest_creator'])){?>
         <li><a href="contest_list.php" target="main"  title="<?php echo $MSG_HELP_CONTEST_LIST?>"><b><?php echo $MSG_CONTEST."-".$MSG_LIST?></b></a></li>
         <li><a href="contest_add.php" target="main"  title="<?php echo $MSG_HELP_ADD_CONTEST?>"><b><?php echo $MSG_CONTEST."-".$MSG_ADD?></b></a></li>
         <li><a href="user_set_ip.php" target="main" title="<?php echo $MSG_HELP_SET_LOGIN_IP?>"><b><?php echo $MSG_CONTEST."-".$MSG_SET_LOGIN_IP?></b></a></li>
@@ -104,7 +104,7 @@
     </ul>
   </div>
 
-<?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])){?>
+<?php if (isset($_SESSION[$skpre.'_'.'administrator'])){?>
   <!-- SYSTEM -->
   <div class="btn-group">
     <button type="button" class="btn btn-default dropdown-toggle btn-sm" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -132,7 +132,7 @@
 </div>
 </div>
 
-<?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])){?>
+<?php if (isset($_SESSION[$skpre.'_'.'administrator'])){?>
   <br><a class='btn btn-sm' href="https://github.com/zhblue/hustoj/" target="_blank"><b>HUSTOJ</b></a>
   <br><div><a class="btn btn-sm" target='main' href="http://hustoj.com"><?php echo $MSG_ADMIN." ".$MSG_FAQ?></a></div>
   <br><a class='btn btn-sm' href="https://github.com/zhblue/freeproblemset/" target="_blank"><b>FreeProblemSet</b></a>
@@ -144,7 +144,7 @@
   <br>
 <?php }?>
 
-<?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])){?>
+<?php if (isset($_SESSION[$skpre.'_'.'administrator'])){?>
   <a href="solution_statistics.php" target="main" title="Create your own data"><font color="eeeeee">SS Report</font></a> <br>
   <a href="problem_copy.php" target="main" title="Create your own data"><font color="eeeeee">CopyProblem</font></a> <br>
   <a href="problem_changeid.php" target="main" title="Danger,Use it on your own risk"><font color="eeeeee">ReOrderProblem</font></a>

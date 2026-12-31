@@ -2,7 +2,7 @@
 require("admin-header.php");
 require_once("../include/set_get_key.php");
 
-if(!(isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'contest_creator']))){
+if(!(isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'contest_creator']))){
   exit(1);
 }
 
@@ -82,18 +82,18 @@ if(isset($_GET['keyword']) && $_GET['keyword']!=""){
       echo "<td>".$row['start_time']."</td>";
       echo "<td>".$row['end_time']."</td>";
       $cid = $row['contest_id'];
-      if(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'."m$cid"])){
+      if(isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'."m$cid"])){
         $private_label = $row['private']=="0" ? "<span class=green>$MSG_Public</span>" : ($row['private']=="3" ? "<span class=orange>$MSG_REGISTERABLE</span>" : "<span class=red>$MSG_Private</span>");
-        echo "<td><a href=contest_pr_change.php?cid=".$row['contest_id']."&getkey=".htmlentities($_SESSION[$OJ_NAME.'_'.'getkey'], ENT_QUOTES, 'UTF-8').">".$private_label."</a></td>";
-        echo "<td><a href=contest_df_change.php?cid=".$row['contest_id']."&getkey=".htmlentities($_SESSION[$OJ_NAME.'_'.'getkey'], ENT_QUOTES, 'UTF-8').">".($row['defunct']=="N"?"<span class=green>$MSG_AVAILABLE </span>":"<span class=red>$MSG_RESERVED </span>")."</a></td>";
+        echo "<td><a href=contest_pr_change.php?cid=".$row['contest_id']."&getkey=".htmlentities($_SESSION[$skpre.'_'.'getkey'], ENT_QUOTES, 'UTF-8').">".$private_label."</a></td>";
+        echo "<td><a href=contest_df_change.php?cid=".$row['contest_id']."&getkey=".htmlentities($_SESSION[$skpre.'_'.'getkey'], ENT_QUOTES, 'UTF-8').">".($row['defunct']=="N"?"<span class=green>$MSG_AVAILABLE </span>":"<span class=red>$MSG_RESERVED </span>")."</a></td>";
         echo "<td><a href=contest_edit.php?cid=".$row['contest_id'].">$MSG_EDIT</a></td>";
         echo "<td><a href=contest_add.php?cid=".$row['contest_id'].">$MSG_COPY</a></td>";
-        if(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'.'contest_creator'])){
-          echo "<td><a href=\"problem_export_xml.php?cid=".$row['contest_id']."&getkey=".htmlentities($_SESSION[$OJ_NAME.'_'.'getkey'], ENT_QUOTES, 'UTF-8')."\">$MSG_EXPORT</a></td>";
+        if(isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'.'contest_creator'])){
+          echo "<td><a href=\"problem_export_xml.php?cid=".$row['contest_id']."&getkey=".htmlentities($_SESSION[$skpre.'_'.'getkey'], ENT_QUOTES, 'UTF-8')."\">$MSG_EXPORT</a></td>";
         }else{
           echo "<td></td>";
         }
-        echo "<td> <a href=\"../export_contest_code.php?cid=".$row['contest_id']."&getkey=".htmlentities($_SESSION[$OJ_NAME.'_'.'getkey'], ENT_QUOTES, 'UTF-8')."\">$MSG_LOG</a></td>";
+        echo "<td> <a href=\"../export_contest_code.php?cid=".$row['contest_id']."&getkey=".htmlentities($_SESSION[$skpre.'_'.'getkey'], ENT_QUOTES, 'UTF-8')."\">$MSG_LOG</a></td>";
       }else{
         echo "<td colspan=5 align=right><a href=contest_add.php?cid=".$row['contest_id'].">$MSG_COPY</a><td>";
       }

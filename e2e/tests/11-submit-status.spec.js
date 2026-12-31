@@ -13,6 +13,8 @@ const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:8080';
 const DATA_ROOT = process.env.OJ_DATA_DIR || 'C:/home/judge/data';
 
 const md5 = (s) => crypto.createHash('md5').update(s).digest('hex');
+const HOST = new URL(BASE_URL).host;
+const SKPRE = md5(HOST + 'HUSTOJ');
 
 const B64_KEY = '3WiPZ+xr/yKf5OdQ6UATHYItebL8B0njk192cJRNagGm7hoECvFVpqw4DsMlzuXS=';
 function customEncode(str) {
@@ -61,7 +63,7 @@ function readSessionFile(sid) {
 function readVcode(ctx) {
   const sid = ctx._e2eSid;
   const txt = readSessionFile(sid);
-  const m = txt.match(/HUSTOJ_vcode\|s:\d+:"([^"]+)"/);
+  const m = txt.match(new RegExp(SKPRE + '_vcode\\|s:\\d+:"([^"]+)"'));
   if (!m) throw new Error('vcode not found in session file: ' + txt.slice(0, 300));
   return m[1];
 }
@@ -587,15 +589,15 @@ test.describe('submit/status/login deep coverage', () => {
       let body = await res.text();
       checkNoPhp(body, 'long login');
       const st = await c.storageState();
-      const userCookie = st.cookies.find((x) => x.name === 'HUSTOJ_user');
-      const checkCookie = st.cookies.find((x) => x.name === 'HUSTOJ_check');
-      expect(userCookie, 'HUSTOJ_user cookie').toBeTruthy();
-      expect(checkCookie, 'HUSTOJ_check cookie').toBeTruthy();
+      const userCookie = st.cookies.find((x) => x.name === `${SKPRE}_user`);
+      const checkCookie = st.cookies.find((x) => x.name === `${SKPRE}_check`);
+      expect(userCookie, `${SKPRE}_user cookie`).toBeTruthy();
+      expect(checkCookie, `${SKPRE}_check cookie`).toBeTruthy();
       // reuse valid cookie (no session)
       const c2 = await newCtx(playwright);
       await c2.addCookies([
-        { name: 'HUSTOJ_user', value: userCookie.value, url: BASE_URL },
-        { name: 'HUSTOJ_check', value: checkCookie.value, url: BASE_URL },
+        { name: `${SKPRE}_user`, value: userCookie.value, url: BASE_URL },
+        { name: `${SKPRE}_check`, value: checkCookie.value, url: BASE_URL },
       ]);
       res = await c2.get('/login.php');
       const c2body = await res.text();
@@ -605,8 +607,8 @@ test.describe('submit/status/login deep coverage', () => {
       // tampered cookie -> -1 alert
       const c3 = await newCtx(playwright);
       await c3.addCookies([
-        { name: 'HUSTOJ_user', value: 'testuser', url: BASE_URL },
-        { name: 'HUSTOJ_check', value: 'abc0', url: BASE_URL },
+        { name: `${SKPRE}_user`, value: 'testuser', url: BASE_URL },
+        { name: `${SKPRE}_check`, value: 'abc0', url: BASE_URL },
       ]);
       res = await c3.get('/login.php');
       body = await res.text();
@@ -618,8 +620,8 @@ test.describe('submit/status/login deep coverage', () => {
       const last = checkCookie.value.slice(-1);
       const num = ((checkCookie.value.length - 1) ** 2) % 7;
       await c4.addCookies([
-        { name: 'HUSTOJ_user', value: 'testuser', url: BASE_URL },
-        { name: 'HUSTOJ_check', value: '0'.repeat(Math.max(1, checkCookie.value.length - 1)) + num, url: BASE_URL },
+        { name: `${SKPRE}_user`, value: 'testuser', url: BASE_URL },
+        { name: `${SKPRE}_check`, value: '0'.repeat(Math.max(1, checkCookie.value.length - 1)) + num, url: BASE_URL },
       ]);
       res = await c4.get('/login.php');
       body = await res.text();

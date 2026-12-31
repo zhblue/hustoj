@@ -40,7 +40,7 @@ $rank=1;
 <?php
 if($OJ_MEMCACHE)
 {
-    if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])) {
+    if (isset($_SESSION[$skpre.'_'.'administrator'])) {
         echo ' | <a href="contestrank3.php?cid='.$cid.'">滚榜</a>';
     }
     echo '<a href="contestrank2.php?cid='.$cid.'">Replay</a>';

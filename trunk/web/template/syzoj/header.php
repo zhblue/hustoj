@@ -31,7 +31,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                   $url!='lostpassword.php'&&
                   $url!='lostpassword2.php'&&
                   $url!='registerpage.php'
-                  ) && !isset($_SESSION[$OJ_NAME.'_'.'user_id'])){
+                  ) && !isset($_SESSION[$skpre.'_'.'user_id'])){
 
            header("location:".$path_fix."loginpage.php");
            exit();
@@ -63,7 +63,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 
                 $redis->close();
             } else {
-                $sessionDataKey = $OJ_NAME.'_'."_MENU_NEWS_CACHE";
+                $sessionDataKey = $skpre.'_'."_MENU_NEWS_CACHE";
                 if (isset($_SESSION[$sessionDataKey])) {
                     $sql_news_menu_result_html = $_SESSION[$sessionDataKey];
                 } else {
@@ -129,7 +129,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
             <a class="item <?php if ($url=="category.php") echo "active";?>"
                 href="<?php echo $path_fix?>category.php"><i class="globe icon"></i><span class="desktop-only"><?php echo $MSG_SOURCE?></span></a>
             <!-- 竞赛/作业 -->
-            <a class="item <?php if ($url=="contest.php") echo "active";?>" href="<?php echo $path_fix?>contest.php<?php if(isset($_SESSION[$OJ_NAME."_user_id"])) echo "?my" ?>" ><i
+            <a class="item <?php if ($url=="contest.php") echo "active";?>" href="<?php echo $path_fix?>contest.php<?php if(isset($_SESSION[$skpre."_user_id"])) echo "?my" ?>" ><i
                     class="trophy icon"></i><span class="desktop-only"> <?php echo $MSG_CONTEST?></span></a>
             <!-- 状态 -->
             <a class="item <?php if ($url=="status.php") echo "active";?>" href="<?php echo $path_fix?>status.php"><i
@@ -168,7 +168,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                   <a class='item active' href="discuss.php?cid=<?php echo $cid?>"><i class="clipboard icon"></i> <span class="desktop-only"><?php echo $MSG_BBS?></span></a>
              <?php } ?>
 
-                    <?php if(isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'contest_creator'])||isset($_SESSION[$OJ_NAME.'_'.'problem_editor'])){ ?>
+                    <?php if(isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'contest_creator'])||isset($_SESSION[$skpre.'_'.'problem_editor'])){ ?>
                             <a id="" class="item active" href="<?php echo $path_fix?>conteststatistics.php?cid=<?php echo $cid?>" ><i class="eye icon"></i><span class="desktop-only"><?php echo $MSG_STATISTICS?></span></a>
                     <?php }  ?>
             <?php }  ?>
@@ -180,6 +180,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                         <div class="menu">
             <?php  } ?>
 			<a class="item" href="/recommend.php"><i class="star icon"></i>推荐自学方向</a>
+			<?php if(!isset($OJ_ON_SITE_CONTEST_ID) && (!isset($OJ_AI_TUTOR) || $OJ_AI_TUTOR)){ ?><a class="item" href="/ai_tutor.php"><i class="comments outline icon"></i><?php echo isset($MSG_AI_TUTOR)?$MSG_AI_TUTOR:'AI助教'; ?></a><?php } ?>
             <?php echo $sql_news_menu_result_html; ?>
             <?php
 			if(file_exists(dirname(dirname(__FILE__))."/menu.php")) require_once(dirname(dirname(__FILE__))."/menu.php");

@@ -9,7 +9,7 @@ $show_title="$MSG_HELP_ONLINE - $OJ_NAME"; ?>
 
 <div class="padding">
 	<?php	
-		if(isset($_SESSION[$OJ_NAME.'_'.'administrator'])){
+		if(isset($_SESSION[$skpre.'_'.'administrator'])){
 	?>
   <form class="ui mini form" role="form" style="margin-bottom: 25px; text-align: right; ">
     <div class="ui action left icon input inline" style="width: 180px; margin-right: 77px; ">

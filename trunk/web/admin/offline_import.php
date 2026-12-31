@@ -4,7 +4,7 @@ error_reporting(0);  // 禁止显示任何错误信息
 require_once ("admin-header.php");
 //require_once("../include/check_post_key.php");
 
-if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_problem_editor'])  )) {
+if (!(isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_problem_editor'])  )) {
   exit(1);
 }
 
@@ -203,7 +203,7 @@ else {
             $title= basename($_FILES ["offline"] ["name"],".zip");
             $sql = "INSERT INTO `contest`(`title`,`start_time`,`end_time`,`private`,`langmask`,`description`,`password`,`user_id`)
                   VALUES(?,?,?,?,?,?,?,?)";
-            $user_id=$_SESSION[$OJ_NAME.'_'.'user_id'];
+            $user_id=$_SESSION[$skpre.'_'.'user_id'];
             $starttime=date("Y-m-d H:i");
             $endtime=date("Y-m-d H:i",time()+3600);
             $description = "Offline contest imported by ".$user_id;

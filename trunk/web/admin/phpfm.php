@@ -2,8 +2,8 @@
 //a:9:{s:4:"lang";s:2:"en";s:9:"auth_pass";s:32:"d41d8cd98f00b204e9800998ecf8427e";s:8:"quota_mb";i:0;s:17:"upload_ext_filter";a:0:{}s:19:"download_ext_filter";a:0:{}s:15:"error_reporting";i:1;s:7:"fm_root";s:0:"";s:17:"cookie_cache_time";i:2592000;s:7:"version";s:5:"0.9.8";}
 require_once("../include/db_info.inc.php");
 require_once("../include/my_func.inc.php");
-if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator'])
-      ||isset($_SESSION[$OJ_NAME.'_'.'problem_editor'])
+if (!(isset($_SESSION[$skpre.'_'.'administrator'])
+      ||isset($_SESSION[$skpre.'_'.'problem_editor'])
      )){
 	http_response_code(403);
 	echo "Forbidden";
@@ -206,7 +206,7 @@ if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator'])
         exit('Problem data directory not found');
     }
     $fm_root_real = rtrim($fm_root_real, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
-    if(! (isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'."p".$pid])) ){
+    if(! (isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'."p".$pid])) ){
         echo "No Privilege.<br>你不是管理员，也不是这个题的原创作者，因此不能管理这个题的数据。";
         exit(0)    ;
     }
@@ -348,7 +348,7 @@ if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator'])
         global $csrf_token;
         return '<input type="hidden" name="csrf" value="' . html_encode($csrf_token) . '">';
     }
-    $loggedon = isset($_SESSION[$OJ_NAME.'_administrator']) || isset($_SESSION[$OJ_NAME.'_problem_editor']);
+    $loggedon = isset($_SESSION[$skpre.'_administrator']) || isset($_SESSION[$skpre.'_problem_editor']);
     // Auto Expand Local Path
     if (!isset($expanded_dir_list)){
         $expanded_dir_list = "";
@@ -380,8 +380,8 @@ if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator'])
             //echo "Generate out in $current_dir......";
 	    //make out files
             chdir($current_dir);
-	    $user_id=$_SESSION[$OJ_NAME.'_user_id'];
-	    $nick=$_SESSION[$OJ_NAME.'_nick'];
+	    $user_id=$_SESSION[$skpre.'_user_id'];
+	    $nick=$_SESSION[$skpre.'_nick'];
         if(file_exists($current_dir."/interactor.cc") ||file_exists($current_dir."/Gen.py")  ||
                file_exists($current_dir."/Main.c") || file_exists($current_dir."/Main.cc")||
                file_exists($current_dir."/spj.c") || file_exists($current_dir."/spj.cc")||
@@ -3502,7 +3502,7 @@ function tips($filename) {
 
 function dir_list_form() {
     global $fm_current_root,$current_dir,$quota_mb,$resolveIDs,$order_dir_list_by,$islinux,$cmd_name,$ip,$path_info,$fm_color,$csrf_query;
-    global $OJ_NAME,$OJ_SaaS_ENABLE,$dir_before,$pid;
+    global $OJ_NAME, $skpre,$OJ_SaaS_ENABLE,$dir_before,$pid;
     $dir_url = fm_url($current_dir);
     $ti = getmicrotime();
     clearstatcache();
@@ -4015,9 +4015,9 @@ function dir_list_form() {
 	$out.="<input type=button class='btn-danger' onclick=\"test_prompt(22)\" value=\"".et('SolutionFilename')."\" title='CCF比赛要求的类似tree.cpp这种'>";
 	if(isset($_GET['pid'])){
                 $pid=intval($_GET['pid']);
-                $_SESSION[$OJ_NAME."_PID"]=$pid;
+                $_SESSION[$skpre."_PID"]=$pid;
         }else{
-                $pid=$_SESSION[$OJ_NAME."_PID"];
+                $pid=$_SESSION[$skpre."_PID"];
         }
         $title=pdo_query('select title from problem where problem_id=?',$pid)[0][0];
         $out.="<b></b>

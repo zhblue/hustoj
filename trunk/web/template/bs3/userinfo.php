@@ -79,7 +79,7 @@ echo "<tr id=pie ><td>Statistics</td><td><div id='PieDiv' style='position:relati
 <tr ><td>Email:<td align=center>[email protected]<?php // echo $email?></tr>
 </table>
 <?php
-if(isset($_SESSION[$OJ_NAME.'_'.'administrator'])){
+if(isset($_SESSION[$skpre.'_'.'administrator'])){
 ?><table border=1>
 <thead><tr class=toprow><th>UserID</th><th>Password</th><th>IP</th><th>Time</th></tr></thead>
 <tbody>

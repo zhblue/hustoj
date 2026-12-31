@@ -88,7 +88,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                     </script>
                 </div>
             </div>
-            <?php if(isset($_SESSION[$OJ_NAME.'_'.'administrator'])) { ?>
+            <?php if(isset($_SESSION[$skpre.'_'.'administrator'])) { ?>
             <h1>登录记录</h1>
             <table class="mdui-table mdui-table-hoverable">
                 <thead>

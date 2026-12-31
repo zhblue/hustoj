@@ -86,12 +86,12 @@ else $path_fix="";
 if(isset($OJ_NEED_LOGIN) && $OJ_NEED_LOGIN
         && ($url!='loginpage.php' && $url!='lostpassword.php'
             && $url!='lostpassword2.php' && $url!='registerpage.php')
-        && !isset($_SESSION[$OJ_NAME.'_'.'user_id'])) {
+        && !isset($_SESSION[$skpre.'_'.'user_id'])) {
     header("location:".$path_fix."loginpage.php");
     exit();
 }
 
-$_SESSION[$OJ_NAME.'_'.'profile_csrf'] = rand();
+$_SESSION[$skpre.'_'.'profile_csrf'] = rand();
 
 if($OJ_ONLINE){
     require_once($path_fix.'include/online.php');

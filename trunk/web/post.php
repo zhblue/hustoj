@@ -7,7 +7,7 @@ $title = $_POST['title'] ?? '';
 $content = $_POST['content'] ?? '';
 $action = $_REQUEST['action'] ?? '';
 $ip = $_SERVER['REMOTE_ADDR'] ?? '';
-if(!isset($_SESSION[$OJ_NAME.'_'.'user_id'])){
+if(!isset($_SESSION[$skpre.'_'.'user_id'])){
   $view_errors="<a href=loginpage.php>".(isset($MSG_Login)?$MSG_Login:"Please Login First")."</a>";
   require("template/".$OJ_TEMPLATE."/error.php");
   exit(0);
@@ -30,7 +30,7 @@ if (isset($_GET['tid']) && !isset($_GET['cid'])) {
 //              echo "cid:".$cid;
 
 }
-if (!isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+if (!isset($_SESSION[$skpre . '_' . 'user_id'])) {
     $view_errors = "<a href=loginpage.php>".(isset($MSG_Login)?$MSG_Login:"Please Login First")."</a>";
     require("template/" . $OJ_TEMPLATE . "/error.php");
     exit(0);
@@ -82,7 +82,7 @@ if ($action == 'new') {
         }
 
         $sql = "INSERT INTO `topic` (`title`, `author_id`, `cid`, `pid`) VALUES(?,?,?,?)";
-        $rows = pdo_query($sql, $title, $_SESSION[$OJ_NAME . '_' . 'user_id'], $cid, $pid);
+        $rows = pdo_query($sql, $title, $_SESSION[$skpre . '_' . 'user_id'], $cid, $pid);
 
         if ($rows <= 0) {
             echo('Unable to post new.');
@@ -103,7 +103,7 @@ if ($action == 'reply' || !is_null($tid)) {
         if (isset($rows[0]) && $rows[0][0] > 0) {
 
             $sql = "INSERT INTO `reply` (`author_id`, `time`, `content`, `topic_id`,`ip`) VALUES(?,NOW(),?,?,?)";
-            if (pdo_query($sql, $_SESSION[$OJ_NAME . '_' . 'user_id'], $content, $tid, $ip)) {
+            if (pdo_query($sql, $_SESSION[$skpre . '_' . 'user_id'], $content, $tid, $ip)) {
                 if (isset($_REQUEST['cid'])) {
                     $cid = intval($_REQUEST['cid']);
                     header('Location: thread.php?cid=' . $cid . '&tid=' . $tid);

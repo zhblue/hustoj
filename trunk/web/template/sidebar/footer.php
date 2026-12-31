@@ -32,7 +32,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     </div>
 
 </footer>
-<?php if (isset($_SESSION[$OJ_NAME.'_user_id'])){ ?>
+<?php if (isset($_SESSION[$skpre.'_user_id'])){ ?>
         <iframe id="sk" src="session.php" height=0px width=0px ></iframe>
 <?php } ?>
 <?php if (file_exists(dirname(__FILE__)."/css/$OJ_CSS")){ ?>

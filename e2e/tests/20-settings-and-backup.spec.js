@@ -3,6 +3,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { storageFor, assertNoPhpError } = require('../helpers/common');
 const { resetDatabase } = require('../helpers/db');
 const { withGlobal } = require('../helpers/config');
@@ -11,6 +12,7 @@ const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:8080';
 const WEB_ROOT = path.resolve(__dirname, '../../trunk/web');
 const CFG_FILE = path.join(WEB_ROOT, 'include', 'db_info.inc.php');
 const OJ_DATA = process.env.OJ_DATA_DIR || 'C:/home/judge/data';
+const md5 = (s) => crypto.createHash('md5').update(s).digest('hex');
 
 function checkNoPhp(body, label) {
   assertNoPhpError(body, label);
@@ -108,14 +110,22 @@ test.describe('settings and backup extra branches', () => {
       expect(fs.readFileSync(CFG_FILE, 'utf8')).toContain("static $OJ_BEIAN='E2E-APPENDED';");
 
       // 6) SaaS mode hides SMTP_PASS and ignores posted value (domain must match SaaS main domain)
+      const saasConf = path.join(WEB_ROOT, 'SaaS', 'my.hustoj.com.php');
+      if (!fs.existsSync(path.dirname(saasConf))) fs.mkdirSync(path.dirname(saasConf), { recursive: true });
+      fs.writeFileSync(saasConf, '<?php\n');
       fs.writeFileSync(CFG_FILE, original.replace(/static\s+\$OJ_SaaS_ENABLE=false;/, 'static $OJ_SaaS_ENABLE=true;'));
       const saasCtx = await playwright.request.newContext({
         baseURL: BASE_URL,
-        storageState: storageFor('admin'),
         extraHTTPHeaders: { Host: 'my.hustoj.com', Referer: `${BASE_URL}/` },
         ignoreHTTPSErrors: true,
       });
       try {
+        await saasCtx.get('/loginpage.php');
+        let loginRes = await saasCtx.post('/login.php', {
+          form: { user_id: 'admin', password: md5('root123'), submit: '1' },
+          failOnStatusCode: false,
+        });
+        checkNoPhp(await loginRes.text(), 'settings saas login');
         body = await saasCtx.get('/admin/settings.php').then((r) => r.text());
         checkNoPhp(body, 'settings saas get');
         expect(body).toContain('SaaS 模式已开启');
@@ -125,6 +135,11 @@ test.describe('settings and backup extra branches', () => {
         expect(fs.readFileSync(CFG_FILE, 'utf8')).not.toContain('hacked-smtp');
       } finally {
         await saasCtx.dispose();
+        try {
+          if (fs.existsSync(saasConf)) fs.unlinkSync(saasConf);
+          const saasDir = path.dirname(saasConf);
+          if (fs.existsSync(saasDir) && fs.readdirSync(saasDir).length === 0) fs.rmdirSync(saasDir);
+        } catch (e) {}
       }
     } finally {
       fs.writeFileSync(CFG_FILE, original);

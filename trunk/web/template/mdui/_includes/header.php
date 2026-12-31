@@ -14,16 +14,16 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
         <div class="mdui-toolbar-spacer"></div>
         <div class="mdui-btn" mdui-tooltip="{content: '账户'}" mdui-menu="{target: '#account-menu', position: 'bottom', fixed: true}">
             <i class="mdui-icon material-icons">account_circle</i>
-            <?php if(isset($_SESSION[$OJ_NAME.'_'.'user_id'])) { ?>
-                <?php echo htmlentities($_SESSION[$OJ_NAME.'_'.'user_id'], ENT_QUOTES, 'UTF-8'); ?>
+            <?php if(isset($_SESSION[$skpre.'_'.'user_id'])) { ?>
+                <?php echo htmlentities($_SESSION[$skpre.'_'.'user_id'], ENT_QUOTES, 'UTF-8'); ?>
             <?php } else { ?>
                 请登录
             <?php } ?>
         </div>
         <ul class="mdui-menu mdui-menu-cascade" id="account-menu">
             <?php
-            if(isset($_SESSION[$OJ_NAME.'_'.'user_id'])){
-                $sid = $_SESSION[$OJ_NAME.'_'.'user_id']; ?>
+            if(isset($_SESSION[$skpre.'_'.'user_id'])){
+                $sid = $_SESSION[$skpre.'_'.'user_id']; ?>
                 <li class="mdui-menu-item">
                     <a href="<?php echo $path_fix; ?>userinfo.php?user=<?php echo $sid; ?>"
                         class="mdui-ripple">我的信息</a>

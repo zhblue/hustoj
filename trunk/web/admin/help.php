@@ -75,7 +75,7 @@ $cpu_load = function_exists('sys_getloadavg') ? sys_getloadavg() : array(0);
       <td><p>计算语言掩码Langmask</p></td>
     </tr>
 
-  <?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])){?>
+  <?php if (isset($_SESSION[$skpre.'_'.'administrator'])){?>
     <tr>
       <td><center><a class='btn btn-info btn-sm' href="setmsg.php" target="main"><b><?php echo $MSG_NEWS."-".$MSG_SETMESSAGE?></b></a></center></td>
       <td><p><?php echo $MSG_HELP_SETMESSAGE?></p></td>
@@ -90,32 +90,32 @@ $cpu_load = function_exists('sys_getloadavg') ? sys_getloadavg() : array(0);
     </tr>
   <?php }?>
 
-  <?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset( $_SESSION[$OJ_NAME.'_'.'password_setter'] )){?>
+  <?php if (isset($_SESSION[$skpre.'_'.'administrator'])||isset( $_SESSION[$skpre.'_'.'password_setter'] )){?>
     <tr>
       <td><center><a class='btn btn-primary btn-sm' href="user_list.php" target="main"><b><?php echo $MSG_USER."-".$MSG_LIST?></b></a></center></td>
       <td><p><?php echo $MSG_HELP_USER_LIST?></p></td>
     </tr>
   <?php }?>
-  <?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])){?>
+  <?php if (isset($_SESSION[$skpre.'_'.'administrator'])){?>
     <tr>
       <td><center><a class='btn btn-primary btn-sm' href="user_add.php" target="main"><b><?php echo $MSG_USER."-".$MSG_ADD?></b></a></center></td>
       <td><p><?php echo $MSG_HELP_USER_ADD?></p></td>
     </tr>
   <?php }?>
-  <?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'.'user_adder'])){?>
+  <?php if (isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'.'user_adder'])){?>
     <tr>
       <td><center><a class='btn btn-primary btn-sm' href="user_import.php" target="main"><b><?php echo $MSG_USER."-".$MSG_IMPORT?></b></a></center></td>
       <td><p><?php echo $MSG_HELP_USER_IMPORT?></p></td>
     </tr>
   <?php }?>
-  <?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset( $_SESSION[$OJ_NAME.'_'.'password_setter'] )){?>
+  <?php if (isset($_SESSION[$skpre.'_'.'administrator'])||isset( $_SESSION[$skpre.'_'.'password_setter'] )){?>
     <tr>
       <td><center><a class='btn btn-primary btn-sm' href="changepass.php" target="main"><b><?php echo $MSG_USER."-".$MSG_SETPASSWORD?></b></a></center></td>
       <td><p><?php echo $MSG_HELP_SETPASSWORD?></p></td>
     </tr>
   <?php }?>
 
-  <?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])){?>
+  <?php if (isset($_SESSION[$skpre.'_'.'administrator'])){?>
     <tr>
       <td><center><a class='btn btn-primary btn-sm' href="privilege_list.php" target="main"><b><?php echo $MSG_USER."-".$MSG_PRIVILEGE."-".$MSG_LIST?></b></a></center></td>
       <td><p><?php echo $MSG_HELP_PRIVILEGE_LIST?></p></td>
@@ -126,7 +126,7 @@ $cpu_load = function_exists('sys_getloadavg') ? sys_getloadavg() : array(0);
     </tr>
   <?php }?>
 
-  <?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'problem_editor'])){?>
+  <?php if (isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'problem_editor'])){?>
     <tr>
       <td><center><a class='btn btn-success btn-sm' href="problem_list.php" target="main"><b><?php echo $MSG_PROBLEM."-".$MSG_LIST?></b></a></center></td>
       <td><p><?php echo $MSG_HELP_PROBLEM_LIST?></p></td>
@@ -144,7 +144,7 @@ $cpu_load = function_exists('sys_getloadavg') ? sys_getloadavg() : array(0);
       <td><p><?php echo $MSG_HELP_EXPORT_PROBLEM?></p></td>
     </tr>
   <?php }?>
-  <?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'contest_creator'])){?>
+  <?php if (isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'contest_creator'])){?>
     <tr>
       <td><center><a class='btn btn-warning btn-sm' href="contest_list.php" target="main"><b><?php echo $MSG_CONTEST."-".$MSG_LIST?></b></a></center></td>
       <td><p><?php echo $MSG_HELP_CONTEST_LIST?></p></td>
@@ -167,7 +167,7 @@ $cpu_load = function_exists('sys_getloadavg') ? sys_getloadavg() : array(0);
     </tr>
   <?php }?>
 
-  <?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])){?>
+  <?php if (isset($_SESSION[$skpre.'_'.'administrator'])){?>
     <tr>
       <td><center><a class='btn btn-danger btn-sm' href="rejudge.php" target="main"><b><?php echo $MSG_SYSTEM."-".$MSG_REJUDGE?></b></a></center></td>
       <td><p><?php echo $MSG_HELP_REJUDGE?></p></td>
@@ -208,7 +208,7 @@ $cpu_load = function_exists('sys_getloadavg') ? sys_getloadavg() : array(0);
   </tbody>
 </table>
 
-<?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])){?>
+<?php if (isset($_SESSION[$skpre.'_'.'administrator'])){?>
   <a href="problem_copy.php" target="main" title="Create your own data"><font color="eeeeee">CopyProblem</font></a> <br>
   <a href="problem_changeid.php" target="main" title="Danger,Use it on your own risk"><font color="eeeeee">ReOrderProblem</font></a>
   

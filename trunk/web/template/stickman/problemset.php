@@ -112,7 +112,7 @@ $show_title="$MSG_PROBLEMS - $OJ_NAME"; ?>
     <thead>
       <tr>
 
-        <?php if (isset($_SESSION[$OJ_NAME.'_'.'user_id'])){?>
+        <?php if (isset($_SESSION[$skpre.'_'.'user_id'])){?>
           <th class="one wide"><?php echo $MSG_STATUS?></th>
         <?php } ?>
         <th class="one wide"><?php echo $MSG_PROBLEM_ID?></th>
@@ -129,7 +129,7 @@ $show_title="$MSG_PROBLEMS - $OJ_NAME"; ?>
           $i=0;
           foreach ($result as $row){
 		echo "<tr>";
-            if (isset($_SESSION[$OJ_NAME.'_'.'user_id'])){
+            if (isset($_SESSION[$skpre.'_'.'user_id'])){
 
               if (isset($sub_arr[$row['problem_id']])){
                 if (isset($acc_arr[$row['problem_id']])) 
@@ -147,7 +147,7 @@ $show_title="$MSG_PROBLEMS - $OJ_NAME"; ?>
              echo $row['title'];
              echo "</a>";
              if($row['defunct']=='Y')
-              {echo "<a href=admin/problem_df_change.php?id=".$row['problem_id']."&getkey=".htmlentities($_SESSION[$OJ_NAME.'_'.'getkey']).">".("<span class=\"ui tiny red label\">未公开</span>")."</a>";}
+              {echo "<a href=admin/problem_df_change.php?id=".$row['problem_id']."&getkey=".htmlentities($_SESSION[$skpre.'_'.'getkey']).">".("<span class=\"ui tiny red label\">未公开</span>")."</a>";}
               if(intval($row['coin'])>0) echo str_repeat('<span style=\'color:orange\'>✦</span>', min(intval($row['coin']), 5));
 
               echo "<div class=\"show_tag_controled\" style=\"float: right; \">";

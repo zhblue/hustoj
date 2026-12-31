@@ -110,7 +110,7 @@ if (!empty($result))
 
 // 计算提交速度，管理员和普通用户显示不同的速度统计
 $speed = 0;
-if (isset($_SESSION[$OJ_NAME . '_' . 'administrator'])) {
+if (isset($_SESSION[$skpre . '_' . 'administrator'])) {
     $sql = "select avg(sp) sp from (select  avg(1) sp,judgetime DIV 3600 from solution where result>3 and solution_id >$last_1000_id  group by (judgetime DIV 3600) order by sp) tt;";
     $result = mysql_query_cache($sql);
     $speed = ($result[0][0] ? $result[0][0] : 0) . '/min';
@@ -123,9 +123,9 @@ require("template/" . $OJ_TEMPLATE . "/index.php");
 // 长期登录功能：如果启用了长期登录且用户未登录但有cookie信息，则自动登录
 if (isset($OJ_LONG_LOGIN)
     && $OJ_LONG_LOGIN
-    && (!isset($_SESSION[$OJ_NAME . '_user_id']))
-    && isset($_COOKIE[$OJ_NAME . "_user"])
-    && isset($_COOKIE[$OJ_NAME . "_check"])) {
+    && (!isset($_SESSION[$skpre . '_user_id']))
+    && isset($_COOKIE[$skpre . "_user"])
+    && isset($_COOKIE[$skpre . "_check"])) {
     echo "<script>let xhr=new XMLHttpRequest();xhr.open('GET','login.php',true);xhr.send();setTimeout('location.reload()',800);</script>";
 }
 

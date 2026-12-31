@@ -46,15 +46,15 @@ if (isset($_GET['cid'])) {
         $view_private = $row['private'];
 
         if ($password != "" && $password == $row['password'])
-            $_SESSION[$OJ_NAME . '_' . 'c' . $cid] = true;
+            $_SESSION[$skpre . '_' . 'c' . $cid] = true;
 
-        if ($row['private'] && !isset($_SESSION[$OJ_NAME . '_' . 'c' . $cid]))
+        if ($row['private'] && !isset($_SESSION[$skpre . '_' . 'c' . $cid]))
             $contest_ok = false;
 
         if ($row['defunct'] == 'Y')
             $contest_ok = false;
 
-        if (isset($_SESSION[$OJ_NAME . '_' . 'administrator']))
+        if (isset($_SESSION[$skpre . '_' . 'administrator']))
             $contest_ok = true;
 
         $now = time();
@@ -66,7 +66,7 @@ if (isset($_GET['cid'])) {
         $view_end_time = $row['end_time'];
         $user_id = $row['user_id'];
 
-        if (!(isset($_SESSION[$OJ_NAME . '_' . 'administrator']) || (isset($_SESSION[$OJ_NAME . '_' . 'user_id']) && $user_id == $_SESSION[$OJ_NAME . '_' . 'user_id']))) {
+        if (!(isset($_SESSION[$skpre . '_' . 'administrator']) || (isset($_SESSION[$skpre . '_' . 'user_id']) && $user_id == $_SESSION[$skpre . '_' . 'user_id']))) {
             $view_errors = "<center>";
             $view_errors .= "<h3>$MSG_CONTEST_ID : $view_cid - $view_title</h3>";
             $view_errors .= "<p>$view_description</p>";

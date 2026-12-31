@@ -90,9 +90,9 @@ window.OJ_MATHJAX = {};
 					echo "<a class='btn btn-primary btn-sm' role='button' href=problemstatus.php?id=".$row['problem_id'].">$MSG_STATISTICS</a>";
 				}
  	      echo "<a class='btn btn-danger btn-sm' href='#' onclick='transform()' role='button'>$MSG_SHOW_OFF</a>";
-	      if ( isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'."p".$row['problem_id']])  ) {  //only  the original editor can edit this  problem
+	      if ( isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'."p".$row['problem_id']])  ) {  //only  the original editor can edit this  problem
         	require_once("include/set_get_key.php");
- 					echo "<a class='btn btn-success btn-sm' role='button' href=admin/problem_edit.php?id=$id&getkey=".htmlentities($_SESSION[$OJ_NAME.'_'.'getkey'], ENT_QUOTES, 'UTF-8').">EDIT</a>";
+ 					echo "<a class='btn btn-success btn-sm' role='button' href=admin/problem_edit.php?id=$id&getkey=".htmlentities($_SESSION[$skpre.'_'.'getkey'], ENT_QUOTES, 'UTF-8').">EDIT</a>";
  					echo "<a class='btn btn-success btn-sm' role='button' href=javascript:phpfm(".$row['problem_id'].")>TESTDATA</a>";
 	      			if( isset($used_in_contests) && count($used_in_contests)>0 ){
 					echo "<hr><br>$MSG_PROBLEM_USED_IN:";
@@ -240,7 +240,7 @@ window.OJ_MATHJAX = {};
 	<!-- Placed at the end of the document so the pages load faster -->
 	<?php include("template/$OJ_TEMPLATE/js.php");?>
 	<?php
-if (!isset($_SESSION[$OJ_NAME . '_' . 'administrator']) && !isset($_SESSION[$OJ_NAME . '_' . 'contest_creator']) && $OJ_AINO) {
+if (!isset($_SESSION[$skpre . '_' . 'administrator']) && !isset($_SESSION[$skpre . '_' . 'contest_creator']) && $OJ_AINO) {
 ?>
 <textarea id="hiddenCopy" style="position:absolute; left:-9999px; top:-9999px;"></textarea>
 <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/problem-clipboard-guard.js"></script>

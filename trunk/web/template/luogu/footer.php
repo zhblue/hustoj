@@ -26,7 +26,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 <script src="<?php echo $OJ_CDN_URL.$path_fix."template/$OJ_TEMPLATE"?>/css/Chart.min.js"></script>
 <?php include(dirname(__FILE__)."/js.php");?>
 <script src="<?php echo $OJ_CDN_URL.$path_fix."template/$OJ_TEMPLATE"?>/js/theme.js"></script>
-<?php if (isset($_SESSION[$OJ_NAME.'_user_id'])) { ?>
+<?php if (isset($_SESSION[$skpre.'_user_id'])) { ?>
     <iframe id="sk" src="session.php" height="0" width="0" style="display:none"></iframe>
     <script>
         $(function () {

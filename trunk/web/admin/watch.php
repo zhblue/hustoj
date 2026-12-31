@@ -3,7 +3,7 @@ require_once("../include/db_info.inc.php");
 require_once ("../include/my_func.inc.php");
 
 // 权限校验
-if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'.'contest_creator']) || isset($_SESSION[$OJ_NAME.'_'.'problem_editor']) || isset($_SESSION[$OJ_NAME.'_'.'password_setter']))){
+if (!(isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'.'contest_creator']) || isset($_SESSION[$skpre.'_'.'problem_editor']) || isset($_SESSION[$skpre.'_'.'password_setter']))){
     exit(1);
 }
 

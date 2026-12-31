@@ -15,7 +15,7 @@ if ($dir == "discuss3")
 else
     $path_fix = "";
 
-$_SESSION[$OJ_NAME . '_' . 'profile_csrf'] = rand();
+$_SESSION[$skpre . '_' . 'profile_csrf'] = rand();
 
 if (
     isset($OJ_NEED_LOGIN) && $OJ_NEED_LOGIN && (
@@ -23,7 +23,7 @@ if (
         $url != 'lostpassword.php' &&
         $url != 'lostpassword2.php' &&
         $url != 'registerpage.php'
-    ) && !isset($_SESSION[$OJ_NAME . '_' . 'user_id'])
+    ) && !isset($_SESSION[$skpre . '_' . 'user_id'])
 ) {
     header("location:" . $path_fix . "loginpage.php");
     exit();
@@ -95,7 +95,7 @@ if (
                 <?php echo $MSG_SOURCE ?>
             </a>
             <a class="item<?php if ($url == 'contest.php')
-                echo ' active'; ?>" href="<?php echo $path_fix ?>contest.php<?php if (isset($_SESSION[$OJ_NAME . "_user_id"]))
+                echo ' active'; ?>" href="<?php echo $path_fix ?>contest.php<?php if (isset($_SESSION[$skpre . "_user_id"]))
                          echo "?my" ?>">
                 <?php echo $MSG_CONTEST ?>
             </a>
@@ -131,15 +131,15 @@ if (
                 </div>
             </div>
             <?php
-            if (isset($_SESSION[$OJ_NAME . '_user_id'])) {
+            if (isset($_SESSION[$skpre . '_user_id'])) {
                 ?>
                 <div class="ui dropdown item">
-                    <?php $if_new_mail = count(pdo_query('select * from `mail` where `to_user`=? and `new_mail`=1', $_SESSION[$OJ_NAME . '_' . 'user_id'])) > 0 ? 1 : 0; ?>
-                    <?php echo htmlentities($_SESSION[$OJ_NAME . '_' . 'user_id']); ?>
+                    <?php $if_new_mail = count(pdo_query('select * from `mail` where `to_user`=? and `new_mail`=1', $_SESSION[$skpre . '_' . 'user_id'])) > 0 ? 1 : 0; ?>
+                    <?php echo htmlentities($_SESSION[$skpre . '_' . 'user_id']); ?>
                     <i class="dropdown icon"></i>
                     <div class="menu">
                         <a class="item"
-                            href="<?php echo $path_fix ?>userinfo.php?user=<?php echo htmlentities($_SESSION[$OJ_NAME . '_' . 'user_id']); ?>">
+                            href="<?php echo $path_fix ?>userinfo.php?user=<?php echo htmlentities($_SESSION[$skpre . '_' . 'user_id']); ?>">
                             <?php echo $MSG_USERINFO; ?>
                         </a>
                         <a class="item" href="<?php echo $path_fix ?>modifypage.php">
@@ -155,7 +155,7 @@ if (
                             <?php echo $MSG_LOGOUT; ?>
                         </a>
                         <?php
-                        if (isset($_SESSION[$OJ_NAME . '_' . 'administrator'])) {
+                        if (isset($_SESSION[$skpre . '_' . 'administrator'])) {
                             ?>
 
                             <a class="item" href="<?php echo $path_fix ?>admin">
@@ -257,14 +257,14 @@ if (
                     </div>
                 </div>
                 <?php
-                if (isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+                if (isset($_SESSION[$skpre . '_' . 'user_id'])) {
                     ?>
                     <div class="item">
                         <i class="angle left icon"></i>
-                        <?php $if_new_mail = count(pdo_query('select * from `mail` where `to_user`=? and `new_mail`=1', $_SESSION[$OJ_NAME . '_' . 'user_id'])) > 0 ? 1 : 0; ?>
-                        <?php echo htmlentities($_SESSION[$OJ_NAME . '_' . 'user_id']); ?>
+                        <?php $if_new_mail = count(pdo_query('select * from `mail` where `to_user`=? and `new_mail`=1', $_SESSION[$skpre . '_' . 'user_id'])) > 0 ? 1 : 0; ?>
+                        <?php echo htmlentities($_SESSION[$skpre . '_' . 'user_id']); ?>
                         <div class="menu">
-                            <a class="item" href="./userinfo.php?user=<?php echo htmlentities($_SESSION[$OJ_NAME . '_' . 'user_id']); ?>">
+                            <a class="item" href="./userinfo.php?user=<?php echo htmlentities($_SESSION[$skpre . '_' . 'user_id']); ?>">
                                 <?php echo $MSG_USERINFO; ?>
                             </a>
                             <a class="item" href="./modifypage.php">
@@ -278,7 +278,7 @@ if (
                                 <?php echo $MSG_LOGOUT; ?>
                             </a>
                             <?php
-                            if (isset($_SESSION[$OJ_NAME . '_' . 'administrator'])) {
+                            if (isset($_SESSION[$skpre . '_' . 'administrator'])) {
                                 ?>
 
                                 <a class="item" href="./admin">

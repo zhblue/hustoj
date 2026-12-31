@@ -1,6 +1,6 @@
 <?php require_once ("admin-header.php");
 require_once("../include/check_post_key.php");
-if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'problem_editor']))){
+if (!(isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'problem_editor']))){
 	exit(1);
 }
 ?>
@@ -84,8 +84,8 @@ if(strlen($test_input))mkdata($pid,"test.in",$test_input,$OJ_DATA);
 if(strlen($test_output))mkdata($pid,"test.out",$test_output,$OJ_DATA);
 
 $sql="insert into `privilege` (`user_id`,`rightstr`)  values(?,?)";
-pdo_query($sql,$_SESSION[$OJ_NAME.'_'.'user_id'],"p$pid");
-$_SESSION[$OJ_NAME.'_'."p$pid"]=true;
+pdo_query($sql,$_SESSION[$skpre.'_'.'user_id'],"p$pid");
+$_SESSION[$skpre.'_'."p$pid"]=true;
 //print_r($_POST);
 echo "<br>".$loj_id."<br>";
 echo "<a href='javascript:phpfm($pid);'>Add more TestData now !</a>";

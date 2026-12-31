@@ -7,7 +7,7 @@ $sql = "SELECT `title`, `cid`, `pid`, `status`, `top_level` FROM `topic` WHERE `
 $result = mysql_query_cache($sql, $tid);
 $rows_cnt = count($result);
 $row = $result[0];
-$isadmin = isset($_SESSION[$OJ_NAME . '_' . 'administrator']);
+$isadmin = isset($_SESSION[$skpre . '_' . 'administrator']);
 ?>
 
 <center>
@@ -41,7 +41,7 @@ $isadmin = isset($_SESSION[$OJ_NAME . '_' . 'administrator']);
             foreach ($result as $row) {
 
                 $url = "threadadmin.php?target=reply&rid=" . $row['rid'] . "&tid={$tid}&action=";
-                $isuser = strtolower($row['author_id']) == strtolower($_SESSION[$OJ_NAME . '_' . 'user_id']);
+                $isuser = strtolower($row['author_id']) == strtolower($_SESSION[$skpre . '_' . 'user_id']);
                 ?>
                 <tr align=center class='<?php echo ($cnt = !$cnt) ? 'even' : 'odd'; ?>row'>
                     <td>
@@ -51,7 +51,7 @@ $isadmin = isset($_SESSION[$OJ_NAME . '_' . 'administrator']);
                                     href="userinfo.php?user=<?php echo $row['author_id'] ?>"><?php echo $row['author_id']; ?> </a>
                             @ <?php echo $row['time']; ?></div>
                         <div class="mon" style="display:inline;text-align:right; float:right">
-                            <?php if (isset($_SESSION[$OJ_NAME . '_' . 'administrator'])) { ?>
+                            <?php if (isset($_SESSION[$skpre . '_' . 'administrator'])) { ?>
                                 <span>[ <a href="
 				<?php if ($row['status'] == 0) echo $url . "disable\">Disable";
                                     else echo $url . "resume\">Resume";
@@ -86,7 +86,7 @@ $isadmin = isset($_SESSION[$OJ_NAME . '_' . 'administrator']);
         <div style="font-size:90%; width:100%; text-align:center">[<a href="#">Top</a>] [<a href="#">Previous Page</a>]
             [<a href="#">Next Page</a>]
         </div>
-        <?php if (isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) { ?>
+        <?php if (isset($_SESSION[$skpre . '_' . 'user_id'])) { ?>
             <div style="font-size:80%;">
                 <div style="margin:0 10px">New Reply:</div>
             </div>

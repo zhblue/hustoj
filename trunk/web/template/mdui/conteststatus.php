@@ -37,15 +37,15 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
             $view_private = $row['private'];
 
             if ($password!="" && $password==$row['password'])
-                $_SESSION[$OJ_NAME.'_'.'c'.$cid] = true;
+                $_SESSION[$skpre.'_'.'c'.$cid] = true;
 
-            if ($row['private'] && !isset($_SESSION[$OJ_NAME.'_'.'c'.$cid]))
+            if ($row['private'] && !isset($_SESSION[$skpre.'_'.'c'.$cid]))
                 $contest_ok = false;
 
             if($row['defunct']=='Y')
                 $contest_ok = false;
 
-            if (isset($_SESSION[$OJ_NAME.'_'.'administrator']))
+            if (isset($_SESSION[$skpre.'_'.'administrator']))
                 $contest_ok = true;
 
             $now = time();
@@ -138,8 +138,8 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                             class="mdui-btn mdui-ripple mdui-color-blue-600">统计</a>
                         <a href="suspect_list.php?cid=<?php echo $view_cid?>"
                             class="mdui-btn mdui-ripple mdui-color-purple">IP验证</a>
-                        <?php if(  isset($_SESSION[$OJ_NAME.'_'.'administrator'])
-                                || isset($_SESSION[$OJ_NAME.'_'.'contest_creator'])) { ?>
+                        <?php if(  isset($_SESSION[$skpre.'_'.'administrator'])
+                                || isset($_SESSION[$skpre.'_'.'contest_creator'])) { ?>
                             <a href="user_set_ip.php?cid=<?php echo $view_cid?>"
                                 class="mdui-btn mdui-ripple mdui-color-red">指定登录IP</a>
                             <a target="_blank" href="../../admin/contest_edit.php?cid=<?php echo $view_cid?>"
@@ -222,7 +222,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                         </div>
 
                         <?php
-                            if (isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_'.'source_browser'])) {
+                            if (isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'.'source_browser'])) {
                                 if (isset($_GET['showsim']))
                                     $showsim = intval($_GET['showsim']);
                                 else
@@ -263,7 +263,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                             <th>语言</th>
                             <th>代码长度</th>
                             <th>提交时间</th>
-                            <?php if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])) { ?>
+                            <?php if (isset($_SESSION[$skpre.'_'.'administrator'])) { ?>
                                 <th><?php echo $MSG_JUDGER; ?></th>
                             <?php } ?>
                         </tr>

@@ -42,8 +42,8 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 
         <!-- User -->
         <?php
-        if(isset($_SESSION[$OJ_NAME.'_'.'user_id'])){
-            $sid = $_SESSION[$OJ_NAME.'_'.'user_id']; ?>
+        if(isset($_SESSION[$skpre.'_'.'user_id'])){
+            $sid = $_SESSION[$skpre.'_'.'user_id']; ?>
             <a class="mdui-list-item mdui-ripple <?php if (strpos($url, "status.php?user_id=$sid") !== false) echo "mdui-list-item-active"; ?>"
                 href="<?php echo $path_fix; ?>status.php?user_id=<?php echo $sid; ?>">
                 <i class="mdui-list-item-icon mdui-icon material-icons">play_circle_outline</i>
@@ -54,10 +54,10 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                 <i class="mdui-list-item-icon mdui-icon material-icons">apps</i>
                 <div class="mdui-list-item-content">我参加的竞赛/作业</div>
             </a>
-            <?php if(isset($_SESSION[$OJ_NAME.'_'.'administrator'])
-                    || isset($_SESSION[$OJ_NAME.'_'.'contest_creator'])
-                    || isset($_SESSION[$OJ_NAME.'_'.'problem_editor'])
-                    || isset($_SESSION[$OJ_NAME.'_'.'password_setter'])) { ?>
+            <?php if(isset($_SESSION[$skpre.'_'.'administrator'])
+                    || isset($_SESSION[$skpre.'_'.'contest_creator'])
+                    || isset($_SESSION[$skpre.'_'.'problem_editor'])
+                    || isset($_SESSION[$skpre.'_'.'password_setter'])) { ?>
             <div class="mdui-divider"></div>
 
             <!-- Admin -->

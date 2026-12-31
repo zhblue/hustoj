@@ -16,7 +16,7 @@ $pid = 0;
 if (isset($_GET['pid'])) {
     $pid = intval($_GET['pid']);
 }
-if($OJ_FRIENDLY_LEVEL<0 && !isset($_SESSION[$OJ_NAME."_administrator"])&& !isset($_SESSION[$OJ_NAME."_contest_creator"])){
+if($OJ_FRIENDLY_LEVEL<0 && !isset($_SESSION[$skpre."_administrator"])&& !isset($_SESSION[$skpre."_contest_creator"])){
     //header("location:index.php");
     exit();
 }

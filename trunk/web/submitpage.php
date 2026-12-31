@@ -6,9 +6,9 @@ require_once('./include/memcache.php');
 require_once('./include/setlang.php');
 require_once('./include/curl.php');
 $view_title = $MSG_SUBMIT;
-if (!isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+if (!isset($_SESSION[$skpre . '_' . 'user_id'])) {
     if (isset($OJ_GUEST) && $OJ_GUEST) {
-        $_SESSION[$OJ_NAME . '_' . 'user_id'] = "Guest";
+        $_SESSION[$skpre . '_' . 'user_id'] = "Guest";
     } else {
         $view_errors = "<a href=loginpage.php>$MSG_Login</a>";
         require("template/" . $OJ_TEMPLATE . "/error.php");
@@ -65,7 +65,7 @@ if (isset($_GET['sid'])) {
     $cid = intval($row['contest_id']);
     $sproblem_id = intval($row['problem_id']);
     $contest_id = $cid;
-    if ($row && $row['user_id'] == $_SESSION[$OJ_NAME . '_' . 'user_id'])
+    if ($row && $row['user_id'] == $_SESSION[$skpre . '_' . 'user_id'])
         $ok = true;
 
     $need_check_using = true;
@@ -85,7 +85,7 @@ if (isset($_GET['sid'])) {
         }
     } else { //非比赛提交.考察是否有进行中的比赛在使用
         //	echo $now.'+'.$end_time;
-        if (isset($_SESSION[$OJ_NAME . '_' . 'source_browser']))
+        if (isset($_SESSION[$skpre . '_' . 'source_browser']))
             $need_check_using = false;
         else
             $need_check_using = true;
@@ -98,7 +98,7 @@ if (isset($_GET['sid'])) {
     if ($need_check_using) {
         //echo $sql;
         $result = pdo_query($sql, $sproblem_id);
-        if (count($result) > 0 && !isset($_SESSION[$OJ_NAME . '_' . 'source_browser'])) {
+        if (count($result) > 0 && !isset($_SESSION[$skpre . '_' . 'source_browser'])) {
             $view_errors = "<center>";
             $view_errors .= "<h3>$MSG_CONTEST_ID : " . $result[0][0] . "</h3>";
             $view_errors .= "<p> $MSG_SOURCE_NOT_ALLOWED_FOR_EXAM </p>";
@@ -110,13 +110,13 @@ if (isset($_GET['sid'])) {
         }
 
     }
-    if (isset($_SESSION[$OJ_NAME . '_' . 'source_browser'])) {
+    if (isset($_SESSION[$skpre . '_' . 'source_browser'])) {
         $ok = true;
     } else {
 
 
         if (isset($OJ_EXAM_CONTEST_ID)) {
-            if ($cid < $OJ_EXAM_CONTEST_ID && !isset($_SESSION[$OJ_NAME . '_' . 'source_browser'])) {
+            if ($cid < $OJ_EXAM_CONTEST_ID && !isset($_SESSION[$skpre . '_' . 'source_browser'])) {
 
                 $view_errors = "<center>";
                 $view_errors .= "<h3>$MSG_CONTEST_ID : " . $OJ_EXAM_CONTEST_ID . "+ </h3>";
@@ -203,7 +203,7 @@ if (!$view_src) {
         $lastlang = intval($_COOKIE['lastlang']);
     } else {
         $sql = "SELECT language FROM solution WHERE user_id=? ORDER BY solution_id DESC LIMIT 1";
-        $result = pdo_query($sql, $_SESSION[$OJ_NAME . '_' . 'user_id']);
+        $result = pdo_query($sql, $_SESSION[$skpre . '_' . 'user_id']);
 
         if (count($result) > 0) {
             $lastlang = $result[0][0];
@@ -226,11 +226,11 @@ if (!$view_src) {
             $view_src .= $i . "\n";
         }
     }
-	if(($view_src=="") && isset($_SESSION[$OJ_NAME.'_administrator']) && file_exists("$OJ_DATA/$problem_id/Main.c")){
+	if(($view_src=="") && isset($_SESSION[$skpre.'_administrator']) && file_exists("$OJ_DATA/$problem_id/Main.c")){
 			//管理员自动加载可能的c标程
 			$view_src = file_get_contents( "$OJ_DATA/$problem_id/Main.c" );
 		    $lastlang = intval($_COOKIE['lastlang'] ?? 0);
-	}else if(($view_src=="") && isset($_SESSION[$OJ_NAME.'_administrator']) && file_exists("$OJ_DATA/$problem_id/Main.cc")){
+	}else if(($view_src=="") && isset($_SESSION[$skpre.'_administrator']) && file_exists("$OJ_DATA/$problem_id/Main.cc")){
 			//管理员自动加载可能的c++标程
 			$view_src = file_get_contents( "$OJ_DATA/$problem_id/Main.cc" );
 		    $lastlang = intval($_COOKIE['lastlang'] ?? 1);

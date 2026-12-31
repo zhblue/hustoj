@@ -26,7 +26,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
         $result = pdo_query($sql);
         $submit_count = $result[0][0];
         $sql = 'SELECT solved FROM `users` WHERE `user_id`=?';
-        $result = pdo_query($sql, $_SESSION[$OJ_NAME . '_' . 'user_id']);
+        $result = pdo_query($sql, $_SESSION[$skpre . '_' . 'user_id']);
         $ac_count = $result[0]['solved'];
         $sql = 'SELECT * FROM `news` WHERE `importance`<0 AND `defunct`!="Y"';
         $result = pdo_query($sql);

@@ -13,11 +13,11 @@ else $path_fix="";
 require_once("../../include/db_info.inc.php");
 require_once("../../include/my_func.inc.php");
 
-if(isset($_SESSION[$OJ_NAME.'_'.'profile_csrf'])&&$_GET['profile_csrf']!=$_SESSION[$OJ_NAME.'_'.'profile_csrf']){
-//    echo "<!--".$_SESSION[$OJ_NAME.'_'.'profile_csrf']."-->";
+if(isset($_SESSION[$skpre.'_'.'profile_csrf'])&&$_GET['profile_csrf']!=$_SESSION[$skpre.'_'.'profile_csrf']){
+//    echo "<!--".$_SESSION[$skpre.'_'.'profile_csrf']."-->";
 //  exit();
 }else{
-  $_SESSION[$OJ_NAME.'_'.'profile_csrf']="";
+  $_SESSION[$skpre.'_'.'profile_csrf']="";
 }
 if(isset($OJ_LANG)){
   require_once("../../lang/$OJ_LANG.php");
@@ -27,8 +27,8 @@ if(isset($OJ_LANG)){
 
 $profile='';
 
-if(isset($_SESSION[$OJ_NAME.'_'.'user_id'])){
-  $sid=$_SESSION[$OJ_NAME.'_'.'user_id'];
+if(isset($_SESSION[$skpre.'_'.'user_id'])){
+  $sid=$_SESSION[$skpre.'_'.'user_id'];
 
   $profile.= "<li><a href=".$path_fix."modifypage.php>$MSG_REG_INFO</a></li>&nbsp;<li><a href='".$path_fix."userinfo.php?user=$sid'><span id=red>$MSG_USERINFO</span></a></li>";
 
@@ -77,11 +77,11 @@ if(isset($_SESSION[$OJ_NAME.'_'.'user_id'])){
   }
 }
 
-if(isset($_SESSION[$OJ_NAME.'_'.'balloon'])){
+if(isset($_SESSION[$skpre.'_'.'balloon'])){
   $profile.= "<li><a href='".$path_fix."balloon.php'>$MSG_BALLOON</a></li>&nbsp;";
 }
 
-if(isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'contest_creator'])||isset($_SESSION[$OJ_NAME.'_'.'problem_editor'])||isset($_SESSION[$OJ_NAME.'_'.'password_setter'])){
+if(isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'contest_creator'])||isset($_SESSION[$skpre.'_'.'problem_editor'])||isset($_SESSION[$skpre.'_'.'password_setter'])){
   $profile.= "<li><a href=".$path_fix."admin/>$MSG_ADMIN</a></li>&nbsp;";
 }
 

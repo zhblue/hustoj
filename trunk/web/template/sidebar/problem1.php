@@ -60,11 +60,11 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
       echo "[<a href='bbs.php?pid=".$row['problem_id']."$ucid'>$MSG_BBS</a>] ";
       echo "[$MSG_Creator:<span id='creator'></span>]";
 
-      if(isset($_SESSION[$OJ_NAME.'_'.'administrator'])){
+      if(isset($_SESSION[$skpre.'_'.'administrator'])){
         require_once("include/set_get_key.php");
       ?>
 
-      [<a href="admin/problem_edit.php?id=<?php echo $id?>&getkey=<?php echo htmlentities($_SESSION[$OJ_NAME.'_'.'getkey'], ENT_QUOTES, 'UTF-8')?>" >Edit</a>]
+      [<a href="admin/problem_edit.php?id=<?php echo $id?>&getkey=<?php echo htmlentities($_SESSION[$skpre.'_'.'getkey'], ENT_QUOTES, 'UTF-8')?>" >Edit</a>]
       [<a href='javascript:phpfm(<?php echo $row['problem_id'];?>)'>TestData</a>]
 
     <?php
@@ -121,11 +121,11 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
     echo "[<a href='problemstatus.php?id=".$row['problem_id']."'>$MSG_STATUS</a>]";
     //echo "[<a href='bbs.php?pid=".$row['problem_id']."$ucid'>$MSG_BBS</a>]";
 
-    if(isset($_SESSION[$OJ_NAME.'_'.'administrator'])){
+    if(isset($_SESSION[$skpre.'_'.'administrator'])){
       require_once("include/set_get_key.php");
     ?>
 
-    [<a href="admin/problem_edit.php?id=<?php echo $id?>&getkey=<?php echo htmlentities($_SESSION[$OJ_NAME.'_'.'getkey'], ENT_QUOTES, 'UTF-8')?>" >Edit</a>]
+    [<a href="admin/problem_edit.php?id=<?php echo $id?>&getkey=<?php echo htmlentities($_SESSION[$skpre.'_'.'getkey'], ENT_QUOTES, 'UTF-8')?>" >Edit</a>]
     [<a href='javascript:phpfm(<?php echo $row['problem_id'];?>)'>TestData</a>]
 
   <?php

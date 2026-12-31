@@ -6,7 +6,7 @@ require_once('./include/db_info.inc.php');
 require_once('./include/setlang.php');
 require_once('./include/my_func.inc.php');
 $view_title = "Welcome To Online Judge";
-if (!isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+if (!isset($_SESSION[$skpre . '_' . 'user_id'])) {
     header("location:loginpage.php");
     exit(0);
 }
@@ -18,11 +18,11 @@ if (!isset($_GET['sid'])) {
 }
 function is_valid($str2)
 {
-    global $_SESSION, $OJ_NAME, $OJ_FRIENDLY_LEVEL;
+    global $_SESSION, $OJ_NAME, $skpre, $OJ_FRIENDLY_LEVEL;
     if ($str2 === null) return false;
     $str2 = (string)$str2;
     if(str_contains($str2,'SMTP_PASS')||str_contains($str2,'DB_PASS')||str_contains($str2,'DB_RO_PASS')) return false;
-    if (isset($_SESSION[$OJ_NAME . '_' . 'source_browser'])) return true;
+    if (isset($_SESSION[$skpre . '_' . 'source_browser'])) return true;
     //return true; // 如果希望能让任何人都查看对比和RE,放开行首注释，并设定$OJ_SHOW_DIFF=true; if you fail to view diff , try remove the // at beginning of this line.
     if ($OJ_FRIENDLY_LEVEL > 3) return true;
 
@@ -36,7 +36,7 @@ function is_valid($str2)
     return $n / $m > 3;
 }
 
-if (!isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+if (!isset($_SESSION[$skpre . '_' . 'user_id'])) {
     $view_errors = $MSG_WARNING_ACCESS_DENIED;
     require("template/" . $OJ_TEMPLATE . "/error.php");
     exit(0);
@@ -60,11 +60,11 @@ $mark = $row['pass_rate'] * 100;
 if ($isAC) $mark = 100;
 if (contest_locked($contest_id, 256))
     $OJ_AI_API_URL = false;
-if ((!contest_locked($contest_id, 32)) && (isset($_SESSION[$OJ_NAME . '_' . 'user_id']) && $row && ($row['user_id'] == $_SESSION[$OJ_NAME . '_' . 'user_id'])) || isset($_SESSION[$OJ_NAME . '_' . 'source_browser'])) {
+if ((!contest_locked($contest_id, 32)) && (isset($_SESSION[$skpre . '_' . 'user_id']) && $row && ($row['user_id'] == $_SESSION[$skpre . '_' . 'user_id'])) || isset($_SESSION[$skpre . '_' . 'source_browser'])) {
     $ok = true;
 }
 $spj = pdo_query("select spj from problem where problem_id=?", $row['problem_id']);
-if (!empty($spj) && $spj[0][0] == 2 && $OJ_HIDE_RIGHT_ANSWER && !isset($_SESSION[$OJ_NAME . '_' . 'source_browser'])) {
+if (!empty($spj) && $spj[0][0] == 2 && $OJ_HIDE_RIGHT_ANSWER && !isset($_SESSION[$skpre . '_' . 'source_browser'])) {
     $view_errors = "<h1>$MSG_MARK:$mark</h1><br>";
     $ok = false;
 }
@@ -72,7 +72,7 @@ $view_reinfo = "";
 
 if (($ok && $OJ_FRIENDLY_LEVEL > 2) ||
     (
-        isset($_SESSION[$OJ_NAME . '_' . 'source_browser']) || ($ok && ($contest_id == 0 || !contest_locked($contest_id, 32)) &&        //  \  防止打表过数据弱的题目
+        isset($_SESSION[$skpre . '_' . 'source_browser']) || ($ok && ($contest_id == 0 || !contest_locked($contest_id, 32)) &&        //  \  防止打表过数据弱的题目
             !(                                                                                                                       //   | 默认禁止比赛中查看WA对比和RE详情
                 (isset($OJ_EXAM_CONTEST_ID) && $OJ_EXAM_CONTEST_ID > 0) ||                                                                  //   > 如果希望教学中比赛均开放数据对比与运行错误，编辑比赛的禁止项。
                 (isset($OJ_ON_SITE_CONTEST_ID) && $OJ_ON_SITE_CONTEST_ID > 0)                                                              //   | 去除默认选中的" [x] 禁止显示对比输出 "
@@ -80,7 +80,7 @@ if (($ok && $OJ_FRIENDLY_LEVEL > 2) ||
     )                                                                                                                      // if you want a friendly WA and RE, change contestType setting in admin
 ) {
 
-    if ($row['user_id'] != $_SESSION[$OJ_NAME . '_' . 'user_id']) {
+    if ($row['user_id'] != $_SESSION[$skpre . '_' . 'user_id']) {
         $view_mail_link = "<a href='mail.php?to_user=" . htmlentities($row['user_id'], ENT_QUOTES, "UTF-8") . "&title=$MSG_SUBMIT $id'>Mail the auther</a>";
     }
 
@@ -94,7 +94,7 @@ if (($ok && $OJ_FRIENDLY_LEVEL > 2) ||
         $view_reinfo = htmlentities(str_replace("\n\r", "\n", $error_info ?? ""), ENT_QUOTES, "UTF-8");
     }
 
-    if ($error_info !== null && strpos($error_info, "judge/") !== false && !isset($_SESSION[$OJ_NAME . "_administrator"])) $view_reinfo = "潜在的数组或指针越界，请检查代码。";
+    if ($error_info !== null && strpos($error_info, "judge/") !== false && !isset($_SESSION[$skpre . "_administrator"])) $view_reinfo = "潜在的数组或指针越界，请检查代码。";
     else if ($error_info !== null && strpos($error_info, "php") !== false) $view_reinfo = "error2";
     else if ($error_info !== null && strpos($error_info, "PASS") !== false) $view_reinfo = "error3";
     else if ($OJ_SHOW_DIFF && $row && ($ok || $isRE) && ($OJ_TEST_RUN || is_valid($error_info) || $ok)) {
@@ -114,7 +114,7 @@ if (($ok && $OJ_FRIENDLY_LEVEL > 2) ||
 
 /////////////////////////Template
 
-if (!isset($_SESSION[$OJ_NAME . '_' . 'source_browser']) && $OJ_SHOW_DIFF == false) {
+if (!isset($_SESSION[$skpre . '_' . 'source_browser']) && $OJ_SHOW_DIFF == false) {
     $view_errors = $MSG_WARNING_ACCESS_DENIED;
     require("template/" . $OJ_TEMPLATE . "/error.php");
     exit(0);

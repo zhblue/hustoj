@@ -1,7 +1,7 @@
 <?php
 /**
  * HustOJ 自定义 404 错误页
- *   - 管理员（$_SESSION[$OJ_NAME.'_administrator']）看到详细调试信息
+ *   - 管理员（$_SESSION[$skpre.'_administrator']）看到详细调试信息
  *   - 其他用户看到简洁提示
  */
 
@@ -27,13 +27,15 @@ if (is_readable($dbInfoFile)) {
         // 忽略数据库错误，走下面的回退逻辑
     }
 }
+$OJ_NAME = isset($OJ_NAME) ? (string)$OJ_NAME : '';
+$skpre = isset($skpre) ? (string)$skpre : '';
 
 // 方式二（回退）：扫描 SESSION，找出任何以 _administrator 结尾的键
 // 这样可以不依赖 db_info.inc.php 也能识别管理员
 $isAdmin = false;
 
-// 优先用 $OJ_NAME 精确判断
-if ($OJ_NAME !== '' && !empty($_SESSION[$OJ_NAME . '_administrator'])) {
+// 优先用 $skpre 精确判断
+if ($skpre !== '' && !empty($_SESSION[$skpre . '_administrator'])) {
     $isAdmin = true;
 }
 
@@ -113,8 +115,8 @@ $serverName  = $_SERVER['SERVER_NAME']    ?? '';
 <?php if ($isAdmin): ?>
     <h1>404 Not Found <span class="admin-badge">管理员模式</span></h1>
     <p>服务器未能找到请求的资源。以下为调试信息（仅管理员可见）。</p>
-    <p class="hint">识别依据：<code>$_SESSION[<?= h($OJ_NAME) ?>_administrator]</code>
-        <?= $OJ_NAME === '' ? '（$OJ_NAME 未获取到，已回退扫描 SESSION 键）' : '' ?></p>
+    <p class="hint">识别依据：<code>$_SESSION[<?= h($skpre) ?>_administrator]</code>
+        <?= $skpre === '' ? '（$skpre 未获取到，已回退扫描 SESSION 键）' : '' ?></p>
 
     <h2>请求概要</h2>
     <table>

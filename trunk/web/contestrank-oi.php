@@ -127,10 +127,10 @@ if ($start_time > time()) {
     exit(0);
 }
 $noip = (time() < $end_time) && (stripos($title, $OJ_NOIP_KEYWORD) !== false);
-if (isset($_SESSION[$OJ_NAME . '_' . "administrator"]) ||
-    isset($_SESSION[$OJ_NAME . '_' . "m$cid"]) ||
-    isset($_SESSION[$OJ_NAME . '_' . "source_browser"]) ||
-    isset($_SESSION[$OJ_NAME . '_' . "contest_creator"])
+if (isset($_SESSION[$skpre . '_' . "administrator"]) ||
+    isset($_SESSION[$skpre . '_' . "m$cid"]) ||
+    isset($_SESSION[$skpre . '_' . "source_browser"]) ||
+    isset($_SESSION[$skpre . '_' . "contest_creator"])
 ) {
     $noip = false;
 } else if ($noip || contest_locked($cid, 20)) {

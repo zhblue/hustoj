@@ -136,7 +136,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                         <a class="item" href='conteststatistics.php?cid=<?php echo $view_cid ?>'>
                             <?php echo $MSG_STATISTICS; ?>
                         </a>
-                        <?php if (isset($_SESSION[$OJ_NAME . '_' . 'administrator']) || isset($_SESSION[$OJ_NAME . '_' . 'contest_creator'])) { ?>
+                        <?php if (isset($_SESSION[$skpre . '_' . 'administrator']) || isset($_SESSION[$skpre . '_' . 'contest_creator'])) { ?>
                             <a href="suspect_list.php?cid=<?php echo $view_cid ?>" class="item">
                                 <?php echo $MSG_IP_VERIFICATION ?>
                             </a>

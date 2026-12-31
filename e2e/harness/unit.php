@@ -343,16 +343,16 @@ if ($case === 'myfunc') {
 
     // source_available variations
     $res['sa_nonexist'] = source_available(99999);
-    $_SESSION[$OJ_NAME . '_user_id'] = 'testuser';
+    $_SESSION[$skpre . '_user_id'] = 'testuser';
     $res['sa_own'] = source_available(1);
     $res['sa_other'] = source_available(2);
     $res['sa_contest'] = source_available(5, 1000);
-    $_SESSION[$OJ_NAME . '_administrator'] = true;
+    $_SESSION[$skpre . '_administrator'] = true;
     $res['sa_admin'] = source_available(2);
-    unset($_SESSION[$OJ_NAME . '_administrator']);
-    $_SESSION[$OJ_NAME . '_source_browser'] = true;
+    unset($_SESSION[$skpre . '_administrator']);
+    $_SESSION[$skpre . '_source_browser'] = true;
     $res['sa_sb'] = source_available(2);
-    unset($_SESSION[$OJ_NAME . '_source_browser']);
+    unset($_SESSION[$skpre . '_source_browser']);
 
     $res['subnet_contest'] = array(
         in_subnet_of_contest('192.168.1.5', 1009),
@@ -427,7 +427,7 @@ if ($case === 'myfunc') {
     $res['running'] = array(is_running(1000), is_running(1001));
 
     // check_ac paths
-    $_SESSION[$OJ_NAME . '_user_id'] = 'testuser';
+    $_SESSION[$skpre . '_user_id'] = 'testuser';
     $res['check_ac'] = array(
         check_ac(1000, 0, false), // AC exists -> Y
         check_ac(1000, 1, false), // WA only -> N
@@ -468,7 +468,7 @@ if ($case === 'myfunc_extra') {
     require_once $WEB . '/include/my_func.inc.php';
     $res = array();
     // source_available tricky branches: contest subnet/type mismatch and locked problem
-    $_SESSION[$OJ_NAME . '_user_id'] = 'testuser';
+    $_SESSION[$skpre . '_user_id'] = 'testuser';
     try {
         pdo_query("INSERT INTO contest (contest_id,title,start_time,end_time,defunct,private,contest_type,subnet,user_id) VALUES (1092,'subnettest',DATE_SUB(NOW(),INTERVAL 1 HOUR),DATE_ADD(NOW(),INTERVAL 1 HOUR),'N',0,0,'192.168.0.0/16','admin')");
         pdo_query("INSERT INTO contest (contest_id,title,start_time,end_time,defunct,private,contest_type,subnet,user_id) VALUES (1091,'subnettest2',DATE_SUB(NOW(),INTERVAL 1 HOUR),DATE_ADD(NOW(),INTERVAL 1 HOUR),'N',0,0,'127.0.0.0/8','admin')");
@@ -519,14 +519,14 @@ if ($case === 'pdo_extra') {
     $res['pdo_upd_fail'] = pdo_query("UPDATE no_such_table_e2e SET x=1");
     $res['rdo_sel_fail'] = rdo_query("SELECT * FROM no_such_table_e2e");
     $res['rdo_upd_fail'] = rdo_query("UPDATE no_such_table_e2e SET x=1");
-    $_SESSION[$OJ_NAME . '_administrator'] = true;
+    $_SESSION[$skpre . '_administrator'] = true;
     ob_start();
     $res['pdo_upd_fail_admin'] = pdo_query("UPDATE no_such_table_e2e SET x=1");
     $res['pdo_sel_fail_admin'] = pdo_query("SELECT * FROM no_such_table_e2e");
     $res['rdo_upd_fail_admin'] = rdo_query("UPDATE no_such_table_e2e SET x=1");
     $res['rdo_sel_fail_admin'] = rdo_query("SELECT * FROM no_such_table_e2e");
     $res['echo_len'] = strlen(ob_get_clean());
-    unset($_SESSION[$OJ_NAME . '_administrator']);
+    unset($_SESSION[$skpre . '_administrator']);
     pdo_query("DELETE FROM mail WHERE title IN ('e2e_rdo','e2e_rdo_ro')");
     $res['warns'] = count($GLOBALS['logger']->warns);
     jout($res);

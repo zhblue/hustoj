@@ -64,7 +64,7 @@ $show_title="Contest".$view_cid." - ".$view_title." - $OJ_NAME"; ?>
           else
           echo "<span class=\"ui small button pink\">$MSG_Private</span>";
           ?>
-        <?php if(isset($_SESSION[$OJ_NAME.'_'.'administrator']) || isset($_SESSION[$OJ_NAME.'_m'.$cid ])) {?>
+        <?php if(isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_m'.$cid ])) {?>
           <a href="suspect_list.php?cid=<?php echo $view_cid?>" class="ui small blue button"><?php echo $MSG_IP_VERIFICATION?></a>
           <a href="user_set_ip.php?cid=<?php echo $view_cid?>" class="ui small green button"><?php echo $MSG_SET_LOGIN_IP?></a>
           <a target="_blank" href="../../admin/contest_edit.php?cid=<?php echo $view_cid?>" class="ui small red button"><?php echo "$MSG_EDIT"?></a>
@@ -92,7 +92,7 @@ $show_title="Contest".$view_cid." - ".$view_title." - $OJ_NAME"; ?>
                     <thead>
                         <tr>
                             <th class="one wide" style="text-align: center">
-                                    <?php if(isset($_SESSION[$OJ_NAME.'_'.'user_id'])) echo "状态" ?>
+                                    <?php if(isset($_SESSION[$skpre.'_'.'user_id'])) echo "状态" ?>
                             </th>
                             <th class="two wide" style="text-align: center"><?php echo $MSG_PROBLEM_ID ?></th>
                             <th><?php echo $MSG_TITLE ?></th>

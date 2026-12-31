@@ -798,7 +798,7 @@ $ball_name  = ['蒂芙妮蓝','红','green','pink','yellow','violet','magenta','
 
 ### 4.1 会话模型（FR-USR-01）
 
-**会话键命名规则（强制）**：所有会话键前缀为 `$OJ_NAME . '_'`。例如 `$OJ_NAME='HUSTOJ'` 时键为 `HUSTOJ_user_id`。这是多实例同域共存的基础。
+**会话键命名规则（强制）**：所有会话键前缀为 `$skpre . '_'`，其中 `$skpre = md5(域名 . $OJ_NAME)`（在 `include/init.php` 中初始化，域名为 `HTTP_HOST`）。例如 `$OJ_NAME='HUSTOJ'`、域名 `example.com` 时键为 `md5('example.comHUSTOJ') . '_user_id'`。这样 `$OJ_NAME` 可以包含空格等字符，同时仍是多实例同域共存的基础。
 
 **Cookie 参数**（`session_set_cookie_params`）：`lifetime=0, path='/', httponly=true, samesite='Strict'`（未启用 `secure` 与 `domain`）。
 
@@ -826,7 +826,7 @@ SELECT * FROM privilege
     OR (user_id = ? AND rightstr LIKE 'c%');   -- 第二个 ? 为该用户的 group_name（组权限继承）
 ```
 
-对每一行：`$_SESSION[$OJ_NAME.'_'.$row['rightstr']] = ($row['valuestr'] !== '' ? $row['valuestr'] : true)`。
+对每一行：`$_SESSION[$skpre.'_'.$row['rightstr']] = ($row['valuestr'] !== '' ? $row['valuestr'] : true)`。
 若会话含 `vip`，额外把所有标题含 `[VIP]` 的比赛的 `c<contest_id>` 置真。
 登录后执行 `session_regenerate_id()`。
 
@@ -905,8 +905,8 @@ function isOldPW($s) {                                // 长度32且全为 [0-9a
 **输入**：`user_id`, `password`, `vcode`（当 `$OJ_VCODE` 为真时）。
 
 **校验顺序**
-1. **"记住我"自动登录**（`$OJ_LONG_LOGIN`）：读 Cookie `$OJ_NAME.'_user'` 与 `$OJ_NAME.'_check'`，按 BR-USR-05 校验。
-2. 验证码：`$_POST['vcode'] === $_SESSION[$OJ_NAME.'_vcode']`，否则置 `vfail=true` 并回退。
+1. **"记住我"自动登录**（`$OJ_LONG_LOGIN`）：读 Cookie `$skpre.'_user'` 与 `$skpre.'_check'`，按 BR-USR-05 校验。
+2. 验证码：`$_POST['vcode'] === $_SESSION[$skpre.'_vcode']`，否则置 `vfail=true` 并回退。
 3. **失败次数限制**（`$OJ_LOGIN_FAIL_LIMIT=5`）：统计 `loginlog` 中 `password='login fail'` 且 5 分钟内的记录；`user_fail > 5` 或 `ip_fail > 20` 拒绝。
 4. 查库：
 
@@ -924,8 +924,8 @@ SELECT user_id, password FROM users
 ### 4.5 记住我（BR-USR-05，精确算法）
 
 ```
-C_user  = cookie[$OJ_NAME.'_user']
-C_check = cookie[$OJ_NAME.'_check']
+C_user  = cookie[$skpre.'_user']
+C_check = cookie[$skpre.'_check']
 取该用户 password(pw) 与 accesstime(acc)
 C_res = ''
 for i in 0 .. strlen(pw)-1:
@@ -955,7 +955,7 @@ C_res = sha1(C_res)
 
 ### 4.8 找回密码（FR-USR-07）
 
-1. `lostpassword.php`：校验 `user_id` + `email` 匹配且含 `@`；`lost_key = getToken(16)` 存入 `$_SESSION[$OJ_NAME.'_lost_key']` 与 `_lost_user_id`；发送含该 key 的邮件。
+1. `lostpassword.php`：校验 `user_id` + `email` 匹配且含 `@`；`lost_key = getToken(16)` 存入 `$_SESSION[$skpre.'_lost_key']` 与 `_lost_user_id`；发送含该 key 的邮件。
 2. 邮件配置未生效判定：`$SMTP_USER === 'mailer@qq.com'`（哨兵值）时跳过真实发信。
 3. `lostpassword2.php`：比对 session 中的 `lost_user_id/lost_key`；成功后
 
@@ -980,8 +980,8 @@ UPDATE users SET password = pwGen(<lost_key>) WHERE user_id=?
 
 ### 4.11 验证码（FR-USR-10，`vcode.php`）
 
-- 生成 `get_rand_string($len, $type)`，写入 `$_SESSION[$OJ_NAME.'_vcode']`。
-- 默认 4 位数字（`type='n'`）；当 `$_SESSION[$OJ_NAME.'_vfail']` 为真时改为 **8 位字母**（`type='c'`）。
+- 生成 `get_rand_string($len, $type)`，写入 `$_SESSION[$skpre.'_vcode']`。
+- 默认 4 位数字（`type='n'`）；当 `$_SESSION[$skpre.'_vfail']` 为真时改为 **8 位字母**（`type='c'`）。
 - 图像输出为 **GIF**（`imagegif`），随机背景色与干扰点，字体 `include/Vera.ttf`（`imagettftext`）。
 - `submit.php` 额外规则：当 `SELECT count(1) FROM solution WHERE result<4` 的结果 **> 50** 时，强制开启验证码（队列拥堵保护）。
 
@@ -1001,7 +1001,7 @@ UPDATE users SET password = pwGen(<lost_key>) WHERE user_id=?
 
 ### 4.14 权限判定方式（BR-USR-06）
 
-系统**没有**统一的 `hasPrivilege()` 函数，全部采用 `isset($_SESSION[$OJ_NAME.'_'.$rightstr])` 直接判定。复刻时应提供等价的 `hasPriv(name)`，语义为"会话中存在该键"。
+系统**没有**统一的 `hasPrivilege()` 函数，全部采用 `isset($_SESSION[$skpre.'_'.$rightstr])` 直接判定。复刻时应提供等价的 `hasPriv(name)`，语义为"会话中存在该键"。
 
 典型判定组合：
 
@@ -2029,7 +2029,8 @@ INNER JOIN users ON ... AND users.defunct='N'
 | `$DB_NAME` | `jol` | |
 | `$DB_USER` / `$DB_PASS` | `root` / `root` | |
 | `$DB_RO_USER` / `$DB_RO_PASS` | `root` / `root` | 只读账户（用于 `rdo_query`） |
-| `$OJ_NAME` | `HUSTOJ` | 系统名；**同时是全部 session 键前缀** |
+| `$OJ_NAME` | `HUSTOJ` | 系统名；可含空格等字符，不再直接作为 session 键前缀 |
+| `$skpre` | `md5(域名 . $OJ_NAME)` | `include/init.php` 初始化的 session/cookie 键前缀 |
 | `$OJ_HOME` | `./` | |
 | `$OJ_ADMIN` | `root@localhost` | 管理员邮箱；等于此哨兵值时不发告警邮件 |
 | `$OJ_DATA` | `/home/judge/data` | 测试数据根 |
@@ -2340,7 +2341,7 @@ switch ($OJ_FRIENDLY_LEVEL) {          // 默认 1
 - [ ] F2 `$OJ_FRIENDLY_LEVEL=9` 时，8/7/6/5/4/3/2/1 级的效果全部生效。
 - [ ] F3 `status.php` 中他人比赛进行中的提交不显示耗时/内存。
 - [ ] F4 响应头含 `X-XSS-Protection`、`X-Download-Options`、`Referrer-Policy`。
-- [ ] F5 所有 session 键前缀为 `$OJ_NAME.'_'`。
+- [ ] F5 所有 session 键前缀为 `$skpre.'_'`（`$skpre = md5(域名 . $OJ_NAME)`）。
 
 ### 10.6 附录 A：Web 页面清单（URL 表面）
 

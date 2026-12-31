@@ -1,7 +1,7 @@
 <?php
 require("admin-header.php");
 
-//if (!(isset($_SESSION[$OJ_NAME.'_'.'administrator'])|| isset($_SESSION[$OJ_NAME.'_'.'contest_creator']))) {
+//if (!(isset($_SESSION[$skpre.'_'.'administrator'])|| isset($_SESSION[$skpre.'_'.'contest_creator']))) {
 //
 //	exit(1);
 //}

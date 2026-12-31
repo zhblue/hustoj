@@ -9,11 +9,11 @@ header("Pragma: no-cache");
 		require_once("./lang/en.php");
 	}
     function checkmail(){
-		global $OJ_NAME;
+		global $OJ_NAME, $skpre;
 		
 		$sql="SELECT count(1) FROM `mail` WHERE 
 				new_mail=1 AND `to_user`=?";
-		$result=pdo_query($sql,$_SESSION[$OJ_NAME.'_'.'user_id']);
+		$result=pdo_query($sql,$_SESSION[$skpre.'_'.'user_id']);
 		if(!$result) return false;
 		$row=$result[0];
 		$retmsg="<span id=red>(".$row[0].")</span>";
@@ -21,8 +21,8 @@ header("Pragma: no-cache");
 		return $retmsg;
 	}
 	$profile="";
-		if (isset($_SESSION[$OJ_NAME.'_'.'user_id'])){
-				$sid=$_SESSION[$OJ_NAME.'_'.'user_id'];
+		if (isset($_SESSION[$skpre.'_'.'user_id'])){
+				$sid=$_SESSION[$skpre.'_'.'user_id'];
 				$profile.= "<i class=icon-user></i><a href=./modifypage.php>$MSG_USERINFO</a>&nbsp;<a href='./userinfo.php?user=$sid'><span id=red>$sid</span></a>";
 				$mail=checkmail();
 				if ($mail)
@@ -45,7 +45,7 @@ header("Pragma: no-cache");
 					$profile.= "<a href=./registerpage.php>$MSG_REGISTER</a>&nbsp;";
 				}
 			}
-			if (isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'contest_creator'])||isset($_SESSION[$OJ_NAME.'_'.'problem_editor'])){
+			if (isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'contest_creator'])||isset($_SESSION[$skpre.'_'.'problem_editor'])){
            $profile.= "<a href=./admin/>$MSG_ADMIN</a>&nbsp;";
 			
 			}

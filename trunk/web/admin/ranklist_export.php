@@ -7,7 +7,7 @@
         require_once('../include/setlang.php');
         require_once('../include/memcache.php');
         
-        if(!isset($_SESSION[$OJ_NAME.'_'.'administrator'])){
+        if(!isset($_SESSION[$skpre.'_'.'administrator'])){
   exit(1);
 }
         $now =  date('Y-m-d H:i', time());

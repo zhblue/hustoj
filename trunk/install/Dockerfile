@@ -67,8 +67,16 @@ ENV LANGUAGE zh_CN:zh
 ENV LC_ALL zh_CN.UTF-8 
 
 #generate gch file for faster compiling speed
-RUN g++ -x c++-header -O2 -std=c++14 `find /usr/include/ -name "stdc++.h"`
-RUN gcc -x c-header -O2 -std=c99 /usr/include/stdio.h
+# GCC 会自动加载头文件搜索路径中同名 .gch（无需 -include），因此必须用 -o 输出到头文件所在目录；
+# 以目录形式（stdc++.h.gch/）存放多个 -std 变体，编译时会自动挑选与当前选项匹配的那一个。
+RUN set -eux; \
+    for h in $(find /usr/include -name "stdc++.h"); do \
+        mkdir -p "$h.gch"; \
+        g++ -x c++-header -O2 -std=c++14 "$h" -o "$h.gch/cxx14.gch"; \
+        g++ -x c++-header -O2 -std=c++17 "$h" -o "$h.gch/cxx17.gch"; \
+    done; \
+    mkdir -p /usr/include/stdio.h.gch; \
+    gcc -x c-header -O2 -std=c17 /usr/include/stdio.h -o /usr/include/stdio.h.gch/c17.gch
 
 #copy files for interactor and spj build from testlib.h
 COPY testlib.h /usr/include

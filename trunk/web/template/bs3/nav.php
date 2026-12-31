@@ -36,13 +36,13 @@ if($dir=="discuss3")
 else
   $path_fix = "";
 
-if(isset($OJ_NEED_LOGIN) && $OJ_NEED_LOGIN && ($url!='loginpage.php' && $url!='lostpassword.php' && $url!='lostpassword2.php' && $url!='registerpage.php') && !isset($_SESSION[$OJ_NAME.'_'.'user_id']))
+if(isset($OJ_NEED_LOGIN) && $OJ_NEED_LOGIN && ($url!='loginpage.php' && $url!='lostpassword.php' && $url!='lostpassword2.php' && $url!='registerpage.php') && !isset($_SESSION[$skpre.'_'.'user_id']))
 {
   header("location:".$path_fix."loginpage.php");
   exit();
 }
 
-$_SESSION[$OJ_NAME.'_'.'profile_csrf'] = rand();
+$_SESSION[$skpre.'_'.'profile_csrf'] = rand();
 
 if($OJ_ONLINE)
 {
@@ -81,7 +81,7 @@ if($OJ_MENU_NEWS)
   }
   else
   {
-    $sessionDataKey = $OJ_NAME.'_'."_MENU_NEWS_CACHE";
+    $sessionDataKey = $skpre.'_'."_MENU_NEWS_CACHE";
     
     if(isset($_SESSION[$sessionDataKey]))
     {
@@ -179,7 +179,7 @@ if(!isset($_GET['spa']))
           <a href="<?php echo $path_fix?>ranklist.php"><span class="glyphicon glyphicon-thumbs-up" aria-hidden="true"></span> <?php echo $MSG_RANKLIST?></a>
         </li>
         <li <?php if ($url=="contest.php") echo " $ACTIVE";?>>
-          <a href="<?php echo $path_fix?>contest.php<?php if(isset($_SESSION[$OJ_NAME."_user_id"])) echo "?my"  ?>"><span class="glyphicon glyphicon-tasks" aria-hidden="true"></span> <?php echo $MSG_CONTEST?></a>
+          <a href="<?php echo $path_fix?>contest.php<?php if(isset($_SESSION[$skpre."_user_id"])) echo "?my"  ?>"><span class="glyphicon glyphicon-tasks" aria-hidden="true"></span> <?php echo $MSG_CONTEST?></a>
         </li>
         <?php
         }
@@ -219,7 +219,7 @@ if(!isset($_GET['spa']))
         <li class="dropdown">
           <a href="#" class="dropdown-toggle" data-toggle="dropdown"><span id="profile">Login</span><span class="caret"></span></a>
           <ul class="dropdown-menu" role="menu">
-            <script src="<?php echo $path_fix."template/$OJ_TEMPLATE/profile.php?profile_csrf=".$_SESSION[$OJ_NAME.'_'.'profile_csrf'];?>" ></script>
+            <script src="<?php echo $path_fix."template/$OJ_TEMPLATE/profile.php?profile_csrf=".$_SESSION[$skpre.'_'.'profile_csrf'];?>" ></script>
             <!--<li><a href="../navbar-fixed-top/">Fixed top</a></li>-->
           </ul>
         </li>

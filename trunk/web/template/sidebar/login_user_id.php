@@ -2,19 +2,19 @@
 ini_set("display_errors", "Off");  //set this to "On" for debugging  ,especially when no reason blank shows up.
 	require(dirname(dirname(dirname(__FILE__)))."/include/db_info.inc.php");
 	require(dirname(dirname(dirname(__FILE__)))."/include/my_func.inc.php");
-        if(isset($_SESSION[$OJ_NAME.'_'.'user_id'])) {
+        if(isset($_SESSION[$skpre.'_'.'user_id'])) {
                    
                 ?>
 			 <script>
-                        var user_id="<?php echo  $_SESSION[$OJ_NAME.'_'.'user_id'] ?>";
+                        var user_id="<?php echo  $_SESSION[$skpre.'_'.'user_id'] ?>";
                 </script>
 
-                <a href="<?php echo $path_fix?>/userinfo.php?user=<?php echo htmlentities($_SESSION[$OJ_NAME.'_'.'user_id'])?>"
+                <a href="<?php echo $path_fix?>/userinfo.php?user=<?php echo htmlentities($_SESSION[$skpre.'_'.'user_id'])?>"
                     style="color: inherit; ">
                     <div class="ui simple dropdown item">
-                        <?php echo htmlentities($_SESSION[$OJ_NAME.'_'.'user_id']); 
-                              if(!empty($_SESSION[$OJ_NAME.'_nick'])) echo "(".htmlentities($_SESSION[$OJ_NAME.'_nick']).")";
-                              if(!empty($_SESSION[$OJ_NAME.'_group_name'])) echo "[".htmlentities($_SESSION[$OJ_NAME.'_group_name'])."]";
+                        <?php echo htmlentities($_SESSION[$skpre.'_'.'user_id']); 
+                              if(!empty($_SESSION[$skpre.'_nick'])) echo "(".htmlentities($_SESSION[$skpre.'_nick']).")";
+                              if(!empty($_SESSION[$skpre.'_group_name'])) echo "[".htmlentities($_SESSION[$skpre.'_group_name'])."]";
                               if($coin>0) echo "💰️$coin";        
                         ?>
                         <i class="dropdown icon"></i>
@@ -23,12 +23,12 @@ ini_set("display_errors", "Off");  //set this to "On" for debugging  ,especially
                                 <a class="item" href="portal.php"><i class="tasks icon"></i><?php echo $MSG_TODO;?></a>
                                 <?php if ($OJ_SaaS_ENABLE){ ?>
                                 <?php if($_SERVER['HTTP_HOST']==$DOMAIN)
-                                        echo  "<a class='item' href='http://".htmlentities($_SESSION[$OJ_NAME.'_'.'user_id']).".$DOMAIN'><i class='globe icon' ></i>MyOJ</a>";?>
+                                        echo  "<a class='item' href='http://".htmlentities($_SESSION[$skpre.'_'.'user_id']).".$DOMAIN'><i class='globe icon' ></i>MyOJ</a>";?>
                                 <?php } ?>
-                            <?php if(isset($_SESSION[$OJ_NAME.'_'.'administrator'])||isset($_SESSION[$OJ_NAME.'_'.'contest_creator'])||isset($_SESSION[$OJ_NAME.'_'.'user_adder'])||isset($_SESSION[$OJ_NAME.'_'.'password_setter'])||isset($_SESSION[$OJ_NAME.'_'.'problem_editor'])){ ?>
+                            <?php if(isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'contest_creator'])||isset($_SESSION[$skpre.'_'.'user_adder'])||isset($_SESSION[$skpre.'_'.'password_setter'])||isset($_SESSION[$skpre.'_'.'problem_editor'])){ ?>
                             <a class="item" href="admin/"><i class="settings icon"></i><?php echo $MSG_ADMIN;?></a>
                             <?php }
-if(isset($_SESSION[$OJ_NAME.'_'.'balloon'])){
+if(isset($_SESSION[$skpre.'_'.'balloon'])){
   echo "<a class=item href='balloon.php'><i class='golf ball icon'></i>$MSG_BALLOON</a>";
 }
                               if((isset($OJ_EXAM_CONTEST_ID)&&$OJ_EXAM_CONTEST_ID>0)||

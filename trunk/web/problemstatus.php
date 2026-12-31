@@ -128,22 +128,22 @@ $flag = count($rrs) == 0;
  * 检查当前用户是否已通过该问题
  */
 $AC = false;
-if (isset($OJ_AUTO_SHARE) && $OJ_AUTO_SHARE && isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+if (isset($OJ_AUTO_SHARE) && $OJ_AUTO_SHARE && isset($_SESSION[$skpre . '_' . 'user_id'])) {
     $sql = "SELECT 1 FROM solution WHERE result=4 AND problem_id=? AND user_id=?";
-    $rrs = mysql_query_cache($sql, $id, $_SESSION[$OJ_NAME . '_' . 'user_id']);
+    $rrs = mysql_query_cache($sql, $id, $_SESSION[$skpre . '_' . 'user_id']);
     $AC = (intval(count($rrs)) > 0);
 }
 
 /**
  * 检查用户是否有查看该问题解法的权限
  */
-if (isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
-    if (isset($_SESSION[$OJ_NAME . '_' . 's' . $id])) {
+if (isset($_SESSION[$skpre . '_' . 'user_id'])) {
+    if (isset($_SESSION[$skpre . '_' . 's' . $id])) {
         $AC = true;
         //echo "Yes";
     } else {
         $sql = "SELECT count(1) FROM privilege WHERE user_id=? AND rightstr=?";
-        $count = mysql_query_cache($sql, $_SESSION[$OJ_NAME . '_' . 'user_id'], "s" . $id);
+        $count = mysql_query_cache($sql, $_SESSION[$skpre . '_' . 'user_id'], "s" . $id);
 
         if ($count && $count[0][0] > 0) {
             $AC = true;
@@ -210,8 +210,8 @@ foreach ($result as $row) {
     else
         $view_solution[$j][4] = "------";
 
-    if (!(isset($_SESSION[$OJ_NAME . '_' . 'user_id']) && !strcasecmp($row['user_id'], $_SESSION[$OJ_NAME . '_' . 'user_id']) ||
-        isset($_SESSION[$OJ_NAME . '_' . 'source_browser']) || (isset($OJ_AUTO_SHARE) && $OJ_AUTO_SHARE && $AC))) {
+    if (!(isset($_SESSION[$skpre . '_' . 'user_id']) && !strcasecmp($row['user_id'], $_SESSION[$skpre . '_' . 'user_id']) ||
+        isset($_SESSION[$skpre . '_' . 'source_browser']) || (isset($OJ_AUTO_SHARE) && $OJ_AUTO_SHARE && $AC))) {
         $view_solution[$j][5] = $language_name[$row['language']];
     } else {
         $view_solution[$j][5] = "<a target=_blank href=showsource.php?id=" . $row['solution_id'] . ">" . $language_name[$row['language']] . "</a>";
@@ -238,8 +238,8 @@ $view_recommand = array();
 if (isset($_GET['id'])) {
     $id = intval($_GET['id']);
 
-    if (isset($_SESSION[$OJ_NAME . '_' . 'user_id']))
-        $user_id = ($_SESSION[$OJ_NAME . '_' . 'user_id']);
+    if (isset($_SESSION[$skpre . '_' . 'user_id']))
+        $user_id = ($_SESSION[$skpre . '_' . 'user_id']);
 
     $sql = "SELECT source FROM problem WHERE problem_id=?";
     $result = mysql_query_cache($sql, $id);

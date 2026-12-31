@@ -189,10 +189,10 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 						?>
 						<a href="<?php echo "status.php?problem_id=" . $row['problem_id']; ?>" class="item"><?php echo $MSG_STATUS; ?></a>
 						<?php
-						if (isset($_SESSION[$OJ_NAME . '_' . 'administrator']) || isset($_SESSION[$OJ_NAME . '_' . 'problem_manager'])) {
+						if (isset($_SESSION[$skpre . '_' . 'administrator']) || isset($_SESSION[$skpre . '_' . 'problem_manager'])) {
 							require_once("include/set_get_key.php");
 							?> 
-																			<a href="admin/problem_edit.php?id=<?php echo $id ?>&getkey=<?php echo htmlentities($_SESSION[$OJ_NAME . '_' . 'getkey'], ENT_QUOTES, 'UTF-8') ?>" class="item"><?php echo $MSG_EDIT; ?></a>
+																			<a href="admin/problem_edit.php?id=<?php echo $id ?>&getkey=<?php echo htmlentities($_SESSION[$skpre . '_' . 'getkey'], ENT_QUOTES, 'UTF-8') ?>" class="item"><?php echo $MSG_EDIT; ?></a>
 																			<a href='javascript:phpfm(<?php echo $row['problem_id']; ?>)' class="item"><?php echo $MSG_TESTDATA; ?></a>
 						<?php } ?>
 					</div>
@@ -203,7 +203,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
 <?php require("./template/bshark/footer.php"); ?>
 <?php require("./template/bshark/footer-files.php"); ?>
 <?php
-if (!isset($_SESSION[$OJ_NAME . '_' . 'administrator']) && !isset($_SESSION[$OJ_NAME . '_' . 'contest_creator']) && $OJ_AINO) {
+if (!isset($_SESSION[$skpre . '_' . 'administrator']) && !isset($_SESSION[$skpre . '_' . 'contest_creator']) && $OJ_AINO) {
 ?>
 <textarea id="hiddenCopy" style="position:absolute; left:-9999px; top:-9999px;"></textarea>
 <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/problem-clipboard-guard.js"></script>

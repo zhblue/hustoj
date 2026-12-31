@@ -2,7 +2,7 @@
 require("admin-header.php");
 require_once("../include/set_post_key.php");
 
-if (!isset($_SESSION[$OJ_NAME . '_administrator'])) {
+if (!isset($_SESSION[$skpre . '_administrator'])) {
     exit(1);
 }
 
@@ -71,7 +71,7 @@ $epage = min($spage + $pagesperframe - 1, $pages);
     $rightstr = (string)($row['rightstr'] ?? '');
     $valuestr = (string)($row['valuestr'] ?? 'true');
     $canDelete = !($rightstr === 'administrator' &&
-        $userId === (string)$_SESSION[$OJ_NAME . '_user_id']);
+        $userId === (string)$_SESSION[$skpre . '_user_id']);
 ?>
     <tr>
       <td><?php echo $escape($userId); ?></td>
@@ -119,7 +119,7 @@ $(function () {
             data: {
                 uid: button.attr('data-uid'),
                 rightstr: button.attr('data-rightstr'),
-                postkey: <?php echo json_encode($_SESSION[$OJ_NAME . '_postkey'] ?? ''); ?>
+                postkey: <?php echo json_encode($_SESSION[$skpre . '_postkey'] ?? ''); ?>
             },
             dataType: 'text'
         }).done(function () {

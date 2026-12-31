@@ -9,6 +9,7 @@ const { storageFor, assertNoPhpError, TEMPLATES } = require('../helpers/common')
 const { resetDatabase, query, exec } = require('../helpers/db');
 
 const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:8080';
+const SKPRE = require('crypto').createHash('md5').update(new URL(BASE_URL).host + 'HUSTOJ').digest('hex');
 const DATA_ROOT = process.env.OJ_DATA_DIR || 'C:/home/judge/data';
 
 async function newCtx(playwright, user) {
@@ -261,7 +262,7 @@ test.describe('root page branches', () => {
     if (!key) {
       // fetch postkey from session file
       const sid = await sidOf(user);
-      key = (readSession(sid).match(/HUSTOJ_postkey\|s:10:"([^"]+)"/) || [])[1];
+      key = (readSession(sid).match(new RegExp(SKPRE + '_postkey\\|s:10:"([^"]+)"')) || [])[1];
     }
     r = await user.post('/printer.php', { form: { content: 'print me', postkey: key }, maxRedirects: 0 });
     b = await r.text();

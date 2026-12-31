@@ -120,14 +120,14 @@ if ($mode == 'parent' || ($mode == 'csv' && isset($_GET['phone']) && isset($_GET
     }
 } else {
     // self / user — 都需要登录
-    if (!isset($_SESSION[$OJ_NAME . '_' . 'user_id'])) {
+    if (!isset($_SESSION[$skpre . '_' . 'user_id'])) {
         echo "<a href='loginpage.php'>请先登录</a>";
         exit(0);
     }
-    $cur_user = $_SESSION[$OJ_NAME . '_' . 'user_id'];
-    $is_privileged = isset($_SESSION[$OJ_NAME . '_' . 'administrator'])
-                  || isset($_SESSION[$OJ_NAME . '_' . 'contest_creator'])
-                  || isset($_SESSION[$OJ_NAME . '_' . 'teacher']);
+    $cur_user = $_SESSION[$skpre . '_' . 'user_id'];
+    $is_privileged = isset($_SESSION[$skpre . '_' . 'administrator'])
+                  || isset($_SESSION[$skpre . '_' . 'contest_creator'])
+                  || isset($_SESSION[$skpre . '_' . 'teacher']);
 
     if ($mode == 'user') {
         $view_user = isset($_GET['user_id']) ? trim($_GET['user_id']) : '';

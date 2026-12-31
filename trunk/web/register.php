@@ -21,11 +21,11 @@ $school = trim($_POST['school']);
 if (isset($OJ_VCODE) && $OJ_VCODE) $vcode = trim($_POST['vcode']);
 
 // 验证验证码是否正确
-if ($OJ_VCODE && ($vcode != ($_SESSION[$OJ_NAME . '_' . "vcode"] ?? null) || $vcode == "" || $vcode == null)) {
-    $_SESSION[$OJ_NAME . '_' . "vcode"] = null;
+if ($OJ_VCODE && ($vcode != ($_SESSION[$skpre . '_' . "vcode"] ?? null) || $vcode == "" || $vcode == null)) {
+    $_SESSION[$skpre . '_' . "vcode"] = null;
     $err_str = $err_str . "Verification Code Wrong!\\n";
     $err_cnt++;
-    $_SESSION[$OJ_NAME . '_' . "vfail"] = true;
+    $_SESSION[$skpre . '_' . "vfail"] = true;
 }
 
 // 检查登录模块是否为hustoj，如果不是则禁止注册
@@ -178,9 +178,9 @@ if (isset($OJ_REG_SPEED) && $OJ_REG_SPEED > 0) {
 
 // 生成激活码或设置为空
 if (isset($OJ_EMAIL_CONFIRM) && $OJ_EMAIL_CONFIRM)
-    $_SESSION[$OJ_NAME . '_' . 'activecode'] = getToken(18);
+    $_SESSION[$skpre . '_' . 'activecode'] = getToken(18);
 else
-    $_SESSION[$OJ_NAME . '_' . 'activecode'] = "";
+    $_SESSION[$skpre . '_' . 'activecode'] = "";
 
 // 根据是否需要确认设置用户状态
 if (isset($OJ_REG_NEED_CONFIRM) && $OJ_REG_NEED_CONFIRM) $defunct = "Y";
@@ -190,11 +190,11 @@ else $defunct = "N";
 $sql = "INSERT INTO `users`("
         . "`user_id`,`email`,`ip`,`accesstime`,`password`,`reg_time`,`nick`,`school`,`group_name`,`defunct`,activecode)"
         . "VALUES(?,?,?,NOW(),?,NOW(),?,?,?,?,?)";
-$rows = pdo_query($sql, $user_id, $email, $ip, $password, $nick, $school, getMappedSpecial($user_id), $defunct, $_SESSION[$OJ_NAME . '_' . 'activecode']);// or die("Insert Error!\n");
+$rows = pdo_query($sql, $user_id, $email, $ip, $password, $nick, $school, getMappedSpecial($user_id), $defunct, $_SESSION[$skpre . '_' . 'activecode']);// or die("Insert Error!\n");
 
 //发送激活邮件
 if (isset($OJ_EMAIL_CONFIRM) && $OJ_EMAIL_CONFIRM) {
-    $link = 'http://' . $_SERVER['HTTP_HOST'] . dirname($_SERVER['REQUEST_URI']) . "active.php?code=" . $_SESSION[$OJ_NAME . '_' . 'activecode'];
+    $link = 'http://' . $_SERVER['HTTP_HOST'] . dirname($_SERVER['REQUEST_URI']) . "active.php?code=" . $_SESSION[$skpre . '_' . 'activecode'];
     email($email, "$MSG_ACTIVE_YOUR_ACCOUNT",
             "$MSG_CLICK_COPY $MSG_ACTIVE_YOUR_ACCOUNT $user_id :\n " . $link);
 
@@ -215,17 +215,17 @@ if (!isset($OJ_REG_NEED_CONFIRM) || !$OJ_REG_NEED_CONFIRM) {
     $result = pdo_query($sql, $user_id);
     $rows_cnt = count($result);
     if ($rows_cnt == 1) {
-        $_SESSION[$OJ_NAME . '_' . 'user_id'] = $user_id;
-        $_SESSION[$OJ_NAME . '_' . 'nick'] = $nick;
+        $_SESSION[$skpre . '_' . 'user_id'] = $user_id;
+        $_SESSION[$skpre . '_' . 'nick'] = $nick;
         $sql = "SELECT `rightstr` FROM `privilege` WHERE `user_id`=?";
         //echo $sql."<br />";
-        $result = pdo_query($sql, $_SESSION[$OJ_NAME . '_' . 'user_id']);
+        $result = pdo_query($sql, $_SESSION[$skpre . '_' . 'user_id']);
         foreach ($result as $row) {
-            $_SESSION[$OJ_NAME . '_' . $row['rightstr']] = true;
-            //echo $_SESSION[$OJ_NAME.'_'.$row['rightstr']]."<br />";
+            $_SESSION[$skpre . '_' . $row['rightstr']] = true;
+            //echo $_SESSION[$skpre.'_'.$row['rightstr']]."<br />";
         }
-        $_SESSION[$OJ_NAME . '_' . 'ac'] = array();
-        $_SESSION[$OJ_NAME . '_' . 'sub'] = array();
+        $_SESSION[$skpre . '_' . 'ac'] = array();
+        $_SESSION[$skpre . '_' . 'sub'] = array();
         if ($OJ_SaaS_ENABLE && $domain == $DOMAIN) header("location:modifypage.php#MyOJ");
          else header("location:index.php");
     }

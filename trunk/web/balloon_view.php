@@ -16,7 +16,7 @@ if (!isset($_GET['id'])) {
 }
 
 // 检查用户是否有查看权限，如果没有则显示权限错误并退出
-if (!isset($_SESSION[$OJ_NAME . '_' . 'balloon'])) {
+if (!isset($_SESSION[$skpre . '_' . 'balloon'])) {
 
     $view_errors = "Not privileged!\n";
     require("template/" . $OJ_TEMPLATE . "/error.php");

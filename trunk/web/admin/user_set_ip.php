@@ -26,7 +26,7 @@ if(isset($_POST['do'])){
 	}
 
 	$sql = "insert into loginlog (user_id,password,ip,time) value(?,?,?,now())";
-	$result = pdo_query($sql,$user_id,"set ip by ".$_SESSION[$OJ_NAME."_user_id"],$ip);
+	$result = pdo_query($sql,$user_id,"set ip by ".$_SESSION[$skpre."_user_id"],$ip);
 	echo "<center><h4 class='text-danger'>User ".htmlentities($_POST['user_id'], ENT_QUOTES, 'UTF-8')."'s Login IP Changed!</h4></center>";
 }
 ?>
