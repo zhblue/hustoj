@@ -427,7 +427,7 @@ if(basename($_SERVER['PHP_SELF'])!=="cron.php"){
 
 		$tutor_ctx = '';
 		if ($tutor_problem) {
-			$tutor_ctx .= "【当前题目】\n" . ai_tutor_truncate(get_problem_text($tutor_pid), 6000) . "\n\n";
+			$tutor_ctx .= "【当前题目】\n" . ai_tutor_truncate(get_problem_text($tutor_pid), 3000) . "\n\n";
 			if ($attach) {
 				$tutor_sub = ai_tutor_submission_context($tutor_user, $tutor_pid);
 				if ($tutor_sub !== '') {

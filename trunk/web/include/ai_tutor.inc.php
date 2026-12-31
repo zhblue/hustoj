@@ -98,9 +98,9 @@ if (!function_exists('ai_tutor_submission_context')) {
         $label = isset($labels[$result]) ? $labels[$result] : ('Result ' . $result);
 
         $out = "提交编号：#{$sid}\n判题结果：{$result}（{$label}）\n语言编号：{$lang_id}\n";
-        $out .= "源代码：\n" . ai_tutor_truncate($code, 4000) . "\n";
+        $out .= "源代码：\n" . ai_tutor_truncate($code, 1800) . "\n";
         if (trim($err) !== '') {
-            $out .= "报错/评测信息：\n" . ai_tutor_truncate($err, 1500) . "\n";
+            $out .= "报错/评测信息：\n" . ai_tutor_truncate($err, 600) . "\n";
         }
         return $out;
     }
@@ -108,7 +108,7 @@ if (!function_exists('ai_tutor_submission_context')) {
 
 if (!function_exists('ai_tutor_sanitize_history')) {
     // 清洗前端提交的多轮对话历史：只保留 user/assistant 角色，限制条数、单条与总长度。
-    function ai_tutor_sanitize_history($raw, $max_items = 8, $max_chars = 1200, $max_total = 6000) {
+    function ai_tutor_sanitize_history($raw, $max_items = 4, $max_chars = 600, $max_total = 2000) {
         if (!is_array($raw)) {
             $raw = is_string($raw) ? json_decode($raw, true) : array();
         }
