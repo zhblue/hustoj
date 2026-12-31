@@ -268,3 +268,16 @@ if(isset($_SESSION[$skpre."_user_id"])){
 }else{
 	 $coin=0;	
 }
+
+// AI 助教权限（privilege.rightstr = 'ai_tutor'）：
+// 1) 总开关 $OJ_AI_TUTOR 关闭时，拥有该权限的用户仍可使用 AI 助教与相关入口；
+// 2) 拥有该权限的用户使用 AI 功能不扣除积分（aiapi/cron.php 中跳过扣费）。
+$OJ_AI_TUTOR_PRIVILEGED = false;
+if (isset($_SESSION[$skpre . '_user_id'])) {
+	require_once(dirname(__FILE__) . '/ai_tutor.inc.php');
+	$OJ_AI_TUTOR_PRIVILEGED = ai_tutor_user_has_privilege($_SESSION[$skpre . '_user_id']);
+	if ($OJ_AI_TUTOR_PRIVILEGED && isset($OJ_AI_TUTOR) && !$OJ_AI_TUTOR) {
+		// 对拥有权限的用户等效开启 AI 助教（模板入口、ai_tutor.php、aiapi/common.php 均读取 $OJ_AI_TUTOR）
+		$OJ_AI_TUTOR = true;
+	}
+}

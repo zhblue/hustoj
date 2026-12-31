@@ -11,6 +11,7 @@ set_time_limit(0);
 require_once("../include/db_info.inc.php");
 require_once("../include/my_func.inc.php");
 require_once("../include/problem_solution.inc.php");
+require_once("../include/ai_tutor.inc.php");
 // 设置请求的URL
 require_once(dirname(dirname(__FILE__))."/".$OJ_AI_API_URL);
 
@@ -96,8 +97,10 @@ do {
 
         echo "[CRON] 开始处理任务 #{$task['id']} ...\n";
 
-        // AI助教关闭时，直接结束队列中残留的助教任务（不调用 AI、不扣积分）
-        if ($task['task_type'] === 'ai_tutor.php' && isset($OJ_AI_TUTOR) && !$OJ_AI_TUTOR) {
+        // AI助教关闭时，直接结束队列中残留的助教任务（不调用 AI、不扣积分）；
+        // 拥有 ai_tutor 权限的用户不受总开关限制，任务继续处理。
+        if ($task['task_type'] === 'ai_tutor.php' && isset($OJ_AI_TUTOR) && !$OJ_AI_TUTOR
+            && !ai_tutor_user_has_privilege($task['user_id'])) {
             pdo_query("UPDATE openai_task_queue SET status=3, error_message=? WHERE id=? AND status=1", 'AI 助教暂未开放', $task['id']);
             echo "[CRON] AI助教已关闭，跳过任务 #{$task['id']}。\n";
             continue;
@@ -187,7 +190,8 @@ do {
                 $answer .= "<a href='https://github.com/zhblue/hustoj/' target=_blank>如果你觉得这个系统对你有帮助，请到Github来给我们加个Star⭐吧</a>";
                 $sql = "INSERT INTO solution_ai_answer (solution_id, answer) VALUES (?, ?)";
                 pdo_query($sql, $task['solution_id'], $answer);
-                if($task['task_type']=="reinfo.php") pdo_query("update users set coin_spent=coin_spent+? where user_id=?",$OJ_AI_API_PRICE??1, $task['user_id'] );
+                // 拥有 ai_tutor 权限的用户使用 AI 功能不扣除积分
+                if($task['task_type']=="reinfo.php" && !ai_tutor_user_has_privilege($task['user_id'])) pdo_query("update users set coin_spent=coin_spent+? where user_id=?",$OJ_AI_API_PRICE??1, $task['user_id'] );
             } else {
                 echo "[CRON] 警告: solution_id={$task['solution_id']} 但响应中无 choices[0].message.content\n";
             }
@@ -196,10 +200,12 @@ do {
         if ($task['task_type'] === 'ai_tutor.php') {
             if (isset($data['choices'][0]['message']['content']) && trim((string)$data['choices'][0]['message']['content']) !== '') {
                 $tutor_price = isset($OJ_AI_API_PRICE) ? intval($OJ_AI_API_PRICE) : 1;
-                if ($tutor_price > 0) {
+                if (ai_tutor_user_has_privilege($task['user_id'])) {
+                    echo "[CRON] AI助教任务 #{$task['id']} 用户拥有 ai_tutor 权限，不扣积分。\n";
+                } elseif ($tutor_price > 0) {
                     pdo_query("UPDATE users SET coin_spent=coin_spent+? WHERE user_id=?", $tutor_price, $task['user_id']);
+                    echo "[CRON] AI助教任务 #{$task['id']} 已扣 {$tutor_price} 积分。\n";
                 }
-                echo "[CRON] AI助教任务 #{$task['id']} 已扣 {$tutor_price} 积分。\n";
             } else {
                 echo "[CRON] 警告: AI助教任务 #{$task['id']} 响应中无 choices[0].message.content，不扣积分\n";
             }

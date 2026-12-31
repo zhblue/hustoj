@@ -198,7 +198,7 @@ if (file_exists(__DIR__ . "/../$OJ_TEMPLATE/header.php")) {
         <div class="ai-tutor-status" id="ai-tutor-status"></div>
         <p class="ai-tutor-note">
             提示：AI 回答仅供学习参考，请先独立思考、不要直接照抄。
-            <?php if ($tutor_price > 0): ?>每次提问消耗 <?php echo intval($tutor_price); ?> 积分（当前余额 <?php echo intval($tutor_coin); ?>）。<?php endif; ?>
+            <?php if (!empty($view_tutor_privileged)): ?>你拥有 AI 助教权限，提问不消耗积分。<?php elseif ($tutor_price > 0): ?>每次提问消耗 <?php echo intval($tutor_price); ?> 积分（当前余额 <?php echo intval($tutor_coin); ?>）。<?php endif; ?>
         </p>
     </div>
 </div>

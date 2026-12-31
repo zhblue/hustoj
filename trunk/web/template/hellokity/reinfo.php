@@ -76,11 +76,11 @@ window.OJ_ERROR_EXPLAIN = {
   sid: <?php echo intval($id); ?>,
   isAC: <?php echo $isAC ? 'true' : 'false'; ?>,
   coin: <?php echo isset($coin) ? intval($coin) : 0; ?>,
-  showAiButton: <?php echo (!$isAC && isset($OJ_AI_API_URL) && !empty($OJ_AI_API_URL) && isset($coin) && $coin > 0) ? 'true' : 'false'; ?>,
+  showAiButton: <?php echo (!$isAC && isset($OJ_AI_API_URL) && !empty($OJ_AI_API_URL) && ((isset($coin) && $coin > 0) || !empty($OJ_AI_TUTOR_PRIVILEGED))) ? 'true' : 'false'; ?>,
   aiEnabled: <?php echo (!$isAC && isset($OJ_AI_API_URL) && !empty($OJ_AI_API_URL)) ? 'true' : 'false'; ?>,
   autoCallExplain: true,
   mathjax: true,
-  msgAiButton: <?php echo json_encode((isset($MSG_PAY) ? $MSG_PAY : '') . (isset($OJ_AI_API_PRICE) ? $OJ_AI_API_PRICE : '') . "💰" . (isset($MSG_COIN) ? $MSG_COIN : '') . (isset($MSG_USE) ? $MSG_USE : '') . (isset($MSG_AI_HELP) ? $MSG_AI_HELP : ''), JSON_UNESCAPED_UNICODE); ?>
+  msgAiButton: <?php echo json_encode(!empty($OJ_AI_TUTOR_PRIVILEGED) ? ((isset($MSG_USE) ? $MSG_USE : '') . (isset($MSG_AI_HELP) ? $MSG_AI_HELP : '')) : ((isset($MSG_PAY) ? $MSG_PAY : '') . (isset($OJ_AI_API_PRICE) ? $OJ_AI_API_PRICE : '') . "💰" . (isset($MSG_COIN) ? $MSG_COIN : '') . (isset($MSG_USE) ? $MSG_USE : '') . (isset($MSG_AI_HELP) ? $MSG_AI_HELP : '')), JSON_UNESCAPED_UNICODE); ?>
 };
 </script>
 <script src="<?php echo $OJ_CDN_URL.$path_fix?>include/error-ai-explain.js"></script>

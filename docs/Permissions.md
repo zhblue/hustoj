@@ -24,6 +24,7 @@ HUSTOJ 的权限不写在配置文件里，而是保存在数据库 `privilege` 
 | `problem_start` | 配合 `valuestr` 指定 HTTP 判题账号可领取的起始题号 | HTTP 判题领取范围 |
 | `problem_end` | 配合 `valuestr` 指定 HTTP 判题账号可领取的结束题号 | HTTP 判题领取范围 |
 | `service_port` | 允许调用 `service.php` 自测接口 | [NOI Linux 模拟器](/NoiLinux) 自测 |
+| `ai_tutor` | AI 助教特权：`$OJ_AI_TUTOR` 关闭时仍可使用 AI 助教；使用 AI 功能不扣除积分 | 题目页/顶部导航的 AI 助教入口、`ai_tutor.php`、`reinfo.php` 的 AI 答疑 |
 | `teacher` | 教师身份（如 `xiaoke.php` 等页面使用） | 非后台菜单项，可由 SQL 手工授予 |
 
 ### 特殊权限

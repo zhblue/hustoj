@@ -495,6 +495,7 @@ KEY idx_solution_in_date(in_date)
 | `vip` | 会员（自动获得所有 `[VIP]` 比赛准入） |
 | `problem_start` / `problem_end` | 判题题号范围（valuestr 为数字） |
 | `service_port` | 服务端口 |
+| `ai_tutor` | AI 助教特权（总开关关闭时仍可用 AI 助教，且使用 AI 功能不扣积分） |
 | `m<cid>` | 比赛 `<cid>` 的管理权 |
 | `c<cid>` | 比赛 `<cid>` 的参赛权（私有赛） |
 | `p<pid>` | 题目 `<pid>` 的编辑权 |

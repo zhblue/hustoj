@@ -153,7 +153,7 @@
 |---|---|---|
 | `$OJ_AI_API_URL` | `"aiapi/demo.php"` | AI 适配器文件，如 `aiapi/qwen.php`、`aiapi/deepseek.php` 等 |
 | `$OJ_AI_API_PRICE` | `1` | 每次运行错误 AI 答疑消耗的积分 |
-| `$OJ_AI_TUTOR` | `true` | AI 助教总开关；设为 `false` 隐藏入口并拒绝 AI 助教请求 |
+| `$OJ_AI_TUTOR` | `true` | AI 助教总开关；设为 `false` 隐藏入口并拒绝 AI 助教请求（拥有 `ai_tutor` 权限的用户不受此开关限制且使用 AI 功能不扣积分） |
 | `$OJ_AI_HTML` | `false` | 自定义 AI 外链 HTML；`false` 时关闭 |
 | `$OJ_AINO` | `false` | AI 防作弊提示 |
 
