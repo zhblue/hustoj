@@ -1,5 +1,6 @@
 <?php
 // 用户编写/编辑题解（仅管理员开放且已通过该题的用户可用；提交后需审核）
+require_once('include/db_info.inc.php');
 require_once('include/init.php');
 require_once('include/problem_solution.inc.php');
 

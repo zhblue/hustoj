@@ -2,6 +2,7 @@
 // 题目推荐页（控制器）
 // 以 syzoj 模板的 skeleton.php 结构为基准：本文件负责收集数据并设置视图变量，
 // 再由 template/<模板>/recommend.php 渲染页面（header + 内容 + footer）。
+require_once('include/db_info.inc.php');
 require_once('include/init.php');   // 初始化：配置、数据库、会话、语言、$OJ_TEMPLATE、$OJ_CDN_URL 等
 
 // 必须登录

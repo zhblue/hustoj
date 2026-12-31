@@ -2,6 +2,7 @@
 // AI助教页（控制器）
 // 复用 aiapi 的异步任务队列框架：页面把问题提交给 aiapi/<provider>.php（写入 openai_task_queue），
 // 前端再轮询 aiapi/ajax.php 获取回答。支持携带当前题目与学生本人最近一次提交作为上下文。
+require_once('include/db_info.inc.php');
 require_once('include/init.php');
 
 // ?spa 模式：供题目页悬浮窗 iframe 内嵌，不输出模板页头/页脚

@@ -1,5 +1,6 @@
 <?php
 // 题目题解：列表与详情（前台）
+require_once('include/db_info.inc.php');
 require_once('include/init.php');
 require_once('include/problem_solution.inc.php');
 

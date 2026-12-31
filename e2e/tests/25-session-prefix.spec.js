@@ -63,6 +63,18 @@ test.describe('session key prefix', () => {
       const userSess = await sessionFileOf(user);
       expect(userSess).toContain(`${prefix}_user_id|s:8:"testuser";`);
       expect(userSess).not.toContain(`${OJ_NAME}_user_id`);
+
+      // Pages that require include/init.php directly must resolve the same $OJ_NAME/session prefix
+      res = await user.get('/ai_tutor.php?spa&pid=1000');
+      body = await res.text();
+      assertNoPhpError(body, 'ai_tutor with spaced OJ_NAME');
+      expect(body).not.toContain('请先登录后使用 AI 助教');
+      expect(body).toContain('id="ai-tutor-input"');
+
+      res = await user.get('/problem_solution.php?pid=1000');
+      body = await res.text();
+      assertNoPhpError(body, 'problem_solution with spaced OJ_NAME');
+      expect(body).toContain(OJ_NAME);
       await user.dispose();
 
       // admin login + permission-gated admin page

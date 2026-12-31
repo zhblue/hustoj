@@ -1,4 +1,7 @@
 <?php
+// 确保站点配置已加载（db_info.inc.php 末尾会加载 global.php），
+// 这样直接 require init.php 的页面也能沿用自定义的 $OJ_NAME 等配置，再计算会话前缀
+require_once(dirname(__FILE__) . "/db_info.inc.php");
 if (!isset($OJ_NAME) || $OJ_NAME === null) $OJ_NAME = 'HUSTOJ';
 $OJ_NAME=(string)$OJ_NAME;
 // 启用 XSS 保护，仅对同源资源启用
