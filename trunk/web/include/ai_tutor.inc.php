@@ -157,6 +157,138 @@ if (!function_exists('ai_tutor_user_has_privilege')) {
     }
 }
 
+if (!function_exists('ai_tutor_response_answer')) {
+    // 从 openai_task_queue.response_body 中提取可展示的回答文本（兼容 OpenAI 格式与纯文本）。
+    function ai_tutor_response_answer($response_body) {
+        $response_body = (string)$response_body;
+        if (trim($response_body) === '') return '';
+        $decoded = json_decode($response_body);
+        if (is_object($decoded) && isset($decoded->choices[0]->message->content)) {
+            $answer = (string)$decoded->choices[0]->message->content;
+        } else {
+            $answer = $response_body;
+        }
+        return trim($answer) === '' ? '' : $answer;
+    }
+}
+
+if (!function_exists('ai_tutor_issue_ask_token')) {
+    // 生成一次性提问令牌并存入当前会话（支持多标签页，最多保留 16 个待用令牌）。
+    // AI 助教提交、尤其是缓存答案复用必须携带有效令牌，防止直接脚本刷接口套取他人答案。
+    function ai_tutor_issue_ask_token() {
+        global $skpre;
+        $token = function_exists('random_bytes')
+            ? bin2hex(random_bytes(16))
+            : md5(uniqid((string)mt_rand(), true));
+        $key = $skpre . '_ai_tutor_tokens';
+        if (!isset($_SESSION[$key]) || !is_array($_SESSION[$key])) {
+            $_SESSION[$key] = array();
+        }
+        $_SESSION[$key][] = $token;
+        if (count($_SESSION[$key]) > 16) {
+            $_SESSION[$key] = array_slice($_SESSION[$key], -16);
+        }
+        return $token;
+    }
+}
+
+if (!function_exists('ai_tutor_consume_ask_token')) {
+    // 校验并作废一次性提问令牌：无论匹配到哪一个都立即从会话中移除。
+    function ai_tutor_consume_ask_token($token) {
+        global $skpre;
+        $token = (string)$token;
+        if ($token === '') return false;
+        $key = $skpre . '_ai_tutor_tokens';
+        if (!isset($_SESSION[$key]) || !is_array($_SESSION[$key])) return false;
+        $found = false;
+        $rest = array();
+        foreach ($_SESSION[$key] as $t) {
+            if (!$found && is_string($t) && (function_exists('hash_equals') ? hash_equals($t, $token) : $t === $token)) {
+                $found = true;
+                continue;
+            }
+            $rest[] = $t;
+        }
+        if ($found) {
+            $_SESSION[$key] = array_values($rest);
+        }
+        return $found;
+    }
+}
+
+if (!function_exists('ai_tutor_find_cached_answer')) {
+    // 在 openai_task_queue 中查找已完成的、问题完全相同的 AI 助教任务，直接复用其答案。
+    // 匹配规则：任务类型 ai_tutor.php、status=2、同一题目（problem_id）；
+    // 排除 system 提示词后，历史消息与当前 user prompt（包含题目/提交上下文与学生问题）
+    // 必须逐条完全一致，避免把不同题目或不同代码上下文下的回答错误套用。
+    // 返回 array('id'=>任务id, 'answer'=>回答文本) 或 null。
+    function ai_tutor_find_cached_answer($pid, $prompt_user, $history = array()) {
+        $pid = intval($pid);
+        $prompt_user = (string)$prompt_user;
+        if ($prompt_user === '') return null;
+
+        $expected = array();
+        if (is_array($history)) {
+            foreach ($history as $m) {
+                if (!is_array($m)) continue;
+                $role = isset($m['role']) ? (string)$m['role'] : '';
+                $content = isset($m['content']) ? (string)$m['content'] : '';
+                if ($role === '' || $content === '') continue;
+                $expected[] = array('role' => $role, 'content' => $content);
+            }
+        }
+        $expected[] = array('role' => 'user', 'content' => $prompt_user);
+
+        // 先用最终 user prompt 的 JSON 编码片段做 SQL 预筛选（同一编码参数与入队时一致）
+        $encoded = json_encode($prompt_user);
+        if ($encoded === false || strlen($encoded) < 3) return null;
+        $needle = substr($encoded, 1, -1);
+        $needle = str_replace(array('\\', '%', '_'), array('\\\\', '\\%', '\\_'), $needle);
+        $like = '%' . $needle . '%';
+
+        $rows = pdo_query(
+            "SELECT id, request_body, response_body
+             FROM openai_task_queue
+             WHERE task_type='ai_tutor.php' AND status=2 AND problem_id=?
+               AND response_body IS NOT NULL AND response_body<>''
+               AND request_body LIKE ?
+             ORDER BY id DESC LIMIT 200",
+            $pid, $like
+        );
+        if (empty($rows) || !is_array($rows)) return null;
+
+        foreach ($rows as $row) {
+            $req = json_decode((string)$row['request_body'], true);
+            if (!is_array($req) || empty($req['messages']) || !is_array($req['messages'])) continue;
+
+            $msgs = array();
+            foreach ($req['messages'] as $m) {
+                if (!is_array($m)) { $msgs = array(); break; }
+                $role = isset($m['role']) ? (string)$m['role'] : '';
+                if ($role === 'system') continue;
+                $content = isset($m['content']) ? (string)$m['content'] : '';
+                $msgs[] = array('role' => $role, 'content' => $content);
+            }
+            if (count($msgs) !== count($expected)) continue;
+
+            $same = true;
+            for ($i = 0, $n = count($expected); $i < $n; $i++) {
+                if ($msgs[$i]['role'] !== $expected[$i]['role']
+                    || $msgs[$i]['content'] !== $expected[$i]['content']) {
+                    $same = false;
+                    break;
+                }
+            }
+            if (!$same) continue;
+
+            $answer = ai_tutor_response_answer($row['response_body']);
+            if ($answer === '') continue;
+            return array('id' => intval($row['id']), 'answer' => $answer);
+        }
+        return null;
+    }
+}
+
 if (!function_exists('ai_tutor_user_balance')) {
     // 返回用户当前可用积分（coin_earned + coin_bonus - coin_spent）。
     function ai_tutor_user_balance($user_id) {

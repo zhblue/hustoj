@@ -52,7 +52,7 @@ static $OJ_AI_API_PRICE = 1;   // 每次运行错误 AI 答疑扣减的积分
 | `reinfo.php`（运行错误） | 解析 RE 原因，按钮显示需支付 `$OJ_AI_API_PRICE` 积分；任务完成后在 `aiapi/cron.php` 中扣减 `users.coin_spent` |
 | `ceinfo.php`（编译错误） | 解析编译错误；同样受考试模式限制 |
 | `problem.php` | 题目页解题思路/提示类问答 |
-| `ai_tutor.php`（AI 助教） | 多轮对话式答疑：题目页的“AI助教”按钮会在当前页面内打开可拖动的悬浮窗（`ai_tutor.php?spa&pid=<题目id>`，标题栏可拖动，右下角可拖动调整大小（双击恢复默认尺寸），支持最小化/关闭，位置与尺寸保存在浏览器本地，方便一边看题面一边提问）；顶部导航进入独立页面；可携带当前题目与学生本人最近一次提交；提问前校验积分，成功后按 `$OJ_AI_API_PRICE` 扣减 `coin_spent`（拥有 `ai_tutor` 权限的用户不校验余额、不扣积分，界面提示不消耗积分）；支持 `?pid=<题目id>` 关联题目，无 pid 时为通用编程答疑；`?spa` 为悬浮窗 iframe 内嵌模式（不加载模板页头页脚） |
+| `ai_tutor.php`（AI 助教） | 多轮对话式答疑：题目页的“AI助教”按钮会在当前页面内打开可拖动的悬浮窗（`ai_tutor.php?spa&pid=<题目id>`，标题栏可拖动，右下角可拖动调整大小（双击恢复默认尺寸），支持最小化/关闭，位置与尺寸保存在浏览器本地，方便一边看题面一边提问）；顶部导航进入独立页面；可携带当前题目与学生本人最近一次提交；提问前校验积分，成功后按 `$OJ_AI_API_PRICE` 扣减 `coin_spent`（拥有 `ai_tutor` 权限的用户不校验余额、不扣积分，界面提示不消耗积分）；支持 `?pid=<题目id>` 关联题目，无 pid 时为通用编程答疑；若 `openai_task_queue` 中已有同一题目与上下文、问题完全相同的已完成助教任务，则直接复用其答案返回前端，不插入新任务、不调用 AI、不扣积分（提交需携带页面发放的一次性 `ask_token`，校验后立即作废并在响应头 `X-AI-Tutor-Token` 下发新令牌，防止脚本直接刷接口套取他人答案）；`?spa` 为悬浮窗 iframe 内嵌模式（不加载模板页头页脚） |
 | `submitpage.php` | 代码生成/补全辅助 |
 | `recommend.php` | 题目推荐；通过 `recommend_ai_history_text()` 读取用户历史 AI 答疑摘要（仅 `reinfo.php` / `ceinfo.php` 完成任务，去重、截断后拼入 prompt） |
 | `admin/problem_list.php` | 题目分类标签生成（需要 `tag_adder` 或相关权限，结果写回 `problem.source`） |

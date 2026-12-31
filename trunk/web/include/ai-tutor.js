@@ -254,20 +254,36 @@
     fd.append('history', JSON.stringify(historyForApi));
     fd.append('pid', String(cfg.pid || 0));
     fd.append('attach_submission', (attachEl && attachEl.checked) ? '1' : '0');
+    fd.append('ask_token', cfg.askToken || '');
 
     fetch(cfg.apiUrl || 'aiapi/demo.php', {
       method: 'POST',
       body: fd,
       credentials: 'same-origin'
-    }).then(function (r) { return r.text(); }).then(function (text) {
+    }).then(function (r) {
+      // 一次性令牌：每次提交后服务端都会在响应头下发新的令牌供下一轮使用
+      var nextToken = r.headers.get('X-AI-Tutor-Token');
+      if (nextToken) cfg.askToken = nextToken;
+      return r.text();
+    }).then(function (text) {
       var t = (text || '').trim();
       if (/^\d+$/.test(t) && parseInt(t, 10) > 0) {
         poll(parseInt(t, 10), question);
-      } else {
-        removeLastUserBubble();
-        input.value = question;
-        failTurn(t || strings.failed || '请求失败，请稍后重试。');
+        return;
       }
+      // 队列中已有其他用户问过完全相同的问题：后端直接返回已有答案（JSON），无需轮询
+      if (t.charAt(0) === '{') {
+        var hit = null;
+        try { hit = JSON.parse(t); } catch (e) { hit = null; }
+        if (hit && hit.cached === true && typeof hit.answer === 'string' && hit.answer.trim() !== '') {
+          if (hit.token) cfg.askToken = hit.token;
+          successTurn(question, hit.answer);
+          return;
+        }
+      }
+      removeLastUserBubble();
+      input.value = question;
+      failTurn(t || strings.failed || '请求失败，请稍后重试。');
     }).catch(function () {
       removeLastUserBubble();
       input.value = question;

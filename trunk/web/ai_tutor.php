@@ -32,6 +32,9 @@ if (isset($OJ_ON_SITE_CONTEST_ID) && intval($OJ_ON_SITE_CONTEST_ID) > 0
 
 require_once('include/ai_tutor.inc.php');
 
+// 页面加载时发放一次性提问令牌：每次提交后即作废，防止脚本直接刷接口套取别人的已有答案。
+$view_ask_token = ai_tutor_issue_ask_token();
+
 $user_id = $_SESSION[$skpre . '_user_id'];
 
 $view_title = isset($MSG_AI_TUTOR) ? $MSG_AI_TUTOR : 'AI助教';
@@ -70,6 +73,7 @@ $view_can_ask = $view_ai_enabled && ($view_price <= 0 || $view_coin >= $view_pri
 
 $view_config = array(
     'apiUrl' => $view_ai_enabled ? $OJ_AI_API_URL : '',
+    'askToken' => $view_ask_token,
     'ajaxUrl' => 'aiapi/ajax.php',
     'pid' => $pid,
     'hasSubmission' => $view_has_submission,

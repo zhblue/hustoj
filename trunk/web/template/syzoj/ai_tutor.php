@@ -219,7 +219,7 @@ window.OJ_AI_TUTOR = <?php echo $tutor_cfg_json; ?>;
 window.OJ_AI_TUTOR.mathjax = true;
 <?php endif; ?>
 </script>
-<script src="<?php echo $OJ_CDN_URL . $path_fix; ?>include/ai-tutor.js"></script>
+<script src="<?php echo $OJ_CDN_URL . $path_fix; ?>include/ai-tutor.js?v=<?php echo intval(@filemtime(dirname(dirname(__DIR__)) . '/include/ai-tutor.js')); ?>"></script>
 <?php
 if ($tutor_spa) {
     echo "</body></html>";
