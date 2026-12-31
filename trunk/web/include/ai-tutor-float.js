@@ -21,7 +21,9 @@
     titleEl: null,
     pid: null,
     minimized: false,
-    dragging: false
+    dragging: false,
+    resizing: false,
+    size: null
   };
 
   function viewportW() {
@@ -43,6 +45,7 @@
       '.oj-ai-float.open{display:flex;}' +
       '.oj-ai-float.minimized{height:auto!important;}' +
       '.oj-ai-float.minimized .oj-ai-float-body{display:none;}' +
+      '.oj-ai-float.minimized .oj-ai-float-resize{display:none;}' +
       '.oj-ai-float-head{display:flex;align-items:center;justify-content:space-between;gap:8px;' +
       'padding:8px 10px 8px 14px;background:#2563eb;color:#fff;cursor:move;' +
       'user-select:none;-webkit-user-select:none;touch-action:none;flex:0 0 auto;}' +
@@ -55,8 +58,12 @@
       '.oj-ai-float-actions button:hover{background:rgba(255,255,255,.32);}' +
       '.oj-ai-float-body{flex:1 1 auto;min-height:0;background:#fff;position:relative;}' +
       '.oj-ai-float-frame{display:block;width:100%;height:100%;border:0;background:#fff;}' +
-      '.oj-ai-float.dragging .oj-ai-float-frame{pointer-events:none;}' +
+      '.oj-ai-float-resize{position:absolute;right:0;bottom:0;width:18px;height:18px;z-index:2;cursor:nwse-resize;' +
+      'touch-action:none;background:linear-gradient(135deg,transparent 0 55%,rgba(100,116,139,.65) 55% 62%,' +
+      'transparent 62% 72%,rgba(100,116,139,.65) 72% 79%,transparent 79%);}' +
+      '.oj-ai-float.dragging .oj-ai-float-frame,.oj-ai-float.resizing .oj-ai-float-frame{pointer-events:none;}' +
       'body.oj-ai-float-dragging{user-select:none!important;-webkit-user-select:none!important;cursor:move!important;}' +
+      'body.oj-ai-float-resizing{user-select:none!important;-webkit-user-select:none!important;cursor:nwse-resize!important;}' +
       '@media (max-width:640px){.oj-ai-float{max-width:calc(100vw - 12px);max-height:calc(100vh - 12px);}}';
     var style = document.createElement('style');
     style.id = STYLE_ID;
@@ -88,6 +95,18 @@
     return { w: Math.max(220, w), h: Math.max(240, h) };
   }
 
+  function clampSize(w, h, left, top) {
+    var vw = viewportW();
+    var vh = viewportH();
+    var minW = Math.min(300, vw - 12);
+    var minH = Math.min(240, vh - 12);
+    var maxW = Math.max(minW, vw - Math.max(0, left) - 4);
+    var maxH = Math.max(minH, vh - Math.max(0, top) - 4);
+    w = Math.min(Math.max(w, minW), maxW);
+    h = Math.min(Math.max(h, minH), maxH);
+    return { w: Math.round(w), h: Math.round(h) };
+  }
+
   function defaultPos(w, h) {
     var vw = viewportW();
     var vh = viewportH();
@@ -111,10 +130,16 @@
     if (!state.el) return;
     try {
       var r = state.el.getBoundingClientRect();
-      localStorage.setItem(POS_KEY, JSON.stringify({
+      var data = {
         left: Math.round(r.left),
         top: Math.round(r.top)
-      }));
+      };
+      var size = state.minimized ? state.size : { w: Math.round(r.width), h: Math.round(r.height) };
+      if (size && size.w > 0 && size.h > 0) {
+        data.w = size.w;
+        data.h = size.h;
+      }
+      localStorage.setItem(POS_KEY, JSON.stringify(data));
     } catch (e) { /* ignore */ }
   }
 
@@ -140,8 +165,9 @@
       btn.setAttribute('aria-label', label);
     }
     if (!state.minimized) {
-      var size = calcSize();
       var r = state.el.getBoundingClientRect();
+      var want = state.size || calcSize();
+      var size = clampSize(want.w, want.h, r.left, r.top);
       place(state.el, size.w, size.h, { left: r.left, top: r.top });
     }
   }
@@ -212,6 +238,87 @@
     });
   }
 
+  function bindResize(el, handle) {
+    var startX = 0;
+    var startY = 0;
+    var startW = 0;
+    var startH = 0;
+    var startLeft = 0;
+    var startTop = 0;
+
+    function pointOf(ev) {
+      if (ev.touches && ev.touches.length) return ev.touches[0];
+      return ev;
+    }
+
+    function onMove(ev) {
+      if (!state.resizing) return;
+      var p = pointOf(ev);
+      var size = clampSize(
+        startW + (p.clientX - startX),
+        startH + (p.clientY - startY),
+        startLeft,
+        startTop
+      );
+      el.style.width = size.w + 'px';
+      el.style.height = size.h + 'px';
+      state.size = { w: size.w, h: size.h };
+      if (ev.cancelable) ev.preventDefault();
+    }
+
+    function onUp() {
+      if (!state.resizing) return;
+      state.resizing = false;
+      el.classList.remove('resizing');
+      document.body.classList.remove('oj-ai-float-resizing');
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+      document.removeEventListener('touchmove', onMove);
+      document.removeEventListener('touchend', onUp);
+      document.removeEventListener('touchcancel', onUp);
+      savePos();
+    }
+
+    function onDown(ev) {
+      if (ev.type === 'mousedown' && typeof ev.button === 'number' && ev.button !== 0) return;
+      var p = pointOf(ev);
+      var rect = el.getBoundingClientRect();
+      startX = p.clientX;
+      startY = p.clientY;
+      startW = rect.width;
+      startH = rect.height;
+      startLeft = rect.left;
+      startTop = rect.top;
+      state.resizing = true;
+      state.size = { w: Math.round(rect.width), h: Math.round(rect.height) };
+      el.style.left = startLeft + 'px';
+      el.style.top = startTop + 'px';
+      el.style.right = 'auto';
+      el.style.bottom = 'auto';
+      el.classList.add('resizing');
+      document.body.classList.add('oj-ai-float-resizing');
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+      document.addEventListener('touchmove', onMove, { passive: false });
+      document.addEventListener('touchend', onUp);
+      document.addEventListener('touchcancel', onUp);
+      if (ev.cancelable) ev.preventDefault();
+    }
+
+    handle.addEventListener('mousedown', onDown);
+    handle.addEventListener('touchstart', onDown, { passive: false });
+    // 双击拖动手柄恢复默认大小
+    handle.addEventListener('dblclick', function (ev) {
+      ev.stopPropagation();
+      var r = el.getBoundingClientRect();
+      var base = calcSize();
+      var size = clampSize(base.w, base.h, r.left, r.top);
+      state.size = { w: size.w, h: size.h };
+      place(el, size.w, size.h, { left: r.left, top: r.top });
+      savePos();
+    });
+  }
+
   function ensureEl() {
     if (state.el) return state.el;
     injectStyle();
@@ -230,7 +337,8 @@
       '</div>' +
       '<div class="oj-ai-float-body">' +
         '<iframe class="oj-ai-float-frame" title="AI助教" allow="clipboard-write"></iframe>' +
-      '</div>';
+      '</div>' +
+      '<div class="oj-ai-float-resize" title="拖动调整大小" aria-hidden="true"></div>';
     document.body.appendChild(el);
     state.el = el;
     state.frame = el.querySelector('.oj-ai-float-frame');
@@ -243,12 +351,14 @@
       setMinimized(!state.minimized);
     });
     bindDrag(el, el.querySelector('.oj-ai-float-head'));
+    bindResize(el, el.querySelector('.oj-ai-float-resize'));
 
     window.addEventListener('resize', function () {
       if (!state.el || !state.el.classList.contains('open')) return;
-      var size = calcSize();
       var r = state.el.getBoundingClientRect();
       if (!state.minimized) {
+        var want = state.size || calcSize();
+        var size = clampSize(want.w, want.h, r.left, r.top);
         place(state.el, size.w, size.h, { left: r.left, top: r.top });
       } else {
         var p = clampPos(r.left, r.top, r.width, r.height);
@@ -262,8 +372,15 @@
   function open(pid) {
     pid = parseInt(pid, 10) || 0;
     var el = ensureEl();
-    var size = calcSize();
-    var pos = loadPos() || defaultPos(size.w, size.h);
+    var saved = loadPos();
+    var base = calcSize();
+    var want = saved && typeof saved.w === 'number' && typeof saved.h === 'number' && saved.w > 0 && saved.h > 0
+      ? { w: saved.w, h: saved.h }
+      : base;
+    var pos = saved || defaultPos(want.w, want.h);
+    var size = clampSize(want.w, want.h, pos.left, pos.top);
+    var posClamped = clampPos(pos.left, pos.top, size.w, size.h);
+    state.size = { w: size.w, h: size.h };
     state.minimized = false;
     el.classList.remove('minimized');
     var minBtn = el.querySelector('.oj-ai-float-min');
@@ -272,7 +389,7 @@
       minBtn.setAttribute('title', '最小化');
       minBtn.setAttribute('aria-label', '最小化');
     }
-    place(el, size.w, size.h, pos);
+    place(el, size.w, size.h, posClamped);
     el.classList.add('open');
 
     if (state.titleEl) {

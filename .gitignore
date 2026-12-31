@@ -5,3 +5,5 @@ trunk/web/discuss3/*
 trunk/tests/
 
 global.php
+
+trunk/web/admin/msg/
