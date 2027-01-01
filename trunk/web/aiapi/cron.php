@@ -42,18 +42,6 @@ if (!empty($orphan)) {
 }
 
 // ---------------------------------------------------------------------------
-// 自动题解：为已有 AC 提交但还没有题解的题目创建 AI 题解任务（待审核）
-// ---------------------------------------------------------------------------
-if (function_exists('problem_solution_auto_enabled') && problem_solution_auto_enabled()
-    && isset($models) && is_array($models) && count($models) > 0) {
-    $auto_temperature = isset($temperature) ? $temperature : null;
-    $auto_created = problem_solution_auto_generate_pending($models, $auto_temperature, 1);
-    if ($auto_created > 0) {
-        echo "[CRON] 自动题解：本轮新建 {$auto_created} 个任务。\n";
-    }
-}
-
-// ---------------------------------------------------------------------------
 // 主循环
 // ---------------------------------------------------------------------------
 $max_loops = 1000; // 防止意外死循环
@@ -73,16 +61,26 @@ do {
     $tasks = pdo_query($sql);
 
     if (empty($tasks)) {
-        // 队列空闲：找一个“很多人做不出且还没有题解”的题目，让 AI 把题解写出来（待审核）
+        // 队列空闲：必须没有任何其他任务（待处理 status=0 已为空，且在处理的 status=1 也为 0）
+        // 才自动生成题解（待审核）；每轮 cron 最多生成一次。
+        $running_rows = pdo_query("SELECT COUNT(*) AS c FROM openai_task_queue WHERE status=1");
+        $running_count = (!empty($running_rows) && isset($running_rows[0]['c'])) ? intval($running_rows[0]['c']) : 0;
         if (!$idle_solution_tried
+            && $running_count === 0
+            && function_exists('problem_solution_auto_generate_pending')
             && function_exists('problem_solution_auto_generate_idle_pending')
             && problem_solution_auto_enabled()
             && isset($models) && is_array($models) && count($models) > 0) {
             $idle_solution_tried = true;
             $idle_temperature = isset($temperature) ? $temperature : null;
-            $idle_created = problem_solution_auto_generate_idle_pending($models, $idle_temperature, 1);
+            // 优先：为已有 AC 提交但还没有题解的题目生成题解
+            $idle_created = problem_solution_auto_generate_pending($models, $idle_temperature, 1);
+            if ($idle_created <= 0) {
+                // 其次：为“很多人做不出且还没有题解”的题目生成题解
+                $idle_created = problem_solution_auto_generate_idle_pending($models, $idle_temperature, 1);
+            }
             if ($idle_created > 0) {
-                echo "[CRON] 队列空闲，已创建 {$idle_created} 个难题题解任务，继续处理。\n";
+                echo "[CRON] 队列空闲且无其他任务，已创建 {$idle_created} 个自动题解任务，继续处理。\n";
                 $force_next_loop = true;
                 continue;
             }

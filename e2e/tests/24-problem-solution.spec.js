@@ -603,6 +603,49 @@ test.describe('problem solution', () => {
     }
   });
 
+  test('auto AI solution is only generated when no other queue task is pending or running', async () => {
+    exec('DELETE FROM openai_task_queue');
+    const received = [];
+    const server = http.createServer((req, res) => {
+      let body = '';
+      req.on('data', (d) => (body += d));
+      req.on('end', () => {
+        try { received.push(JSON.parse(body)); } catch (e) { received.push({ raw: body }); }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ choices: [{ message: { content: '## 自动题解题解\n\n示例内容。' } }] }));
+      });
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const port = server.address().port;
+    writeStubProvider(port);
+    try {
+      await withGlobal('$OJ_AI_SOLUTION_AUTO = true;\n$OJ_AI_API_URL = "aiapi/_e2e_ai_stub.php";', async () => {
+        // 有一个正在处理中的其他任务（status=1），说明队列并不空闲
+        exec(
+          "INSERT INTO openai_task_queue (user_id,task_type,solution_id,problem_id,request_body,status,create_date,update_date) " +
+          "VALUES ('admin','ai_tutor.php',0,0,'{}',1,NOW(),NOW())"
+        );
+        const busy = await runCronPhp();
+        expect(busy.code, `cron exit ${busy.code}: ${busy.stdout}\n${busy.stderr}`).toBe(0);
+        expect(received.length, 'no AI auto solution request while another task is running').toBe(0);
+        expect(query('SELECT COUNT(*) FROM problem_solution')).toBe('0');
+        expect(query("SELECT COUNT(*) FROM openai_task_queue WHERE task_type='problem_solution.php'")).toBe('0');
+
+        // 其他任务结束后再次运行，队列空闲才会生成自动题解
+        exec('DELETE FROM openai_task_queue');
+        const idle = await runCronPhp();
+        expect(idle.code, `cron exit ${idle.code}: ${idle.stdout}\n${idle.stderr}`).toBe(0);
+        expect(received.length, 'idle cron should generate exactly one auto solution').toBe(1);
+        expect(Number(query('SELECT COUNT(*) FROM problem_solution'))).toBeGreaterThan(0);
+      });
+    } finally {
+      if (fs.existsSync(STUB_PROVIDER)) fs.rmSync(STUB_PROVIDER, { force: true });
+      exec('DELETE FROM openai_task_queue');
+      exec('DELETE FROM problem_solution');
+      await new Promise((r) => server.close(r));
+    }
+  });
+
   test('settings.php exposes OJ_AI_SOLUTION_AUTO switch and saves it', async ({ playwright }) => {
     const cfgFile = path.join(WEB_ROOT, 'include', 'db_info.inc.php');
     const original = fs.readFileSync(cfgFile, 'utf8');
