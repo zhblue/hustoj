@@ -565,7 +565,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'OJ_CONTEST_RANK_FIX_HEADER','OJ_OI_MODE','OJ_OI_1_SOLUTION_ONLY',
         'OJ_CE_PENALTY','OJ_APPENDCODE','OJ_OFFLINE_ZIP_CCF_DIRNAME',
         'OJ_NOIP_HINT','OJ_DL_1ST_WA_ONLY','OJ_RECENT_CONTEST',
-        'OJ_REMOTE_JUDGE','OJ_NICK_IMMUTABLE',
+        'OJ_REMOTE_JUDGE','OJ_NICK_IMMUTABLE','OJ_AI_SOLUTION_AUTO',
     ];
 
     $saved = 0;
@@ -586,7 +586,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'OJ_CONTEST_RANK_FIX_HEADER','OJ_OI_MODE','OJ_OI_1_SOLUTION_ONLY',
         'OJ_CE_PENALTY','OJ_APPENDCODE','OJ_OFFLINE_ZIP_CCF_DIRNAME',
         'OJ_NOIP_HINT','OJ_DL_1ST_WA_ONLY','OJ_RECENT_CONTEST',
-        'OJ_REMOTE_JUDGE','OJ_NICK_IMMUTABLE',
+        'OJ_REMOTE_JUDGE','OJ_NICK_IMMUTABLE','OJ_AI_SOLUTION_AUTO',
     ];
 
     // 如果开启了 SaaS 模式，阻止 SMTP_PASS 被保存（表单不显示，但 POST 可能带值）
@@ -982,6 +982,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ['OJ_CONTEST_TOTAL_100', '比赛按 100 分计分'],
             ['OJ_OLD_FASHIONED', '保留原始版本界面习惯'],
             ['OJ_AINO', '开启 AI 防作弊提示'],
+            ['OJ_AI_SOLUTION_AUTO', '自动为已有 AC 提交但还没有题解的题目生成 AI 题解（待审核，需配置 $OJ_AI_API_URL）'],
             ['OJ_SHOW_DIFF', 'WA 时显示对比说明'],
             ['OJ_SHOW_METAL', '榜单按比例显示奖牌'],
             ['OJ_HIDE_RIGHT_ANSWER', '隐藏选择填空的正确答案'],

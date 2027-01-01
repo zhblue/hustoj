@@ -42,6 +42,18 @@ if (!empty($orphan)) {
 }
 
 // ---------------------------------------------------------------------------
+// 自动题解：为已有 AC 提交但还没有题解的题目创建 AI 题解任务（待审核）
+// ---------------------------------------------------------------------------
+if (function_exists('problem_solution_auto_enabled') && problem_solution_auto_enabled()
+    && isset($models) && is_array($models) && count($models) > 0) {
+    $auto_temperature = isset($temperature) ? $temperature : null;
+    $auto_created = problem_solution_auto_generate_pending($models, $auto_temperature, 1);
+    if ($auto_created > 0) {
+        echo "[CRON] 自动题解：本轮新建 {$auto_created} 个任务。\n";
+    }
+}
+
+// ---------------------------------------------------------------------------
 // 主循环
 // ---------------------------------------------------------------------------
 $max_loops = 1000; // 防止意外死循环
@@ -143,6 +155,7 @@ do {
             // 把错误信息存进去，标记为失败（避免无限重试）
             $err_msg = "HTTP {$http_code}: " . substr($response, 0, 500);
             pdo_query("UPDATE openai_task_queue SET error_message=?, status=3 WHERE id=?", $err_msg, $task['id']);
+            problem_solution_auto_task_failed($task);
             continue;
         }
 
@@ -165,6 +178,7 @@ do {
         if ($data === null) {
             echo "[CRON] JSON 解析失败，原始响应: " . substr($response, 0, 300) . "\n";
             pdo_query("UPDATE openai_task_queue SET error_message=?, status=3 WHERE id=?", "JSON解析失败: " . substr($response, 0, 500), $task['id']);
+            problem_solution_auto_task_failed($task);
             continue;
         }
 
@@ -173,6 +187,7 @@ do {
             $err_msg = is_array($data['error']) ? json_encode($data['error']) : strval($data['error']);
             echo "[CRON] API 错误: {$err_msg}\n";
             pdo_query("UPDATE openai_task_queue SET error_message=?, status=3 WHERE id=?", $err_msg, $task['id']);
+            problem_solution_auto_task_failed($task);
             continue;
         }
 
@@ -216,6 +231,7 @@ do {
             if ($ps_id > 0 && isset($data['choices'][0]['message']['content'])) {
                 $ps_content = problem_solution_strip_think($data['choices'][0]['message']['content']);
                 if ($ps_content !== '') {
+                    $ps_content = problem_solution_add_ai_notice($ps_content);
                     $ps_row = pdo_query("SELECT `title` FROM `problem_solution` WHERE `id`=?", $ps_id);
                     if (!empty($ps_row)) {
                         if (trim((string)$ps_row[0]['title']) === '') {
@@ -237,9 +253,11 @@ do {
                     }
                 } else {
                     echo "[CRON] 警告: 题解任务 #{$task['id']} 响应内容为空\n";
+                    problem_solution_auto_task_failed($task);
                 }
             } else {
                 echo "[CRON] 警告: 题解任务 #{$task['id']} 响应中无 choices[0].message.content\n";
+                problem_solution_auto_task_failed($task);
             }
         }
         // 批量生成题目分类（problem_id > 0）
