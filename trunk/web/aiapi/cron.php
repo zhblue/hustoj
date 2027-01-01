@@ -48,6 +48,7 @@ $max_loops = 1000; // 防止意外死循环
 $loop = 0;
 $idle_solution_tried = false; // 空闲自动题解每轮 cron 最多尝试一次
 $force_next_loop = false;
+$did = 0; // 本轮已处理任务数（循环条件前先初始化，防止 continue 时未定义）
 
 do {
     $force_next_loop = false;
