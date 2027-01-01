@@ -78,4 +78,6 @@ HUSTOJ 的权限不写在配置文件里，而是保存在数据库 `privilege` 
 
 其它准入限制：`subnet` 字段（逗号分隔的 IP 段，见 `in_subnet_of_contest()`）、`langmask`（允许语言）、`contest-check.php` 中的时间/个人限时检查。
 
+比赛列表（`contest.php`）可见范围：管理员（`administrator`/`contest_creator`）可见全部未关闭比赛；非管理员不带 `?my` 时只显示公开（`private=0`）和可报名（`private=3`）比赛，私有比赛（`private=1`）不显示；带 `?my` 时显示公开、可报名及自己有权限（`c<cid>`/`m<cid>`、VIP、密码进入或自己创建/参与过）的私有比赛。
+
 相关页面：`contest_register.php`（报名）、`suspect_list.php`（同 IP 多账号审计）、`admin/user_set_ip.php`（考试 IP 锁定手工指定）、`admin/contest_df_change.php` / `contest_pr_change.php`（隐藏/公开切换）。

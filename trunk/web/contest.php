@@ -146,86 +146,89 @@ if (isset($_GET['cid'])) {
     $page_cnt = 25;
     $pstart = $page_cnt * $page - $page_cnt;
     $pend = $page_cnt;
-    $rows = mysql_query_cache("select count(1) from contest where defunct='N'");
-
-    if ($rows)
-        $total = $rows[0][0];
-
-    $view_total_page = intval($total / $page_cnt) + 1;
     $keyword = "";
 
     if (isset($_POST['keyword'])) {
         $keyword = "%" . $_POST['keyword'] . "%";
     }
 
-    //echo "$keyword";
-    $mycontests = "";
-    $wheremy = "";
+    $my_mode = isset($_GET['my']);
+    $user_id = isset($_SESSION[$skpre . '_user_id']) ? $_SESSION[$skpre . '_user_id'] : '';
 
     /**
-     * 获取当前用户参与的竞赛列表
-     * 用于显示"我的竞赛"功能
+     * 收集"我的比赛"：自己有权限/参与过/自己创建的比赛。
+     * 先将 privilege 刷新到 session（名单、报名、比赛管理员等权限），
+     * 再合并 session 中的 c<cid>/m<cid>、提交过的比赛和自己创建的比赛。
      */
-    if (isset($_SESSION[$skpre . '_user_id'])) {
-        $sql = "select distinct contest_id from solution where contest_id>0 and user_id=?";
-        $result = mysql_query_cache($sql, $_SESSION[$skpre . '_user_id']);
-
+    $my_ids = array();
+    if ($user_id !== '') {
+        $sql = "SELECT * FROM `privilege` WHERE `user_id`=?";
+        $result = mysql_query_cache($sql, $user_id);
         foreach ($result as $row) {
-            if (intval($row['contest_id']) > 0)
-                $mycontests .= "," . $row['contest_id'];
+            if (isset($row['valuestr'])) {
+                $_SESSION[$skpre . '_' . $row['rightstr']] = $row['valuestr'];
+            } else {
+                $_SESSION[$skpre . '_' . $row['rightstr']] = true;
+            }
+        }
+        if (isset($_SESSION[$skpre . '_vip'])) {  // VIP mark can access all [VIP] marked contest
+            $sql = "select contest_id from contest where title like '%[VIP]%'";
+            $result = mysql_query_cache($sql);
+            foreach ($result as $row) {
+                $_SESSION[$skpre . '_c' . $row['contest_id']] = true;
+            }
+        }
+
+        $sql = "select distinct contest_id from solution where contest_id>0 and user_id=?";
+        $result = mysql_query_cache($sql, $user_id);
+        foreach ($result as $row) {
+            if (intval($row['contest_id']) > 0) $my_ids[intval($row['contest_id'])] = true;
+        }
+
+        $sql = "select contest_id from contest where user_id=?";
+        $result = mysql_query_cache($sql, $user_id);
+        foreach ($result as $row) {
+            if (intval($row['contest_id']) > 0) $my_ids[intval($row['contest_id'])] = true;
         }
 
         $len = mb_strlen($skpre . '_');
-        $user_id = $_SESSION[$skpre . '_' . 'user_id'];
-
-        if ($user_id) {
-            // 已登录的
-            $sql = "SELECT * FROM `privilege` WHERE `user_id`=?";
-            $result = mysql_query_cache($sql, $user_id);
-
-            // 刷新各种权限
-            foreach ($result as $row) {
-                if (isset($row['valuestr'])) {
-                    $_SESSION[$skpre . '_' . $row['rightstr']] = $row['valuestr'];
-                } else {
-                    $_SESSION[$skpre . '_' . $row['rightstr']] = true;
-                }
-            }
-            if (isset($_SESSION[$skpre . '_vip'])) {  // VIP mark can access all [VIP] marked contest
-                $sql = "select contest_id from contest where title like '%[VIP]%'";
-                $result = mysql_query_cache($sql);
-                foreach ($result as $row) {
-                    $_SESSION[$skpre . '_c' . $row['contest_id']] = true;
-                }
-            };
-        }
-
         foreach ($_SESSION as $key => $value) {
             if ((mb_substr($key, $len, 1) == 'm' || mb_substr($key, $len, 1) == 'c') && intval(mb_substr($key, $len + 1)) > 0) {
-                //echo substr($key,1)."<br>";
-                $mycontests .= "," . intval(mb_substr($key, $len + 1));
+                $my_ids[intval(mb_substr($key, $len + 1))] = true;
             }
         }
-
-        //echo "=====>$mycontests<====";
-
-        if (strlen($mycontests) > 0)
-            $mycontests = substr($mycontests, 1);
-        if (isset($_GET['my']) && $mycontests != "")
-            if (isset($_GET['my'])) $wheremy = " and( contest_id in ($mycontests) or user_id='" . $_SESSION[$skpre . '_user_id'] . "')";
     }
+    $mycontests = implode(',', array_keys($my_ids));
 
-    $sql = "SELECT * FROM `contest` WHERE `defunct`='N' ORDER BY `contest_id` DESC LIMIT 1000";
+    /**
+     * 比赛列表可见范围（contest.private：0=公开，1=私有，3=可报名）：
+     * - 管理员（administrator / contest_creator）：始终可见全部未关闭比赛
+     * - 非管理员不带 my：只显示公开（0）和可报名（3）的比赛，隐藏私有比赛（1）
+     * - 带 my：公开（0）+ 可报名（3）+ 自己有权限/参与过的比赛
+     */
+    $is_contest_manager = isset($_SESSION[$skpre . '_administrator']) || isset($_SESSION[$skpre . '_contest_creator']);
+    $visible_sql = "";
+    if (!$is_contest_manager) {
+        if ($my_mode && $mycontests !== '') {
+            $visible_sql = " AND (contest.private IN (0,3) OR contest.contest_id IN ($mycontests))";
+        } else {
+            $visible_sql = " AND contest.private IN (0,3)";
+        }
+    }
+    $where = "contest.defunct='N'" . $visible_sql;
+
+    $rows = mysql_query_cache("SELECT count(1) FROM `contest` WHERE " . $where);
+    $total = ($rows && isset($rows[0][0])) ? intval($rows[0][0]) : 0;
+    $view_total_page = intval($total / $page_cnt) + 1;
 
     if ($keyword) {
-        $sql = "SELECT *  FROM contest WHERE contest.defunct='N' AND contest.title LIKE ? $wheremy  ORDER BY contest_id DESC";
-        $sql .= " limit " . strval($pstart) . "," . strval($pend);
+        $sql = "SELECT * FROM `contest` WHERE " . $where . " AND contest.title LIKE ? ORDER BY contest_id DESC";
+        $sql .= " limit " . intval($pstart) . "," . intval($pend);
 
         $result = mysql_query_cache($sql, $keyword);
     } else {
-        $sql = "SELECT *  FROM contest WHERE contest.defunct='N' $wheremy  ORDER BY contest_id DESC";
-        $sql .= " limit " . strval($pstart) . "," . strval($pend);
-        //echo $sql;
+        $sql = "SELECT * FROM `contest` WHERE " . $where . " ORDER BY contest_id DESC";
+        $sql .= " limit " . intval($pstart) . "," . intval($pend);
         $result = mysql_query_cache($sql);
     }
 
