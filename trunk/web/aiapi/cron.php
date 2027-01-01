@@ -51,6 +51,7 @@ $force_next_loop = false;
 
 do {
     $force_next_loop = false;
+    $did = 0;
     $loop++;
     if ($loop > $max_loops) {
         echo "[CRON] 已达到最大循环次数 {$max_loops}，退出。\n";
@@ -111,7 +112,6 @@ do {
     ];
     $model = $models[array_rand($models)];
 
-    $did = 0;
     foreach ($tasks as $task) {
         $data = $task['request_body'];
 
