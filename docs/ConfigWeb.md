@@ -154,7 +154,7 @@
 | `$OJ_AI_API_URL` | `"aiapi/demo.php"` | AI 适配器文件，如 `aiapi/qwen.php`、`aiapi/deepseek.php` 等 |
 | `$OJ_AI_API_PRICE` | `1` | 每次运行错误 AI 答疑消耗的积分 |
 | `$OJ_AI_TUTOR` | `true` | AI 助教总开关；设为 `false` 隐藏入口并拒绝 AI 助教请求（拥有 `ai_tutor` 权限的用户不受此开关限制且使用 AI 功能不扣积分） |
-| `$OJ_AI_SOLUTION_AUTO` | `false` | 自动为已有 AC 提交但还没有题解的题目生成 AI 题解（待审核，作者为 AC 提交人，内容注明 AI 生成）；可在后台设置页「功能」中开关，需配置 `$OJ_AI_API_URL` 并运行 `cron.php` |
+| `$OJ_AI_SOLUTION_AUTO` | `false` | 自动为已有 AC 提交但还没有题解的题目生成 AI 题解（待审核，作者为 AC 提交人，内容注明 AI 生成）；`cron.php` 队列空闲时还会为“多人提交未通过且无 AC 提交”的题目生成题解（作者显示为 AI）；可在后台设置页「功能」中开关，需配置 `$OJ_AI_API_URL` 并运行 `cron.php`；阈值可用 `$OJ_AI_SOLUTION_IDLE_MIN_USERS`（默认 3）、`$OJ_AI_SOLUTION_IDLE_MIN_TRIES`（默认 5）覆盖 |
 | `$OJ_AI_HTML` | `false` | 自定义 AI 外链 HTML；`false` 时关闭 |
 | `$OJ_AINO` | `false` | AI 防作弊提示 |
 

@@ -516,6 +516,93 @@ test.describe('problem solution', () => {
   });
 
 
+  test('idle cron writes AI solution for a popular unsolved problem without AC', async ({ playwright }) => {
+    exec('DELETE FROM openai_task_queue');
+    // 已有 AC 的题先放占位题解，避免抢占 AC 自动题解阶段
+    exec(
+      "INSERT INTO problem_solution (problem_id,user_id,title,content,source,status,create_time,update_time) VALUES " +
+      "(1000,'admin','占位1','占位','admin',1,NOW(),NOW())," +
+      "(2000,'admin','占位2','占位','admin',1,NOW(),NOW())," +
+      "(2100,'admin','占位3','占位','admin',1,NOW(),NOW())"
+    );
+    // 1001「字符串反转」在种子里已有 2 人 2 次未通过；再补 2 人 3 次，达到 4 人 5 次且没有任何 AC
+    exec(
+      "INSERT INTO solution (solution_id,problem_id,user_id,nick,time,memory,in_date,result,language,ip,contest_id,valid,num,code_length,judgetime,pass_rate,first_time,lint_error,judger,remote_oj,remote_id) VALUES " +
+      "(9801,1001,'user2','用户二',100,1024,NOW(),6,1,'127.0.0.1',0,1,-1,30,NOW(),0,0,0,'LOCAL','','')," +
+      "(9802,1001,'user2','用户二',100,1024,NOW(),7,1,'127.0.0.1',0,1,-1,30,NOW(),0,0,0,'LOCAL','','')," +
+      "(9803,1001,'user3','用户三',100,1024,NOW(),11,1,'127.0.0.1',0,1,-1,30,NOW(),0,0,0,'LOCAL','','')"
+    );
+    const received = [];
+    const reply = '## 字符串反转题解\n\n双指针从两端交换字符即可，注意空串和奇数长度。';
+    const server = http.createServer((req, res) => {
+      let body = '';
+      req.on('data', (d) => (body += d));
+      req.on('end', () => {
+        try { received.push(JSON.parse(body)); } catch (e) { received.push({ raw: body }); }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ choices: [{ message: { content: reply } }] }));
+      });
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const port = server.address().port;
+    writeStubProvider(port);
+    try {
+      await withGlobal('$OJ_AI_SOLUTION_AUTO = true;\n$OJ_AI_API_URL = "aiapi/_e2e_ai_stub.php";', async () => {
+        const out = await runCronPhp();
+        expect(out.code, `cron exit ${out.code}: ${out.stdout}\n${out.stderr}`).toBe(0);
+        expect(received.length).toBe(1);
+        const messages = received[0].messages || [];
+        const userMsg = (messages.find((m) => m.role === 'user') || {}).content || '';
+        expect(userMsg).toContain('字符串反转');
+        expect(userMsg).toContain('4 位用户');
+        expect(userMsg).toContain('5 次');
+        expect(userMsg).toContain('没有人通过');
+        expect(userMsg).not.toContain('参考代码');
+
+        const sol = parseJsonHex(
+          "SELECT HEX(JSON_OBJECT('id',id,'problem_id',problem_id,'user_id',user_id,'title',title,'content',content,'source',source,'status',status)) FROM problem_solution WHERE problem_id=1001 ORDER BY id DESC LIMIT 1"
+        );
+        expect(sol, 'idle auto solution should exist').toBeTruthy();
+        expect(Number(sol.problem_id)).toBe(1001);
+        expect(sol.user_id).toBe('');
+        expect(sol.source).toBe('ai');
+        expect(Number(sol.status)).toBe(0);
+        expect(sol.title).toBe('题解：字符串反转');
+        expect(sol.content).toContain('AI生成提示');
+        expect(sol.content).toContain('字符串反转题解');
+
+        const task = parseJsonHex(
+          "SELECT HEX(JSON_OBJECT('task_type',task_type,'solution_id',solution_id,'problem_id',problem_id,'status',status)) FROM openai_task_queue WHERE task_type='problem_solution.php' AND problem_id=1001 ORDER BY id DESC LIMIT 1"
+        );
+        expect(task, 'idle task row should exist').toBeTruthy();
+        expect(Number(task.solution_id)).toBe(Number(sol.id));
+        expect(Number(task.status)).toBe(2);
+
+        // 已生成题解后再次运行不会重复生成
+        const out2 = await runCronPhp();
+        expect(out2.code, `cron exit ${out2.code}: ${out2.stdout}\n${out2.stderr}`).toBe(0);
+        expect(received.length).toBe(1);
+        expect(query("SELECT COUNT(*) FROM problem_solution WHERE problem_id=1001")).toBe('1');
+        expect(query("SELECT COUNT(*) FROM openai_task_queue WHERE task_type='problem_solution.php' AND problem_id=1001")).toBe('1');
+
+        // 无 AC 提交人的 AI 题解作者显示为 AI
+        const admin = await adminCtx(playwright);
+        const listRes = await admin.get('/admin/problem_solution_list.php?problem_id=1001');
+        expect(listRes.status()).toBe(200);
+        const listHtml = await listRes.text();
+        assertNoPhpError(listHtml, 'admin problem solution list with idle AI solution');
+        expect(listHtml).toContain('题解：字符串反转');
+        expect(listHtml).toContain('<td>AI</td>');
+      });
+    } finally {
+      if (fs.existsSync(STUB_PROVIDER)) fs.rmSync(STUB_PROVIDER, { force: true });
+      await new Promise((resolve) => server.close(resolve));
+      exec('DELETE FROM solution WHERE solution_id IN (9801,9802,9803)');
+      exec('DELETE FROM openai_task_queue');
+      exec('DELETE FROM problem_solution WHERE problem_id IN (1000,2000,2100,1001)');
+    }
+  });
+
   test('settings.php exposes OJ_AI_SOLUTION_AUTO switch and saves it', async ({ playwright }) => {
     const cfgFile = path.join(WEB_ROOT, 'include', 'db_info.inc.php');
     const original = fs.readFileSync(cfgFile, 'utf8');

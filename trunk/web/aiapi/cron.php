@@ -58,8 +58,11 @@ if (function_exists('problem_solution_auto_enabled') && problem_solution_auto_en
 // ---------------------------------------------------------------------------
 $max_loops = 1000; // 防止意外死循环
 $loop = 0;
+$idle_solution_tried = false; // 空闲自动题解每轮 cron 最多尝试一次
+$force_next_loop = false;
 
 do {
+    $force_next_loop = false;
     $loop++;
     if ($loop > $max_loops) {
         echo "[CRON] 已达到最大循环次数 {$max_loops}，退出。\n";
@@ -70,6 +73,20 @@ do {
     $tasks = pdo_query($sql);
 
     if (empty($tasks)) {
+        // 队列空闲：找一个“很多人做不出且还没有题解”的题目，让 AI 把题解写出来（待审核）
+        if (!$idle_solution_tried
+            && function_exists('problem_solution_auto_generate_idle_pending')
+            && problem_solution_auto_enabled()
+            && isset($models) && is_array($models) && count($models) > 0) {
+            $idle_solution_tried = true;
+            $idle_temperature = isset($temperature) ? $temperature : null;
+            $idle_created = problem_solution_auto_generate_idle_pending($models, $idle_temperature, 1);
+            if ($idle_created > 0) {
+                echo "[CRON] 队列空闲，已创建 {$idle_created} 个难题题解任务，继续处理。\n";
+                $force_next_loop = true;
+                continue;
+            }
+        }
         // 没有任务，休息后退出（避免空转）
         echo "[CRON] 没有待处理任务，休息1秒后退出。\n";
         sleep(1);
@@ -282,7 +299,7 @@ do {
 
     echo "[CRON] 本轮处理 {$did} 个任务。\n";
 
-} while ($did > 0);
+} while ($did > 0 || $force_next_loop);
 
 echo "[CRON] 全部任务处理完毕，退出。\n";
 if(!$OJ_REMOTE_JUDGE) exit(0);
