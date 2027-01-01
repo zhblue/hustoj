@@ -13,6 +13,8 @@ const ADMIN_GET = [
   'admin/admin-bar.php',
   'admin/admin-header.php',
   'admin/check.php',
+  'admin/ai_queue.php',
+  'admin/ai_queue.php?status=3',
   'admin/kindeditor.php',
   'admin/problem_list.php',
   'admin/problem_list.php?keyword=A&page=1',

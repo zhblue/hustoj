@@ -50,6 +50,46 @@ async function adminCtx(playwright) {
   return newCtx(playwright, 'admin', { Referer: `${BASE_URL}/admin/problem_solution_list.php` });
 }
 
+
+function writeStubProvider(port) {
+  fs.writeFileSync(
+    STUB_PROVIDER,
+    [
+      '<?php',
+      'require_once(dirname(__FILE__)."/../include/db_info.inc.php");',
+      'require_once(dirname(__FILE__)."/../include/my_func.inc.php");',
+      `$url = 'http://127.0.0.1:${port}/v1/chat/completions';`,
+      "$apiKey = 'test-key';",
+      '$models = array("stub-model");',
+      '$temperature = 0.2;',
+      'if(basename(get_included_files()[0])!="cron.php") require_once(dirname(__FILE__)."/common.php");',
+    ].join('\n')
+  );
+}
+
+function runCronPhp() {
+  const phpArgs = fs.existsSync(PHP_INI) ? ['-c', PHP_INI] : [];
+  return new Promise((resolve, reject) => {
+    const child = spawn(PHP_BIN, [...phpArgs, path.join(AIAPI_DIR, 'cron.php')], {
+      cwd: AIAPI_DIR,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (d) => (stdout += d));
+    child.stderr.on('data', (d) => (stderr += d));
+    child.on('error', reject);
+    const timer = setTimeout(() => {
+      try { child.kill(); } catch (e) { /* ignore */ }
+      reject(new Error(`cron.php timed out: ${stdout}\n${stderr}`));
+    }, 30000);
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      resolve({ code, stdout, stderr });
+    });
+  });
+}
+
 test.describe('problem solution', () => {
   test.beforeAll(() => {
     resetDatabase();
@@ -346,6 +386,162 @@ test.describe('problem solution', () => {
     expect(updated.source).toBe('ai');
     expect(Number(updated.status)).toBe(0);
     expect(updated.title).toBe('题解：A+B Problem');
+  });
+
+
+  test('auto AI solution switch is off by default and does not enqueue work', async () => {
+    exec('DELETE FROM openai_task_queue');
+    let calls = 0;
+    const server = http.createServer((req, res) => {
+      calls++;
+      req.resume();
+      req.on('end', () => {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ choices: [{ message: { content: 'should not be used' } }] }));
+      });
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const port = server.address().port;
+    writeStubProvider(port);
+    try {
+      await withGlobal('$OJ_AI_API_URL = "aiapi/_e2e_ai_stub.php";', async () => {
+        const out = await runCronPhp();
+        expect(out.code, `cron exit ${out.code}: ${out.stdout}\n${out.stderr}`).toBe(0);
+      });
+    } finally {
+      if (fs.existsSync(STUB_PROVIDER)) fs.rmSync(STUB_PROVIDER, { force: true });
+      await new Promise((resolve) => server.close(resolve));
+    }
+    expect(calls).toBe(0);
+    expect(query("SELECT COUNT(*) FROM problem_solution WHERE problem_id=1000")).toBe('0');
+    expect(query("SELECT COUNT(*) FROM openai_task_queue WHERE task_type='problem_solution.php'")).toBe('0');
+  });
+
+  test('auto AI solution uses AC code, sets pending AI solution by AC submitter and prevents duplicates', async ({ playwright }) => {
+    exec('DELETE FROM openai_task_queue');
+    // 为另一道已有 AC 的题（2100，已结束比赛题）放一篇已有题解，确保本轮只处理 1000
+    exec(
+      "INSERT INTO problem_solution (problem_id,user_id,title,content,source,status,create_time,update_time) VALUES (2100,'admin','占位题解','占位','admin',1,NOW(),NOW())"
+    );
+    const received = [];
+    const reply = '## 自动生成思路\n\n根据通过的参考代码，直接读入两个整数并输出它们的和。\n\n```cpp\nint main(){return 0;}\n```';
+    const server = http.createServer((req, res) => {
+      let body = '';
+      req.on('data', (d) => (body += d));
+      req.on('end', () => {
+        try { received.push(JSON.parse(body)); } catch (e) { received.push({ raw: body }); }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ choices: [{ message: { content: reply } }] }));
+      });
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const port = server.address().port;
+    writeStubProvider(port);
+    try {
+      await withGlobal('$OJ_AI_SOLUTION_AUTO = true;\n$OJ_AI_API_URL = "aiapi/_e2e_ai_stub.php";', async () => {
+        const out = await runCronPhp();
+        expect(out.code, `cron exit ${out.code}: ${out.stdout}\n${out.stderr}`).toBe(0);
+        expect(received.length).toBe(1);
+        const messages = received[0].messages || [];
+        const userMsg = (messages.find((m) => m.role === 'user') || {}).content || '';
+        expect(userMsg).toContain('A+B Problem');
+        expect(userMsg).toContain('cout<<a+b');
+        expect(userMsg).toContain('testuser');
+
+        const sol = parseJsonHex(
+          "SELECT HEX(JSON_OBJECT('id',id,'problem_id',problem_id,'user_id',user_id,'title',title,'content',content,'source',source,'status',status)) FROM problem_solution WHERE problem_id=1000 ORDER BY id DESC LIMIT 1"
+        );
+        expect(sol, 'auto solution row should exist').toBeTruthy();
+        expect(Number(sol.problem_id)).toBe(1000);
+        expect(sol.user_id).toBe('testuser');
+        expect(sol.source).toBe('ai');
+        expect(Number(sol.status)).toBe(0);
+        expect(sol.title).toBe('题解：A+B Problem');
+        expect(sol.content).toContain('AI生成提示');
+        expect(sol.content).toContain('自动生成思路');
+
+        const task = parseJsonHex(
+          "SELECT HEX(JSON_OBJECT('task_type',task_type,'solution_id',solution_id,'problem_id',problem_id,'status',status)) FROM openai_task_queue WHERE task_type='problem_solution.php' ORDER BY id DESC LIMIT 1"
+        );
+        expect(task, 'auto task row should exist').toBeTruthy();
+        expect(task.task_type).toBe('problem_solution.php');
+        expect(Number(task.solution_id)).toBe(Number(sol.id));
+        expect(Number(task.problem_id)).toBe(1000);
+        expect(Number(task.status)).toBe(2);
+
+        // 第二次运行不会重复生成
+        const out2 = await runCronPhp();
+        expect(out2.code, `cron exit ${out2.code}: ${out2.stdout}\n${out2.stderr}`).toBe(0);
+        expect(received.length).toBe(1);
+        expect(query("SELECT COUNT(*) FROM problem_solution WHERE problem_id=1000")).toBe('1');
+        expect(query("SELECT COUNT(*) FROM openai_task_queue WHERE task_type='problem_solution.php' AND problem_id=1000")).toBe('1');
+
+        // 作者可以继续编辑 AI 题解（默认未开启用户投稿开关也允许）
+        const user = await newCtx(playwright, 'testuser');
+        const editRes = await user.get(`/problem_solution_submit.php?id=${sol.id}`);
+        expect(editRes.status()).toBe(200);
+        const editHtml = await editRes.text();
+        assertNoPhpError(editHtml, 'author edit AI solution form');
+        expect(editHtml).toContain('name="title"');
+        const key = extractPostKey(editHtml);
+        expect(key).not.toBe('');
+        const postRes = await user.post('/problem_solution_submit.php', {
+          form: {
+            id: String(sol.id),
+            pid: '1000',
+            title: '作者修订后的题解',
+            content: '## 作者修订\n\n作者补充了自己的理解。',
+            postkey: key,
+          },
+        });
+        expect(postRes.status()).toBe(200);
+        const edited = parseJsonHex(
+          `SELECT HEX(JSON_OBJECT('title',title,'content',content,'user_id',user_id,'source',source,'status',status)) FROM problem_solution WHERE id=${sol.id}`
+        );
+        expect(edited.title).toBe('作者修订后的题解');
+        expect(edited.content).toContain('作者补充了自己的理解');
+        expect(edited.user_id).toBe('testuser');
+        expect(edited.source).toBe('ai');
+        expect(Number(edited.status)).toBe(0);
+
+        // 其他用户不能编辑该 AI 题解
+        const other = await newCtx(playwright, 'user2');
+        const otherRes = await other.get(`/problem_solution_submit.php?id=${sol.id}`);
+        expect(otherRes.status()).toBe(403);
+      });
+    } finally {
+      if (fs.existsSync(STUB_PROVIDER)) fs.rmSync(STUB_PROVIDER, { force: true });
+      await new Promise((resolve) => server.close(resolve));
+    }
+  });
+
+
+  test('settings.php exposes OJ_AI_SOLUTION_AUTO switch and saves it', async ({ playwright }) => {
+    const cfgFile = path.join(WEB_ROOT, 'include', 'db_info.inc.php');
+    const original = fs.readFileSync(cfgFile, 'utf8');
+    const admin = await adminCtx(playwright);
+    try {
+      const res = await admin.get('/admin/settings.php');
+      expect(res.status()).toBe(200);
+      const html = await res.text();
+      assertNoPhpError(html, 'admin settings with auto solution switch');
+      expect(html).toContain('cfg_OJ_AI_SOLUTION_AUTO');
+      expect(html).toContain('OJ_AI_SOLUTION_AUTO');
+      const key = extractPostKey(html);
+      expect(key).not.toBe('');
+      const postRes = await admin.post('/admin/settings.php', {
+        form: { postkey: key, cfg_OJ_AI_SOLUTION_AUTO: '1' },
+      });
+      expect(postRes.status()).toBe(200);
+      const postHtml = await postRes.text();
+      assertNoPhpError(postHtml, 'admin settings save auto solution switch');
+      expect(postHtml).toContain('保存成功');
+      expect(fs.readFileSync(cfgFile, 'utf8')).toMatch(/\$OJ_AI_SOLUTION_AUTO\s*=\s*true\s*;/);
+    } finally {
+      fs.writeFileSync(cfgFile, original);
+      const bak = cfgFile + '.bak.php';
+      if (fs.existsSync(bak)) fs.unlinkSync(bak);
+    }
   });
 
   test('browser renders solution markdown and LaTeX safely', async ({ browser }) => {

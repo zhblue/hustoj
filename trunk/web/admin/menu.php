@@ -91,6 +91,8 @@ $OJ_TEMPLATE = "bs3";
                 <h3><i class="glyphicon glyphicon-leaf"></i><?php echo $MSG_SYSTEM."-".$MSG_ADMIN?></h3>
                 <ul>
                     <li><a href="rejudge.php" target="main" title="<?php echo $MSG_HELP_REJUDGE?>"><i class="glyphicon glyphicon-repeat"></i><?php echo $MSG_SYSTEM."-".$MSG_REJUDGE?></a></li>
+                    <li><a href="check.php" target="main" title="系统自检"><i class="glyphicon glyphicon-heart"></i>系统-自检</a></li>
+                    <li><a href="ai_queue.php" target="main" title="AI 任务队列"><i class="glyphicon glyphicon-tasks"></i>AI 任务队列</a></li>
                     <li><a href="source_give.php" target="main" title="<?php echo $MSG_HELP_GIVESOURCE?>"><i class="glyphicon glyphicon-random"></i><?php echo $MSG_SYSTEM."-".$MSG_GIVESOURCE?></a></li>
                     <li><a href="../online.php" target="main"><i class="glyphicon glyphicon-globe"></i><?php echo $MSG_SYSTEM."-".$MSG_HELP_ONLINE?></a></li>
                     <li><a href="update_db.php" target="main" title="<?php echo $MSG_HELP_UPDATE_DATABASE?>"><i class="glyphicon glyphicon-hdd"></i><?php echo $MSG_SYSTEM."-".$MSG_UPDATE_DATABASE?></a></li>
