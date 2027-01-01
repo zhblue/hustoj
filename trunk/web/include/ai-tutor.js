@@ -16,7 +16,7 @@
   var attachEl = document.getElementById('ai-tutor-attach');
   if (!msgBox || !input || !sendBtn) return;
 
-  var state = { history: [], busy: false, timer: null, deadline: 0 };
+  var state = { history: [], busy: false, timer: null, deadline: 0, estimateEnd: 0 };
   var STORAGE_KEY = 'hustoj_ai_tutor_' + (cfg.pid || 0);
 
   function esc(s) {
@@ -177,6 +177,22 @@
 
   function setStatus(t) { if (statusEl) statusEl.textContent = t || ''; }
 
+  // 根据预计回复耗时更新倒计时；倒计时结束后任务仍未完成则显示“排队中，请稍后…”。
+  function updateCountdownStatus() {
+    if (!state.busy) return;
+    if (!state.estimateEnd) {
+      setStatus(strings.waiting || '任务已提交，等待 AI 助教回复…');
+      return;
+    }
+    var left = Math.ceil((state.estimateEnd - Date.now()) / 1000);
+    if (left > 0) {
+      var tpl = strings.countdown || 'AI助教正在思考… 预计还需 {seconds} 秒';
+      setStatus(tpl.replace('{seconds}', String(left)));
+    } else {
+      setStatus(strings.queued || '排队中，请稍后…');
+    }
+  }
+
   function removeLastUserBubble() {
     var nodes = msgBox.querySelectorAll('.ai-tutor-msg.user');
     if (nodes.length) nodes[nodes.length - 1].remove();
@@ -184,6 +200,7 @@
 
   function failTurn(message) {
     if (state.timer) { clearInterval(state.timer); state.timer = null; }
+    state.estimateEnd = 0;
     state.busy = false;
     setBusy(false);
     setStatus('');
@@ -193,6 +210,7 @@
 
   function successTurn(question, answer) {
     if (state.timer) { clearInterval(state.timer); state.timer = null; }
+    state.estimateEnd = 0;
     state.busy = false;
     setBusy(false);
     setStatus(strings.done || '');
@@ -204,10 +222,13 @@
     input.focus();
   }
 
-  function poll(id, question) {
+  function poll(id, question, estimateSeconds) {
     state.deadline = Date.now() + 180000;
-    setStatus(strings.waiting || '任务已提交，等待 AI 助教回复…');
+    var est = parseInt(estimateSeconds, 10);
+    state.estimateEnd = est > 0 ? Date.now() + est * 1000 : 0;
+    updateCountdownStatus();
     state.timer = setInterval(function () {
+      updateCountdownStatus();
       if (Date.now() > state.deadline) {
         failTurn(strings.timeout || '等待超时，请稍后重试。');
         return;
@@ -264,11 +285,13 @@
       // 一次性令牌：每次提交后服务端都会在响应头下发新的令牌供下一轮使用
       var nextToken = r.headers.get('X-AI-Tutor-Token');
       if (nextToken) cfg.askToken = nextToken;
-      return r.text();
-    }).then(function (text) {
-      var t = (text || '').trim();
+      // 服务端按发送的 token 数（60 token/s）估算的预计回复秒数
+      var estimate = r.headers.get('X-AI-Tutor-Estimate');
+      return r.text().then(function (text) { return { text: text, estimate: estimate }; });
+    }).then(function (res) {
+      var t = (res.text || '').trim();
       if (/^\d+$/.test(t) && parseInt(t, 10) > 0) {
-        poll(parseInt(t, 10), question);
+        poll(parseInt(t, 10), question, res.estimate);
         return;
       }
       // 队列中已有其他用户问过完全相同的问题：后端直接返回已有答案（JSON），无需轮询

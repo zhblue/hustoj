@@ -533,6 +533,10 @@ if(basename($_SERVER['PHP_SELF'])!=="cron.php"){
 		"role" => "user",
 		"content" => $prompt_user
 	);
+	if ($is_ai_tutor) {
+		// 按发送给 AI 的 token 数（约 60 token/s）估算回复耗时，供前端显示倒计时
+		$tutor_estimate_seconds = ai_tutor_estimate_seconds_from_messages($ai_messages, 60);
+	}
 	$data = [
 	    // 此处以qwen-plus为例，可按需更换模型名称。模型列表：https://help.aliyun.com/zh/model-studio/getting-started/models
 	    "model" => "$model",
@@ -559,6 +563,7 @@ if(basename($_SERVER['PHP_SELF'])!=="cron.php"){
 	} else if ($is_ai_tutor) {
 		// AI助教每条提问都独立处理，不做 1 分钟同键去重（防刷由上面的频率限制负责）
 		$insert_id = pdo_query($sql,$_SESSION[$skpre.'_user_id'],'ai_tutor.php',0,$pid,json_encode($data));
+		header('X-AI-Tutor-Estimate: ' . intval($tutor_estimate_seconds));
 	} else {
 		$check_sql="SELECT id FROM openai_task_queue WHERE user_id=? AND task_type=? AND solution_id=? AND problem_id=? AND status IN (0,1) AND update_date > DATE_SUB(NOW(), INTERVAL 1 MINUTE)";
 		$check_result=pdo_query($check_sql,$_SESSION[$skpre.'_user_id'],basename($http_referer),$sid,$pid);

@@ -356,6 +356,35 @@ if (!function_exists('ai_tutor_find_cached_answer')) {
     }
 }
 
+if (!function_exists('ai_tutor_estimate_tokens')) {
+    // 粗略估算文本 token 数：CJK/全角字符约 1 token/字，其余字符约 4 字符/token。
+    function ai_tutor_estimate_tokens($text) {
+        $text = (string)$text;
+        $len = function_exists('mb_strlen') ? mb_strlen($text, 'UTF-8') : strlen($text);
+        if ($len <= 0) return 0;
+        $cjk = preg_match_all('/[\x{2E80}-\x{9FFF}\x{AC00}-\x{D7AF}\x{F900}-\x{FAFF}\x{FE30}-\x{FE4F}\x{FF00}-\x{FFEF}]/u', $text);
+        if ($cjk === false) $cjk = 0;
+        $others = max(0, $len - $cjk);
+        return (int)($cjk + ceil($others / 4));
+    }
+}
+
+if (!function_exists('ai_tutor_estimate_seconds_from_messages')) {
+    // 根据发送给 AI 的 messages 估算 token 数，按 60 token/s 折算预计回复秒数（至少 1 秒）。
+    function ai_tutor_estimate_seconds_from_messages($messages, $tokens_per_second = 60) {
+        $tokens = 0;
+        if (is_array($messages)) {
+            foreach ($messages as $m) {
+                if (is_array($m) && isset($m['content'])) {
+                    $tokens += ai_tutor_estimate_tokens($m['content']);
+                }
+            }
+        }
+        $tokens_per_second = $tokens_per_second > 0 ? $tokens_per_second : 60;
+        return max(1, (int)ceil($tokens / $tokens_per_second));
+    }
+}
+
 if (!function_exists('ai_tutor_user_balance')) {
     // 返回用户当前可用积分（coin_earned + coin_bonus - coin_spent）。
     function ai_tutor_user_balance($user_id) {

@@ -949,6 +949,49 @@ test.describe('ai tutor', () => {
     await context.close();
   });
 
+  test('reply countdown estimate header and queued status', async ({ playwright, browser }) => {
+    clearTutorTasks();
+    const ctx = await newCtx(playwright, 'testuser');
+    const ask = async (message) => {
+      const token = await fetchAskToken(ctx);
+      const res = await ctx.post('/aiapi/demo.php', {
+        form: { action: 'ai_tutor', ask_token: token, message, pid: '0', attach_submission: '0', history: '[]' },
+      });
+      const text = (await res.text()).trim();
+      return { id: parseInt(text, 10), estimate: parseInt(res.headers()['x-ai-tutor-estimate'] || '0', 10) };
+    };
+    const short = await ask('短问题');
+    const long = await ask('长问题'.repeat(200));
+    expect(Number.isFinite(short.id) && short.id > 0).toBe(true);
+    expect(Number.isFinite(long.id) && long.id > 0).toBe(true);
+    expect(short.estimate).toBeGreaterThanOrEqual(1);
+    // 多发送约 600 个汉字（约 600 token / 60 = 10 秒），预计秒数应明显增加
+    expect(long.estimate).toBeGreaterThanOrEqual(short.estimate + 8);
+    await ctx.dispose();
+    clearTutorTasks();
+
+    const context = await browser.newContext({ storageState: storageFor('testuser'), baseURL: BASE_URL });
+    const page = await context.newPage();
+    const status = page.locator('#ai-tutor-status');
+    await page.route('**/aiapi/demo.php', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'text/html',
+        headers: { 'X-AI-Tutor-Estimate': '2' },
+        body: '9303',
+      })
+    );
+    await page.route('**/aiapi/ajax.php?id=*', (route) =>
+      route.fulfill({ status: 200, contentType: 'text/plain', body: 'waiting' })
+    );
+    await page.goto('/ai_tutor.php');
+    await page.fill('#ai-tutor-input', '倒计时测试');
+    await page.click('#ai-tutor-send');
+    await expect(status).toContainText('预计还需', { timeout: 5000 });
+    await expect(status).toContainText('排队中，请稍后', { timeout: 8000 });
+    await context.close();
+  });
+
   test('browser renders LaTeX math in assistant replies', async ({ browser }) => {
     const context = await browser.newContext({ storageState: storageFor('testuser'), baseURL: BASE_URL });
     const page = await context.newPage();
