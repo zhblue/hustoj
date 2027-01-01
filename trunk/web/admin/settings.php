@@ -1001,7 +1001,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ['OJ_CONTEST_TOTAL_100', '比赛按 100 分计分'],
             ['OJ_OLD_FASHIONED', '保留原始版本界面习惯'],
             ['OJ_AINO', '开启 AI 防作弊提示'],
-            ['OJ_AI_SOLUTION_AUTO', '自动为已有 AC 提交但还没有题解的题目生成 AI 题解（待审核，需配置 $OJ_AI_API_URL）'],
+            ['OJ_AI_SOLUTION_AUTO', '队列空闲且没有其他任务时，自动为已有 AC 提交但还没有题解的题目生成 AI 题解，以及为多人未通过的难题生成（待审核，需配置 $OJ_AI_API_URL）'],
             ['OJ_SHOW_DIFF', 'WA 时显示对比说明'],
             ['OJ_SHOW_METAL', '榜单按比例显示奖牌'],
             ['OJ_HIDE_RIGHT_ANSWER', '隐藏选择填空的正确答案'],

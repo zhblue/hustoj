@@ -95,6 +95,14 @@ if (!function_exists('problem_solution_source_label')) {
     }
 }
 
+if (!function_exists('problem_solution_author_label')) {
+    // 题解作者显示名：空闲自动题解没有 AC 提交人，user_id 留空并显示为 AI
+    function problem_solution_author_label($user_id) {
+        $u = trim((string)$user_id);
+        return $u === '' ? 'AI' : $u;
+    }
+}
+
 if (!function_exists('problem_solution_user_can_submit')) {
     function problem_solution_user_can_submit($pid, $user_id, &$reason = '') {
         global $OJ_SOLUTION_USER_SUBMIT, $MSG_PROBLEM_SOLUTION_DISABLED, $MSG_PROBLEM_SOLUTION_NEED_AC;
@@ -338,6 +346,144 @@ if (!function_exists('problem_solution_auto_generate_pending')) {
                 }
                 $created++;
                 echo "[CRON] 已为题目 #{$pid} 创建 AI 题解任务 #{$task_id}（题解草稿 #{$draft_id}，作者 {$ac_user}）。\n";
+            }
+        } finally {
+            flock($lock_fp, LOCK_UN);
+            fclose($lock_fp);
+        }
+        return $created;
+    }
+}
+
+if (!function_exists('problem_solution_auto_idle_threshold')) {
+    // 空闲自动题解判定“很多人做不出”的阈值：不同提交人数 / 提交总次数
+    // 可在 db_info.inc.php 中设置 $OJ_AI_SOLUTION_IDLE_MIN_USERS、$OJ_AI_SOLUTION_IDLE_MIN_TRIES 覆盖
+    function problem_solution_auto_idle_threshold() {
+        global $OJ_AI_SOLUTION_IDLE_MIN_USERS, $OJ_AI_SOLUTION_IDLE_MIN_TRIES;
+        $min_users = isset($OJ_AI_SOLUTION_IDLE_MIN_USERS) ? intval($OJ_AI_SOLUTION_IDLE_MIN_USERS) : 3;
+        $min_tries = isset($OJ_AI_SOLUTION_IDLE_MIN_TRIES) ? intval($OJ_AI_SOLUTION_IDLE_MIN_TRIES) : 5;
+        if ($min_users < 2) $min_users = 2;
+        if ($min_tries < $min_users) $min_tries = $min_users;
+        return array($min_users, $min_tries);
+    }
+}
+
+if (!function_exists('problem_solution_auto_idle_candidates')) {
+    // 查找“很多人做不出、还没有题解”的题目：
+    // 没有任何 AC 提交、提交人数与提交次数达到阈值、还没有任何题解、不在进行中/私有比赛中
+    function problem_solution_auto_idle_candidates($limit = 1) {
+        $limit = max(1, intval($limit));
+        list($min_users, $min_tries) = problem_solution_auto_idle_threshold();
+        $auto_user = problem_solution_auto_task_user();
+        $agg_limit = max(50, $limit * 10);
+        $rows = pdo_query(
+            "SELECT p.*, agg.submit_users, agg.submit_tries FROM (
+                 SELECT ABS(s.problem_id) AS pid, COUNT(DISTINCT s.user_id) AS submit_users, COUNT(*) AS submit_tries
+                 FROM `solution` s
+                 WHERE s.problem_id<>0 AND s.result<>4
+                 GROUP BY ABS(s.problem_id)
+                 HAVING submit_users>=" . $min_users . " AND submit_tries>=" . $min_tries . "
+                 ORDER BY submit_users DESC, submit_tries DESC
+                 LIMIT " . $agg_limit . "
+             ) agg
+             INNER JOIN `problem` p ON p.problem_id=agg.pid
+             WHERE p.defunct='N'
+               AND NOT EXISTS (
+                   SELECT 1 FROM `solution` a
+                   WHERE (a.problem_id=p.problem_id OR a.problem_id=-p.problem_id) AND a.result=4
+               )
+               AND NOT EXISTS (SELECT 1 FROM `problem_solution` ps WHERE ps.problem_id=p.problem_id)
+               AND NOT EXISTS (
+                   SELECT 1 FROM `contest_problem` cp
+                   INNER JOIN `contest` c ON cp.contest_id=c.contest_id
+                   WHERE cp.problem_id=p.problem_id
+                     AND ((c.end_time>NOW() AND c.defunct='N') OR c.private IN ('1','3'))
+               )
+               AND NOT EXISTS (
+                   SELECT 1 FROM `openai_task_queue` q
+                   WHERE q.task_type='problem_solution.php' AND q.problem_id=p.problem_id
+                     AND (q.status IN (0,1)
+                          OR (q.user_id=? AND q.status=3 AND q.create_date > DATE_SUB(NOW(), INTERVAL 10 MINUTE)))
+               )
+             ORDER BY agg.submit_users DESC, agg.submit_tries DESC, p.problem_id ASC
+             LIMIT " . $limit,
+            $auto_user
+        );
+        return is_array($rows) ? $rows : array();
+    }
+}
+
+if (!function_exists('problem_solution_auto_idle_request_data')) {
+    // 构造空闲难题题解的 AI 请求：没有 AC 参考代码，只提供题面与做题情况
+    function problem_solution_auto_idle_request_data($problem, $stats, $models, $temperature = null) {
+        $prompt_sys = problem_solution_ai_system_prompt();
+        $problem_text = problem_solution_truncate(problem_solution_auto_problem_text($problem), 6000);
+        $users = isset($stats['submit_users']) ? intval($stats['submit_users']) : 0;
+        $tries = isset($stats['submit_tries']) ? intval($stats['submit_tries']) : 0;
+        $prompt_user = "【题目】\n" . $problem_text
+            . "\n\n【做题情况】\n本题已有 {$users} 位用户累计提交 {$tries} 次，至今没有人通过（没有 AC 提交）。"
+            . "\n\n请为这道题写一篇完整的题解，按标题分节组织，直接输出正文。"
+            . "考虑到很多同学反复尝试仍未通过，请重点讲清解题思路的推导过程、关键观察、容易忽略的边界情况和常见错误。";
+        $model = $models[array_rand($models)];
+        $data = array(
+            'model' => $model,
+            'messages' => array(
+                array('role' => 'system', 'content' => $prompt_sys),
+                array('role' => 'user', 'content' => $prompt_user),
+            ),
+            'enable_thinking' => false,
+        );
+        if ($temperature !== null) $data['temperature'] = $temperature;
+        return $data;
+    }
+}
+
+if (!function_exists('problem_solution_auto_generate_idle_pending')) {
+    // 队列空闲时为“很多人做不出且还没有题解”的题目创建 AI 题解草稿并写入队列；返回本次新建任务数
+    function problem_solution_auto_generate_idle_pending($models, $temperature = null, $limit = 1) {
+        if (!problem_solution_auto_enabled()) return 0;
+        if (!is_array($models) || count($models) === 0) return 0;
+        $limit = max(1, intval($limit));
+        $lock_path = rtrim(sys_get_temp_dir(), '/\\') . '/hustoj_ai_solution_auto.lock';
+        $lock_fp = @fopen($lock_path, 'c');
+        if (!$lock_fp) return 0;
+        if (!flock($lock_fp, LOCK_EX | LOCK_NB)) {
+            fclose($lock_fp);
+            return 0;
+        }
+        $created = 0;
+        try {
+            $candidates = problem_solution_auto_idle_candidates($limit);
+            foreach ($candidates as $problem) {
+                $pid = intval($problem['problem_id']);
+                if ($pid <= 0) continue;
+                // 二次确认：避免并发过程中已有题解或已有 AC 提交
+                $exists = pdo_query("SELECT 1 FROM `problem_solution` WHERE `problem_id`=? LIMIT 1", $pid);
+                if (!empty($exists)) continue;
+                $ac = pdo_query(
+                    "SELECT 1 FROM `solution` WHERE (`problem_id`=? OR `problem_id`=?) AND `result`=4 LIMIT 1",
+                    $pid, -$pid
+                );
+                if (!empty($ac)) continue;
+                $data = problem_solution_auto_idle_request_data($problem, $problem, $models, $temperature);
+                // 没有 AC 提交人，作者留空（展示为 AI），由管理员审核后发布
+                $draft_id = intval(pdo_query(
+                    "INSERT INTO `problem_solution` (`problem_id`,`user_id`,`title`,`content`,`source`,`status`,`create_time`,`update_time`) VALUES (?,?,'','','ai',0,NOW(),NOW())",
+                    $pid, ''
+                ));
+                if ($draft_id <= 0) continue;
+                $task_id = intval(pdo_query(
+                    "INSERT INTO `openai_task_queue` (`user_id`,`task_type`,`solution_id`,`problem_id`,`request_body`,`status`,`create_date`,`update_date`) VALUES (?,?,?,?,?,0,NOW(),NOW())",
+                    problem_solution_auto_task_user(), 'problem_solution.php', $draft_id, $pid, json_encode($data)
+                ));
+                if ($task_id <= 0) {
+                    pdo_query("DELETE FROM `problem_solution` WHERE `id`=?", $draft_id);
+                    continue;
+                }
+                $created++;
+                $users = isset($problem['submit_users']) ? intval($problem['submit_users']) : 0;
+                $tries = isset($problem['submit_tries']) ? intval($problem['submit_tries']) : 0;
+                echo "[CRON] 空闲自动题解：已为题目 #{$pid} 创建 AI 题解任务 #{$task_id}（题解草稿 #{$draft_id}，{$users} 人提交 {$tries} 次未通过）。\n";
             }
         } finally {
             flock($lock_fp, LOCK_UN);

@@ -132,7 +132,7 @@ if (file_exists(__DIR__ . "/../$OJ_TEMPLATE/header.php")) {
         </div>
         <div class="ps-meta">
             <span><?php echo htmlspecialchars(isset($MSG_PROBLEM) ? $MSG_PROBLEM : '题目'); ?>：<a href="problem.php?id=<?php echo intval($ps_problem['problem_id']); ?>">#<?php echo intval($ps_problem['problem_id']); ?> <?php echo htmlspecialchars($ps_problem['title']); ?></a></span>
-            <span><?php echo htmlspecialchars(isset($MSG_PROBLEM_SOLUTION_AUTHOR) ? $MSG_PROBLEM_SOLUTION_AUTHOR : '作者'); ?>：<a href="userinfo.php?user=<?php echo urlencode($ps_solution['user_id']); ?>"><?php echo htmlspecialchars($ps_solution['user_id']); ?></a></span>
+            <span><?php echo htmlspecialchars(isset($MSG_PROBLEM_SOLUTION_AUTHOR) ? $MSG_PROBLEM_SOLUTION_AUTHOR : '作者'); ?>：<?php if (trim((string)$ps_solution['user_id']) !== ''): ?><a href="userinfo.php?user=<?php echo urlencode($ps_solution['user_id']); ?>"><?php echo htmlspecialchars($ps_solution['user_id']); ?></a><?php else: ?><?php echo htmlspecialchars(problem_solution_author_label($ps_solution['user_id'])); ?><?php endif; ?></span>
             <span><?php echo htmlspecialchars(isset($MSG_PROBLEM_SOLUTION_TIME) ? $MSG_PROBLEM_SOLUTION_TIME : '更新时间'); ?>：<?php echo htmlspecialchars($ps_solution['update_time']); ?></span>
             <span class="ps-badge source"><?php echo htmlspecialchars(isset($MSG_PROBLEM_SOLUTION_SOURCE) ? $MSG_PROBLEM_SOLUTION_SOURCE : '来源'); ?>：<?php echo htmlspecialchars(problem_solution_source_label($ps_solution['source'])); ?></span>
             <?php if ($st !== 1): ?>
@@ -208,7 +208,7 @@ if (file_exists(__DIR__ . "/../$OJ_TEMPLATE/header.php")) {
                         <?php endif; ?>
                     </div>
                     <div class="ps-meta">
-                        <span><?php echo htmlspecialchars(isset($MSG_PROBLEM_SOLUTION_AUTHOR) ? $MSG_PROBLEM_SOLUTION_AUTHOR : '作者'); ?>：<?php echo htmlspecialchars($s['user_id']); ?></span>
+                        <span><?php echo htmlspecialchars(isset($MSG_PROBLEM_SOLUTION_AUTHOR) ? $MSG_PROBLEM_SOLUTION_AUTHOR : '作者'); ?>：<?php echo htmlspecialchars(problem_solution_author_label($s['user_id'])); ?></span>
                         <span><?php echo htmlspecialchars(isset($MSG_PROBLEM_SOLUTION_TIME) ? $MSG_PROBLEM_SOLUTION_TIME : '更新时间'); ?>：<?php echo htmlspecialchars($s['update_time']); ?></span>
                         <span class="ps-badge source"><?php echo htmlspecialchars(problem_solution_source_label($s['source'])); ?></span>
                     </div>

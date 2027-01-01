@@ -132,7 +132,7 @@ foreach ($sc_rows as $r) {
             <td style="text-align:left;">
                 <a href="problem_solution_edit.php?id=<?php echo intval($r['id']); ?>"><?php echo htmlspecialchars($r['title'] !== '' ? $r['title'] : '（无标题）'); ?></a>
             </td>
-            <td><?php echo htmlspecialchars($r['user_id']); ?></td>
+            <td><?php echo htmlspecialchars(problem_solution_author_label($r['user_id'])); ?></td>
             <td><?php echo htmlspecialchars(problem_solution_source_label($r['source'])); ?></td>
             <td><span class="label <?php echo $badge; ?>"><?php echo htmlspecialchars(problem_solution_status_label($st)); ?></span></td>
             <td><?php echo htmlspecialchars($r['update_time']); ?></td>
