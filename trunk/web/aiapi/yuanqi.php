@@ -96,7 +96,7 @@ if((isset($_SESSION[$skpre.'_administrator'])|| isset($_SESSION[$skpre.'_problem
 示例参考：鲸鱼背上的古书店、液态时钟、云朵收银机。
 
 现在，请根据以上规则生成一个新的标题。";
-                       $prompt_user="今天是".date("Y-m-d H:i:s").",找找最新的热点新闻，最近的节日、历史上的今天，给你一个随机数".rand()."，帮我想一个标题吧，不要多余的解释，就一个标题。";
+                       $prompt_user="今天是".date("Y-m-d H:i:s").",最近的节日、历史上的今天，给你一个随机数".rand()."，帮我想一个标题吧，不要多余的解释，就一个标题。";
 		      if(isset($temperature)) $temperature=1.2;
                }else{
 

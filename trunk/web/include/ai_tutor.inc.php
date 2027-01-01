@@ -106,6 +106,73 @@ if (!function_exists('ai_tutor_submission_context')) {
     }
 }
 
+if (!function_exists('ai_tutor_reference_context')) {
+    // 读取该题已审核通过的题解和已有的 AC 提交代码，作为 AI 助教的参考材料。
+    // 必须明确标注为“参考材料”，与当前学生本人的最近一次提交区分开，避免 AI 混淆。
+    function ai_tutor_reference_context($pid) {
+        $pid = intval($pid);
+        if ($pid <= 0) return '';
+
+        $solutions = pdo_query(
+            "SELECT `id`, `title`, `content` FROM `problem_solution`
+             WHERE `problem_id`=? AND `status`=1
+             ORDER BY `update_time` DESC, `id` DESC LIMIT 2",
+            $pid
+        );
+        $ac_rows = pdo_query(
+            "SELECT s.solution_id, s.language, sc.source AS source
+             FROM `solution` s
+             LEFT JOIN `source_code_user` sc ON sc.solution_id=s.solution_id
+             WHERE (s.problem_id=? OR s.problem_id=?) AND s.result=4
+             ORDER BY s.solution_id ASC LIMIT 1",
+            $pid, -$pid
+        );
+
+        $sol_blocks = array();
+        if (is_array($solutions)) {
+            $idx = 0;
+            foreach ($solutions as $row) {
+                $content = isset($row['content']) ? trim((string)$row['content']) : '';
+                if ($content === '') continue;
+                $idx++;
+                $title = isset($row['title']) ? trim((string)$row['title']) : '';
+                if ($title === '') $title = '题解 #' . intval($row['id']);
+                $sol_blocks[] = $idx . '. 标题：' . $title . "\n" . ai_tutor_truncate($content, 700);
+                if ($idx >= 2) break;
+            }
+        }
+
+        $ac_block = '';
+        if (is_array($ac_rows) && isset($ac_rows[0])) {
+            $ac = $ac_rows[0];
+            $ac_sid = intval(isset($ac['solution_id']) ? $ac['solution_id'] : 0);
+            $ac_lang = intval(isset($ac['language']) ? $ac['language'] : 0);
+            $ac_code = isset($ac['source']) ? (string)$ac['source'] : '';
+            if (trim($ac_code) === '' && $ac_sid > 0) {
+                $sc = pdo_query("SELECT `source` FROM `source_code` WHERE `solution_id`=? LIMIT 1", $ac_sid);
+                if (!empty($sc) && isset($sc[0]['source'])) $ac_code = (string)$sc[0]['source'];
+            }
+            if (trim($ac_code) !== '') {
+                $ac_block = "【参考：已有 AC 代码】（提交 #{$ac_sid}，语言编号 {$ac_lang}；仅作参考，不是学生本人的提交）\n```\n"
+                    . ai_tutor_truncate($ac_code, 1400) . "\n```";
+            }
+        }
+
+        if (empty($sol_blocks) && $ac_block === '') return '';
+
+        $out = "【参考材料（非学生本人提交）】\n"
+            . "以下内容是站点为本题准备的参考资料，仅用于帮助你核对思路与实现；它们不是学生本人的代码或提交，"
+            . "请勿当作学生的作答来分析，也不要向学生原样给出完整可提交代码。\n";
+        if (!empty($sol_blocks)) {
+            $out .= "【参考：已审核题解】\n" . implode("\n\n", $sol_blocks) . "\n";
+        }
+        if ($ac_block !== '') {
+            $out .= $ac_block . "\n";
+        }
+        return $out;
+    }
+}
+
 if (!function_exists('ai_tutor_sanitize_history')) {
     // 清洗前端提交的多轮对话历史：只保留 user/assistant 角色，限制条数、单条与总长度。
     function ai_tutor_sanitize_history($raw, $max_items = 4, $max_chars = 600, $max_total = 2000) {
