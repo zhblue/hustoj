@@ -36,12 +36,16 @@ if ($sid > 0) {
     }
 }
 
+// AI 自动生成的题解（待审核/被拒绝）允许作者本人继续编辑，
+// 不受 $OJ_SOLUTION_USER_SUBMIT 用户投稿开关限制。
+$view_editing_ai_solution = ($view_solution && (string)$view_solution['source'] === 'ai');
+
 if ($view_error === '') {
     $view_problem = problem_solution_problem_visible($pid);
     if (!$view_problem) {
         http_response_code(404);
         $view_error = isset($MSG_NO_SUCH_PROBLEM) ? strip_tags($MSG_NO_SUCH_PROBLEM) : '题目当前不可用。';
-    } else if (!problem_solution_user_can_submit($pid, $user_id, $view_submit_reason)) {
+    } else if (!$view_editing_ai_solution && !problem_solution_user_can_submit($pid, $user_id, $view_submit_reason)) {
         http_response_code(403);
         $view_error = $view_submit_reason;
     } else {

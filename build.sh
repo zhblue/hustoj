@@ -1,14 +1,20 @@
-#!/bin/sh
+#!/bin/bash
+# 构建 HUSTOJ Debian/Ubuntu 安装包（.deb），产物输出到仓库根目录。
+# .deb 版本号默认取打包当天北京时间日期（YY.M.D），可用环境变量 DEB_VERSION 覆盖。
+set -euxo pipefail
 
-sudo apt-get -y install debhelper build-essential:native
-set -ex \
-&& git clone https://github.com/zhblue/hustoj.git \
-&& git clone https://github.com/zhblue/hustoj-deb-ubuntu.git \
-&& cp hustoj/trunk/* hustoj-deb-ubuntu \
-&& chmod 711 -R hustoj-deb-ubuntu \
-&& cd hustoj-deb-ubuntu
+export DEBIAN_FRONTEND=noninteractive
 
-# 将 .deb 版本号更新为打包日期（YY.M.D，默认按北京时间 UTC+8 计算），可用 DEB_VERSION 手动指定
+sudo apt-get update
+sudo apt-get -y install debhelper build-essential:native dpkg-dev fakeroot zlib1g-dev libmysqlclient-dev
+
+git clone --depth 1 https://github.com/zhblue/hustoj-deb-ubuntu.git
+cp -a trunk/. hustoj-deb-ubuntu/
+chmod 711 -R hustoj-deb-ubuntu
+cd hustoj-deb-ubuntu
+
+# 将 .deb 版本号更新为打包日期（YY.M.D，北京时间 UTC+8 计算）。
+# 模板版本号比当天日期更新时保留模板版本，避免版本倒退。
 BUILD_VERSION="${DEB_VERSION:-$(date -u -d '+8 hours' +%y.%-m.%-d)}"
 OLD_VERSION="$(sed -n '1s/^hustoj (\([^)]*\)).*/\1/p' debian/changelog)"
 if [ -n "$OLD_VERSION" ] && dpkg --compare-versions "$BUILD_VERSION" lt "$OLD_VERSION"; then
@@ -19,7 +25,6 @@ sed -i "1s/^hustoj ([^)]*)/hustoj (${BUILD_VERSION})/" debian/changelog
 echo "本次 .deb 版本号：$BUILD_VERSION"
 head -n 1 debian/changelog
 
-dpkg-buildpackage
+fakeroot dpkg-buildpackage -us -uc -b
 cd ..
-#sudo dpkg -i *.deb || sudo apt-get install -f -y
-exit 0
+ls -lh ./*.deb

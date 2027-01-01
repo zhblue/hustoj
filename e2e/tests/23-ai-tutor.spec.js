@@ -364,6 +364,95 @@ test.describe('ai tutor', () => {
     await ctx.dispose();
   });
 
+  test('POST ai_tutor adds approved solutions and AC code as reference context distinct from own submission', async ({ playwright }) => {
+    clearTutorTasks();
+    exec("DELETE FROM problem_solution WHERE problem_id=1000");
+    exec(
+      "INSERT INTO problem_solution (problem_id,user_id,title,content,source,status,create_time,update_time) VALUES " +
+        "(1000,'admin','A+B 已审核题解','APPROVED_SOLUTION_MARKER 读入 a 和 b 后输出 a+b','admin',1,NOW(),NOW())," +
+        "(1000,'admin','待审核题解','PENDING_SOLUTION_SHOULD_NOT_APPEAR','user',0,NOW(),NOW())," +
+        "(1000,'admin','被拒绝题解','REJECTED_SOLUTION_SHOULD_NOT_APPEAR','user',2,NOW(),NOW())"
+    );
+
+    const ctx = await newCtx(playwright, 'testuser');
+    let res = await ctx.post('/aiapi/demo.php', {
+      form: {
+        action: 'ai_tutor',
+        ask_token: await fetchAskToken(ctx),
+        message: '请参考题解帮我看看这道题怎么想',
+        pid: '1000',
+        attach_submission: '1',
+        history: '[]',
+      },
+      failOnStatusCode: false,
+    });
+    let text = (await res.text()).trim();
+    assertNoPhpError(text, 'POST ai_tutor reference');
+    expect(text).toMatch(/^\d+$/);
+    const id = parseInt(text, 10);
+    expect(id).toBeGreaterThan(0);
+
+    const row = parseJsonHex(
+      `SELECT HEX(JSON_OBJECT('request_body',request_body)) FROM openai_task_queue WHERE id=${id}`
+    );
+    const prompt = JSON.parse(row.request_body).messages.slice(-1)[0].content;
+    // 学生自己的最近一次提交（solution #15）与参考材料分别标注
+    expect(prompt).toContain('【学生最近一次提交】');
+    expect(prompt).toContain('提交编号：#15');
+    expect(prompt).toContain('<?php echo 1; ?>');
+    expect(prompt).toContain('【参考材料（非学生本人提交）】');
+    // 仅提供已审核通过的题解，待审核/被拒绝的不会出现
+    expect(prompt).toContain('【参考：已审核题解】');
+    expect(prompt).toContain('A+B 已审核题解');
+    expect(prompt).toContain('APPROVED_SOLUTION_MARKER');
+    expect(prompt).not.toContain('PENDING_SOLUTION_SHOULD_NOT_APPEAR');
+    expect(prompt).not.toContain('REJECTED_SOLUTION_SHOULD_NOT_APPEAR');
+    // AC 代码取自已有 AC 提交（solution #1），并明确标注不是学生本人的提交
+    expect(prompt).toContain('【参考：已有 AC 代码】');
+    expect(prompt).toContain('提交 #1');
+    expect(prompt).toContain('cout<<a+b<<endl');
+    // 参考材料必须排在学生最近一次提交之后，且学生提交段落内不应混入参考 AC 代码
+    const ownIdx = prompt.indexOf('【学生最近一次提交】');
+    const refIdx = prompt.indexOf('【参考材料（非学生本人提交）】');
+    expect(ownIdx).toBeGreaterThan(-1);
+    expect(refIdx).toBeGreaterThan(ownIdx);
+    const ownPart = prompt.slice(ownIdx, refIdx);
+    expect(ownPart).toContain('提交编号：#15');
+    expect(ownPart).not.toContain('cout<<a+b<<endl');
+
+    exec(`DELETE FROM openai_task_queue WHERE id=${id}`);
+
+    // 没有审核通过题解时：仍提供 AC 代码参考，但不输出题解参考段落
+    exec("DELETE FROM problem_solution WHERE problem_id=1000");
+    res = await ctx.post('/aiapi/demo.php', {
+      form: {
+        action: 'ai_tutor',
+        ask_token: await fetchAskToken(ctx),
+        message: '只有 AC 代码时怎么参考',
+        pid: '1000',
+        attach_submission: '0',
+        history: '[]',
+      },
+      failOnStatusCode: false,
+    });
+    text = (await res.text()).trim();
+    assertNoPhpError(text, 'POST ai_tutor reference ac only');
+    expect(text).toMatch(/^\d+$/);
+    const id2 = parseInt(text, 10);
+    const row2 = parseJsonHex(
+      `SELECT HEX(JSON_OBJECT('request_body',request_body)) FROM openai_task_queue WHERE id=${id2}`
+    );
+    const prompt2 = JSON.parse(row2.request_body).messages.slice(-1)[0].content;
+    expect(prompt2).toContain('【参考：已有 AC 代码】');
+    expect(prompt2).toContain('cout<<a+b<<endl');
+    expect(prompt2).not.toContain('【参考：已审核题解】');
+    expect(prompt2).not.toContain('【学生最近一次提交】');
+
+    exec(`DELETE FROM openai_task_queue WHERE id=${id2}`);
+    exec("DELETE FROM problem_solution WHERE problem_id=1000");
+    await ctx.dispose();
+  });
+
   test('POST ai_tutor reuses completed answer for identical question without inserting new task', async ({ playwright }) => {
     clearTutorTasks();
     exec("UPDATE users SET coin_earned=100, coin_bonus=0, coin_spent=0 WHERE user_id='testuser'");

@@ -565,7 +565,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'OJ_CONTEST_RANK_FIX_HEADER','OJ_OI_MODE','OJ_OI_1_SOLUTION_ONLY',
         'OJ_CE_PENALTY','OJ_APPENDCODE','OJ_OFFLINE_ZIP_CCF_DIRNAME',
         'OJ_NOIP_HINT','OJ_DL_1ST_WA_ONLY','OJ_RECENT_CONTEST',
-        'OJ_REMOTE_JUDGE','OJ_NICK_IMMUTABLE',
+        'OJ_REMOTE_JUDGE','OJ_NICK_IMMUTABLE','OJ_AI_SOLUTION_AUTO',
     ];
 
     $saved = 0;
@@ -586,7 +586,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'OJ_CONTEST_RANK_FIX_HEADER','OJ_OI_MODE','OJ_OI_1_SOLUTION_ONLY',
         'OJ_CE_PENALTY','OJ_APPENDCODE','OJ_OFFLINE_ZIP_CCF_DIRNAME',
         'OJ_NOIP_HINT','OJ_DL_1ST_WA_ONLY','OJ_RECENT_CONTEST',
-        'OJ_REMOTE_JUDGE','OJ_NICK_IMMUTABLE',
+        'OJ_REMOTE_JUDGE','OJ_NICK_IMMUTABLE','OJ_AI_SOLUTION_AUTO',
     ];
 
     // 如果开启了 SaaS 模式，阻止 SMTP_PASS 被保存（表单不显示，但 POST 可能带值）
@@ -739,6 +739,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .btn-save:hover { background: #1e4087; }
         .tab-footer { margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee; }
         .beta-tag { background: #ffc107; color: #333; font-size: 10px; padding: 1px 5px; border-radius: 3px; margin-left: 4px; }
+        .settings-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #fff; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); padding: 12px 16px; margin-bottom: 14px; position: sticky; top: 0; z-index: 20; }
+        #cfg-search { flex: 1 1 260px; max-width: 460px; padding: 8px 12px; border: 1px solid #cfd8e3; border-radius: 4px; font-size: 13px; }
+        #cfg-search:focus { outline: none; border-color: #2c5aa0; box-shadow: 0 0 0 2px rgba(44,90,160,0.15); }
+        .cfg-only-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #333; cursor: pointer; white-space: nowrap; }
+        .cfg-only-label input[type="checkbox"] { margin-top: 0; }
+        .cfg-btn-reset { background: #eef3fb; border: 1px solid #c8d8f0; color: #2c5aa0; padding: 7px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+        .cfg-btn-reset:hover { background: #dfeafb; }
+        .cfg-filter-summary { font-size: 12px; color: #666; margin-left: auto; }
+        .row.cfg-hidden { display: none !important; }
+        .row.cfg-modified { border-left: 3px solid #e67e22; background: #fff8ef; }
+        .tab-nav li a .tab-count { display: none; margin-left: 5px; padding: 0 5px; border-radius: 8px; background: #e8f0ff; color: #2c5aa0; font-size: 11px; font-weight: normal; }
+        .cfg-no-result { display: none; padding: 30px 20px; text-align: center; color: #888; font-size: 13px; background: #fff; border-radius: 0 0 6px 6px; }
     </style>
 </head>
 <body>
@@ -762,6 +774,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <span>📛 系统名：<strong><?php echo cfg('OJ_NAME'); ?></strong></span>
             </div>
         </div>
+    </div>
+
+    <div class="settings-toolbar" id="settings-toolbar">
+        <input type="search" id="cfg-search" placeholder="搜索配置项：如 OJ_AI、邮箱、比赛、验证码…" autocomplete="off">
+        <label class="cfg-only-label"><input type="checkbox" id="cfg-only-modified"> 仅看已修改项</label>
+        <button type="button" id="cfg-reset-filter" class="cfg-btn-reset">清除筛选</button>
+        <span id="cfg-filter-summary" class="cfg-filter-summary"></span>
     </div>
 
     <form method="post" id="settings-form">
@@ -982,6 +1001,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ['OJ_CONTEST_TOTAL_100', '比赛按 100 分计分'],
             ['OJ_OLD_FASHIONED', '保留原始版本界面习惯'],
             ['OJ_AINO', '开启 AI 防作弊提示'],
+            ['OJ_AI_SOLUTION_AUTO', '自动为已有 AC 提交但还没有题解的题目生成 AI 题解（待审核，需配置 $OJ_AI_API_URL）'],
             ['OJ_SHOW_DIFF', 'WA 时显示对比说明'],
             ['OJ_SHOW_METAL', '榜单按比例显示奖牌'],
             ['OJ_HIDE_RIGHT_ANSWER', '隐藏选择填空的正确答案'],
@@ -1080,6 +1100,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         echo '</div></div>';
         ?>
 
+        <div id="cfg-no-result" class="cfg-no-result">没有找到匹配的配置项，请尝试其他关键词或取消“仅看已修改项”。</div>
+
         <?php require_once ("../include/set_post_key.php"); ?>
         <div class="card tab-footer" style="border-radius:6px; margin-top:0;">
             <button type="submit" class="btn-save">💾 保存设置</button>
@@ -1089,14 +1111,128 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <script>
 $(function() {
+    function activateTab(tabId) {
+        $('.tab-nav a').removeClass('active');
+        $('.tab-nav a[data-tab="' + tabId + '"]').addClass('active');
+        $('.tab-content').removeClass('active');
+        $('#' + tabId).addClass('active');
+    }
+
+    var $rows = $('.tab-content .row').filter(function() {
+        return $(this).find('[name^="cfg_"]').length > 0;
+    });
+
+    function rowState($row) {
+        var state = [];
+        $row.find('[name^="cfg_"]').each(function() {
+            var el = this;
+            state.push([el.name, el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value]);
+        });
+        return JSON.stringify(state);
+    }
+
+    $rows.each(function() {
+        var $row = $(this);
+        $row.data('cfgBaseline', rowState($row));
+    });
+
+    function isModified($row) {
+        return rowState($row) !== $row.data('cfgBaseline');
+    }
+
+    function rowSearchText($row) {
+        var parts = [$row.text()];
+        $row.find('[name^="cfg_"]').each(function() {
+            parts.push(this.name);
+            if (this.type !== 'checkbox') parts.push(this.value);
+        });
+        return parts.join(' ').toLowerCase();
+    }
+
+    function applyFilter() {
+        var q = $.trim(String($('#cfg-search').val() || '')).toLowerCase();
+        var onlyMod = $('#cfg-only-modified').is(':checked');
+        var filtering = q !== '' || onlyMod;
+        var totalShown = 0;
+        var modifiedCount = 0;
+        var counts = {};
+
+        $('.tab-content').each(function() {
+            var tabId = this.id;
+            var shown = 0;
+            $(this).find('.row').each(function() {
+                var $row = $(this);
+                if (!$row.find('[name^="cfg_"]').length) return;
+                var mod = isModified($row);
+                $row.toggleClass('cfg-modified', mod);
+                if (mod) modifiedCount++;
+                var match = true;
+                if (onlyMod && !mod) match = false;
+                if (match && q !== '' && rowSearchText($row).indexOf(q) === -1) match = false;
+                $row.toggleClass('cfg-hidden', !match);
+                if (match) { shown++; totalShown++; }
+            });
+            counts[tabId] = shown;
+        });
+
+        $('.tab-nav a').each(function() {
+            var $a = $(this);
+            var tabId = $a.data('tab');
+            var $badge = $a.find('.tab-count');
+            if (!$badge.length) {
+                $badge = $('<span class="tab-count"></span>').appendTo($a);
+            }
+            if (filtering) {
+                $badge.text(counts[tabId] || 0).show();
+            } else {
+                $badge.hide().text('');
+            }
+        });
+
+        if (filtering) {
+            var $active = $('.tab-nav a.active');
+            var activeTab = $active.data('tab');
+            if (!counts[activeTab]) {
+                var $first = $('.tab-nav a').filter(function() {
+                    return (counts[$(this).data('tab')] || 0) > 0;
+                }).first();
+                if ($first.length) {
+                    activateTab($first.data('tab'));
+                }
+            }
+        }
+
+        var summary = '';
+        if (filtering) {
+            summary = '匹配 ' + totalShown + ' 项';
+            if (onlyMod) summary += '（已修改 ' + modifiedCount + ' 项）';
+        } else if (modifiedCount > 0) {
+            summary = '已修改 ' + modifiedCount + ' 项';
+        }
+        $('#cfg-filter-summary').text(summary);
+        $('#cfg-no-result').toggle(totalShown === 0 && filtering);
+    }
 
     $('.tab-nav a').click(function(e) {
         e.preventDefault();
-        $('.tab-nav a').removeClass('active');
-        $(this).addClass('active');
-        $('.tab-content').removeClass('active');
-        $('#' + $(this).data('tab')).addClass('active');
+        activateTab($(this).data('tab'));
     });
+
+    $('#cfg-search').on('input', applyFilter);
+    $('#cfg-search').on('keydown', function(e) {
+        if (e.key === 'Enter' || e.keyCode === 13) {
+            e.preventDefault();
+        }
+    });
+    $('#cfg-only-modified').on('change', applyFilter);
+    $('#cfg-reset-filter').on('click', function() {
+        $('#cfg-search').val('');
+        $('#cfg-only-modified').prop('checked', false);
+        applyFilter();
+    });
+    $('#settings-form').on('input change', '[name^="cfg_"]', applyFilter);
+
+    applyFilter();
 });
 </script>
 
