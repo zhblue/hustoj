@@ -82,7 +82,7 @@ if (file_exists(__DIR__ . "/../$OJ_TEMPLATE/header.php")) {
             </div>
             <div class="pe-field">
                 <label for="ps-content-input"><?php echo htmlspecialchars($pe_msg_content); ?></label>
-                <textarea id="ps-content-input" name="content" data-markdown-editor="1" required placeholder="支持 Markdown 和 LaTeX 公式（$...$ / $$...$$）。可以分析题意、思路、正确性、复杂度与易错点，不一定需要完整代码。"><?php echo htmlspecialchars(isset($pe_solution['content']) ? $pe_solution['content'] : ''); ?></textarea>
+                <textarea id="ps-content-input" name="content" data-markdown-editor="1" data-draft-key="solution-user-<?php echo !empty($pe_is_edit) ? ('edit-' . intval($pe_solution['id'])) : ('new-' . intval($pe_problem['problem_id'])); ?>" required placeholder="支持 Markdown 和 LaTeX 公式（$...$ / $$...$$）。可以分析题意、思路、正确性、复杂度与易错点，不一定需要完整代码。"><?php echo htmlspecialchars(isset($pe_solution['content']) ? $pe_solution['content'] : ''); ?></textarea>
             </div>
             <div class="pe-actions">
                 <button type="submit" class="pe-btn primary">提交题解</button>

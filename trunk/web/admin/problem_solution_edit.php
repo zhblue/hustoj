@@ -135,7 +135,7 @@ $ps_edit_cfg_json = json_encode($ps_edit_cfg, JSON_UNESCAPED_UNICODE | JSON_HEX_
 
     <div class="form-group">
         <label><?php echo htmlspecialchars(isset($MSG_PROBLEM_SOLUTION_CONTENT) ? $MSG_PROBLEM_SOLUTION_CONTENT : '题解内容'); ?></label>
-        <textarea class="form-control" name="content" rows="24" data-markdown-editor="1" style="font-family:Consolas,Monaco,monospace;line-height:1.6;"><?php echo htmlspecialchars($content); ?></textarea>
+        <textarea class="form-control" name="content" rows="24" data-markdown-editor="1" data-draft-key="solution-admin-<?php echo $id > 0 ? intval($id) : 'new-' . intval($problem_id); ?>" style="font-family:Consolas,Monaco,monospace;line-height:1.6;"><?php echo htmlspecialchars($content); ?></textarea>
     </div>
 
     <div class="form-group">

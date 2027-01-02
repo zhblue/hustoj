@@ -19,11 +19,16 @@ if (!function_exists('login_guard_fail_counts')) {
     function login_guard_fail_counts($user_id, $ip) {
         list($limit, $window, $captcha_after) = login_guard_config();
         $since = date('Y-m-d H:i:s', time() - $window * 60);
+        // 只统计“最近一次成功登录之后”的失败，成功登录后连续失败计数自动重置
         $rows = pdo_query(
             "SELECT
-                (SELECT COUNT(1) FROM loginlog WHERE user_id=? AND password='login fail' AND time>=?) AS user_fail,
-                (SELECT COUNT(1) FROM loginlog WHERE ip=? AND password='login fail' AND time>=?) AS ip_fail",
-            (string)$user_id, $since, (string)$ip, $since
+                (SELECT COUNT(1) FROM loginlog
+                   WHERE user_id=? AND password='login fail' AND time>=?
+                     AND time > COALESCE((SELECT MAX(ok.time) FROM loginlog ok WHERE ok.user_id=? AND ok.password='login ok'), '1970-01-01 00:00:00')) AS user_fail,
+                (SELECT COUNT(1) FROM loginlog
+                   WHERE ip=? AND password='login fail' AND time>=?
+                     AND time > COALESCE((SELECT MAX(ok2.time) FROM loginlog ok2 WHERE ok2.ip=? AND ok2.password='login ok'), '1970-01-01 00:00:00')) AS ip_fail",
+            (string)$user_id, $since, (string)$user_id, (string)$ip, $since, (string)$ip
         );
         $user_fail = 0;
         $ip_fail = 0;
@@ -63,8 +68,10 @@ if (!function_exists('login_guard_captcha_required_for_ip')) {
         if ($ip === null) $ip = isset($GLOBALS['ip']) ? $GLOBALS['ip'] : (isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '');
         $since = date('Y-m-d H:i:s', time() - $window * 60);
         $rows = pdo_query(
-            "SELECT COUNT(1) AS cnt FROM loginlog WHERE ip=? AND password='login fail' AND time>=?",
-            (string)$ip, $since
+            "SELECT COUNT(1) AS cnt FROM loginlog
+              WHERE ip=? AND password='login fail' AND time>=?
+                AND time > COALESCE((SELECT MAX(ok.time) FROM loginlog ok WHERE ok.ip=? AND ok.password='login ok'), '1970-01-01 00:00:00')",
+            (string)$ip, $since, (string)$ip
         );
         $ip_fail = (!empty($rows) && isset($rows[0]['cnt'])) ? intval($rows[0]['cnt']) : 0;
         return $ip_fail >= $captcha_after;

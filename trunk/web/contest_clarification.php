@@ -10,6 +10,7 @@ require_once('./include/my_func.inc.php');
 require_once('./include/setlang.php');
 require_once('./include/const.inc.php');
 require_once('./include/contest_clarification.inc.php');
+require_once('./include/audit_log.inc.php');
 
 if (!isset($_GET['cid']) && !isset($_POST['cid'])) {
     header("location:contest.php");
@@ -37,30 +38,49 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $clar_error = '请先登录后再提问。';
         } elseif (!$contest_ok) {
             $clar_error = '当前无法在该比赛中提问。';
+        } elseif (!empty($contest_is_over)) {
+            $clar_error = '比赛已结束，无法继续提问。';
         } elseif ($question === '') {
             $clar_error = '请输入你的问题。';
         } elseif ($q_len > 1000) {
             $clar_error = '问题太长了，请精简到 1000 字以内。';
         } else {
-            if ($q_pid > 0) {
-                $okp = pdo_query("SELECT 1 FROM contest_problem WHERE contest_id=? AND problem_id=?", $cid, $q_pid);
-                if (empty($okp)) $q_pid = 0;
+            $clar_interval = isset($OJ_CONTEST_CLAR_INTERVAL) ? intval($OJ_CONTEST_CLAR_INTERVAL) : 30;
+            if ($clar_interval > 0) {
+                $recent = pdo_query(
+                    "SELECT COUNT(1) AS cnt FROM contest_clarification WHERE contest_id=? AND user_id=? AND create_time > DATE_SUB(NOW(), INTERVAL " . $clar_interval . " SECOND)",
+                    $cid, $clar_user_id
+                );
+                if (!empty($recent) && isset($recent[0]['cnt']) && intval($recent[0]['cnt']) > 0) {
+                    $clar_error = '提问太频繁，请 ' . $clar_interval . ' 秒后再试。';
+                }
             }
-            pdo_query(
-                "INSERT INTO `contest_clarification` (`contest_id`,`problem_id`,`user_id`,`question`,`answer`,`answer_user`,`is_public`,`status`,`create_time`,`update_time`)
-                 VALUES (?,?,?,?,'','',0,0,NOW(),NOW())",
-                $cid, $q_pid, $clar_user_id, $question
-            );
-            $clar_notice = '提问已提交，管理员回答后会在本页显示。';
+            if ($clar_error === '') {
+                if ($q_pid > 0) {
+                    $okp = pdo_query("SELECT 1 FROM contest_problem WHERE contest_id=? AND problem_id=?", $cid, $q_pid);
+                    if (empty($okp)) $q_pid = 0;
+                }
+                pdo_query(
+                    "INSERT INTO `contest_clarification` (`contest_id`,`problem_id`,`user_id`,`question`,`answer`,`answer_user`,`is_public`,`status`,`create_time`,`update_time`)
+                     VALUES (?,?,?,?,'','',0,0,NOW(),NOW())",
+                    $cid, $q_pid, $clar_user_id, $question
+                );
+                $clar_notice = '提问已提交，管理员回答后会在本页显示。';
+            }
         }
     } elseif ($act === 'answer' || $act === 'delete') {
         $row_id = isset($_POST['id']) ? intval($_POST['id']) : 0;
+        $old_rows = ($row_id > 0) ? pdo_query("SELECT user_id, question, answer FROM contest_clarification WHERE id=? AND contest_id=?", $row_id, $cid) : array();
         if (!$clar_is_manager) {
             $clar_error = '没有权限管理该比赛的提问。';
-        } elseif ($row_id <= 0 || empty(pdo_query("SELECT 1 FROM contest_clarification WHERE id=? AND contest_id=?", $row_id, $cid))) {
+        } elseif ($row_id <= 0 || empty($old_rows)) {
             $clar_error = '提问不存在。';
         } elseif ($act === 'delete') {
             pdo_query("DELETE FROM contest_clarification WHERE id=? AND contest_id=?", $row_id, $cid);
+            audit_log('contest.clarification.delete', $row_id, array(
+                'contest_id' => $cid,
+                'asker' => isset($old_rows[0]['user_id']) ? (string)$old_rows[0]['user_id'] : '',
+            ));
             $clar_notice = '该提问已删除。';
         } else {
             $answer = isset($_POST['answer']) ? trim((string)$_POST['answer']) : '';
@@ -71,10 +91,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } elseif ($a_len > 2000) {
                 $clar_error = '回答不能超过 2000 字。';
             } else {
+                $old_answer = isset($old_rows[0]['answer']) ? (string)$old_rows[0]['answer'] : '';
+                $asker = isset($old_rows[0]['user_id']) ? (string)$old_rows[0]['user_id'] : '';
                 pdo_query(
                     "UPDATE `contest_clarification` SET `answer`=?, `answer_user`=?, `is_public`=?, `status`=1, `update_time`=NOW() WHERE id=? AND contest_id=?",
                     $answer, $clar_user_id, $is_public, $row_id, $cid
                 );
+                audit_log('contest.clarification.answer', $row_id, array(
+                    'contest_id' => $cid,
+                    'public' => $is_public,
+                    'first_answer' => ($old_answer === '' ? 1 : 0),
+                ));
+                // 首次回答时给提问者发送站内信通知（未读状态由 mail.new_mail 表示）
+                if ($old_answer === '' && $asker !== '' && $asker !== $clar_user_id) {
+                    $ct_rows = pdo_query("SELECT title FROM contest WHERE contest_id=?", $cid);
+                    $ct_title = (!empty($ct_rows) && isset($ct_rows[0]['title'])) ? (string)$ct_rows[0]['title'] : ('#' . $cid);
+                    $mail_title = '比赛提问有新回复（#' . $row_id . '）';
+                    $mail_content = "你在比赛《" . $ct_title . "》中的提问已有回复：\n\n"
+                        . "提问：" . (isset($old_rows[0]['question']) ? (string)$old_rows[0]['question'] : '') . "\n\n"
+                        . "回复：" . $answer . "\n\n"
+                        . "查看：contest_clarification.php?cid=" . intval($cid);
+                    pdo_query(
+                        "INSERT INTO `mail` (`to_user`,`from_user`,`title`,`content`,`new_mail`,`in_date`) VALUES (?,?,?,?,1,NOW())",
+                        $asker, $clar_user_id, $mail_title, $mail_content
+                    );
+                }
                 $clar_notice = '回答已保存。';
             }
         }
@@ -98,18 +139,30 @@ if (is_array($cp_rows)) {
     }
 }
 
+$clar_perpage = 50;
+$clar_page = isset($_GET['page']) ? max(1, intval($_GET['page'])) : 1;
+$clar_total = 0;
+$clar_pages = 1;
 $clar_rows = array();
-$sql = "SELECT * FROM contest_clarification WHERE contest_id=?";
+$where_sql = "contest_id=?";
 $params = array($cid);
 if (!$clar_is_manager) {
-    $sql .= " AND ((status=1 AND is_public=1) OR user_id=?)";
+    $where_sql .= " AND ((status=1 AND is_public=1) OR user_id=?)";
     $params[] = $clar_user_id;
 }
-$sql .= " ORDER BY id DESC LIMIT 300";
-$rows = pdo_query($sql, ...$params);
+$cnt_rows = pdo_query("SELECT COUNT(1) AS cnt FROM contest_clarification WHERE " . $where_sql, ...$params);
+if (!empty($cnt_rows) && isset($cnt_rows[0]['cnt'])) $clar_total = intval($cnt_rows[0]['cnt']);
+$clar_pages = max(1, intval(ceil($clar_total / $clar_perpage)));
+if ($clar_page > $clar_pages) $clar_page = $clar_pages;
+$clar_offset = ($clar_page - 1) * $clar_perpage;
+$rows = pdo_query(
+    "SELECT * FROM contest_clarification WHERE " . $where_sql . " ORDER BY id DESC LIMIT $clar_offset, $clar_perpage",
+    ...$params
+);
 if (is_array($rows)) $clar_rows = $rows;
 
-$clar_can_ask = ($clar_user_id !== '' && $contest_ok);
+$clar_can_ask = ($clar_user_id !== '' && $contest_ok && empty($contest_is_over));
+$clar_ask_closed = ($clar_user_id !== '' && $contest_ok && !empty($contest_is_over));
 $clar_contest_title = isset($view_title) ? $view_title : (isset($MSG_CONTEST) ? $MSG_CONTEST : '比赛');
 $view_title = (isset($MSG_CONTEST) ? $MSG_CONTEST : '比赛') . ' ' . $cid . ' - 提问与澄清';
 

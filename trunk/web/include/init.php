@@ -106,16 +106,21 @@ if(isset($_SERVER["HTTP_USER_AGENT"])){  // 360 or IE use bs3 instead
 }
 
 $ip = '';
-if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-    $ip = $_SERVER['HTTP_CLIENT_IP'];
-} else if (!empty($_SERVER['REMOTE_ADDR'])) {
+if (!empty($_SERVER['REMOTE_ADDR'])) {
     $ip = $_SERVER['REMOTE_ADDR'];
 }
-if (isset($_SERVER['HTTP_X_FORWARDED_FOR']) && !empty(trim($_SERVER['HTTP_X_FORWARDED_FOR']))) {
-    $forwardedIps = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
-    $ip = trim($forwardedIps[0]);
-} else if (isset($_SERVER['HTTP_X_REAL_IP']) && !empty(trim($_SERVER['HTTP_X_REAL_IP']))) {
-    $ip = trim($_SERVER['HTTP_X_REAL_IP']);
+// 仅当允许信任反向代理时才采用客户端可伪造的转发头（防止绕过 IP 维度限流）
+$oj_trust_proxy = !isset($OJ_TRUST_PROXY) || $OJ_TRUST_PROXY;
+if ($oj_trust_proxy) {
+    if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
+        $ip = $_SERVER['HTTP_CLIENT_IP'];
+    }
+    if (isset($_SERVER['HTTP_X_FORWARDED_FOR']) && !empty(trim($_SERVER['HTTP_X_FORWARDED_FOR']))) {
+        $forwardedIps = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
+        $ip = trim($forwardedIps[0]);
+    } else if (isset($_SERVER['HTTP_X_REAL_IP']) && !empty(trim($_SERVER['HTTP_X_REAL_IP']))) {
+        $ip = trim($_SERVER['HTTP_X_REAL_IP']);
+    }
 }
 // 验证IP格式
 $ip = filter_var($ip, FILTER_VALIDATE_IP) ? $ip : '0.0.0.0';

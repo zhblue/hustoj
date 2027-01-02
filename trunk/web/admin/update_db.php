@@ -324,6 +324,22 @@ if(isset($_POST['do'])){
 			echo "=".pdo_query($csql[$i])."<hr>";
 		}
 	}
+	// 新增索引按需创建，避免重复执行报 Duplicate key 错误
+	$extra_indexes = array(
+		array('loginlog', 'ip_time_index', '(`ip`,`time`)'),
+		array('openai_task_queue', 'idx_task_id', '(`task_type`,`id`)'),
+	);
+	foreach($extra_indexes as $idx){
+		list($table, $name, $cols) = $idx;
+		$exists = pdo_query("SHOW INDEX FROM `$DB_NAME`.`$table` WHERE Key_name=?", $name);
+		if (!empty($exists)) {
+			echo "index $table.$name exists<hr>";
+			continue;
+		}
+		$sql = "ALTER TABLE `$DB_NAME`.`$table` ADD INDEX `$name` $cols";
+		echo htmlspecialchars($sql)."<br>";
+		echo "=".pdo_query($sql)."<hr>";
+	}
 }
 ?>
 <div class="container">

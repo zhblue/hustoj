@@ -68,9 +68,10 @@
 | `$OJ_EXPIRY_DAYS` | `365` | 手工/批量创建账号的默认有效期天数 |
 | `$OJ_NEED_LOGIN` | `false` | 全站访问需先登录 |
 | `$OJ_LIMIT_TO_1_IP` | `true` | 同一账号同一时刻只允许一个 IP 登录 |
-| `$OJ_LOGIN_FAIL_LIMIT` | `5` | 统计窗口内最大登录失败次数（用户名达到该值或 IP 达到其 4 倍时短暂锁定，0 表示关闭） |
+| `$OJ_LOGIN_FAIL_LIMIT` | `5` | 统计窗口内连续登录失败达到该值即短暂锁定（用户名达到该值或 IP 达到其 4 倍；成功登录后重新计数，0 表示关闭） |
 | `$OJ_LOGIN_FAIL_WINDOW` | `5` | 登录失败统计窗口（分钟） |
-| `$OJ_LOGIN_FAIL_CAPTCHA_AFTER` | `3` | 同一 IP 在窗口内登录失败达到此次数后，登录表单要求输入验证码 |
+| `$OJ_LOGIN_FAIL_CAPTCHA_AFTER` | `3` | 同一 IP 在窗口内连续失败达到此次数后，登录表单要求输入验证码（成功登录后计数重置） |
+| `$OJ_TRUST_PROXY` | `true` | 是否信任 `Client-IP` / `X-Forwarded-For` / `X-Real-IP` 转发头作为客户端 IP；站点直接暴露公网且无反代时建议设为 `false`，防止伪造转发头绕过 IP 维度限流 |
 | `$OJ_LONG_LOGIN` | `false` | 启用长时间登录 Cookie |
 | `$OJ_KEEP_TIME` | `"30"` | 长登录 Cookie 有效天数（仅 `$OJ_LONG_LOGIN=true` 时生效） |
 | `$OJ_REG_SPEED` | `60` | 每小时同一 IP 最多注册账号数，0 为不限制 |
@@ -156,6 +157,7 @@
 | `$OJ_AI_API_URL` | `"aiapi/demo.php"` | AI 适配器文件，如 `aiapi/qwen.php`、`aiapi/deepseek.php` 等 |
 | `$OJ_AI_API_PRICE` | `1` | 每次运行错误 AI 答疑消耗的积分 |
 | `$OJ_AI_TUTOR` | `true` | AI 助教总开关；设为 `false` 隐藏入口并拒绝 AI 助教请求（拥有 `ai_tutor` 权限的用户不受此开关限制且使用 AI 功能不扣积分） |
+| `$OJ_AI_SOLUTION_MAX_TOKENS` | `2000` | AI 题解生成的输出 token 上限（默认 2000，最小 512；`<=0` 表示不限制），避免生成冗长内容浪费 token |
 | `$OJ_AI_SOLUTION_AUTO` | `false` | 自动为已有 AC 提交但还没有题解的题目生成 AI 题解（待审核，作者为 AC 提交人，内容注明 AI 生成）；仅在 `cron.php` 队列中没有其他任务（无待处理/处理中任务）时才自动生成，且优先为已有 AC 提交的题目生成题解，其次为“多人提交未通过且无 AC 提交”的题目生成题解（作者显示为 AI）；可在后台设置页「功能」中开关，需配置 `$OJ_AI_API_URL` 并运行 `cron.php`；阈值可用 `$OJ_AI_SOLUTION_IDLE_MIN_USERS`（默认 3）、`$OJ_AI_SOLUTION_IDLE_MIN_TRIES`（默认 5）覆盖 |
 | `$OJ_AI_HTML` | `false` | 自定义 AI 外链 HTML；`false` 时关闭 |
 | `$OJ_AINO` | `false` | AI 防作弊提示 |
@@ -193,7 +195,11 @@
 | `$OJ_LOG_URL_HOST_ENABLED` | `false` | 记录 URL Host |
 | `$OJ_LOG_URL_PARAM_ENABLED` | `false` | 记录 URL 参数 |
 | `$OJ_LOG_TRACE_ENABLED` | `false` | 记录调用栈 |
-| `$OJ_AUDIT_LOG_DIR` | `"/var/log/hustoj"` | 后台操作审计日志目录（文件为 `audit_YYYYMMDD.log`，后台“操作审计日志”页查看；目录不可写时回退系统临时目录 `hustoj_audit`） |
+| `$OJ_AUDIT_LOG_DIR` | `"/var/log/hustoj"` | 后台操作审计日志目录（文件为 `audit_YYYYMMDD.log`，后台“操作审计日志”页查看；目录不可写时回退系统临时目录 `hustoj_audit`；页面按文件尾部增量读取最近记录） |
+| `$OJ_AUDIT_LOG_KEEP_DAYS` | `30` | 审计日志保留天数，超期文件每天自动清理一次（0 表示不自动清理） |
+| `$OJ_CONTEST_CLAR_INTERVAL` | `30` | 同一用户在同一比赛内两次提问的最小间隔秒数（0 表示不限制） |
+| `$OJ_BACKUP_KEEP_MAX` | `10` | 自动保留的备份压缩包数量上限（0 表示不限制数量） |
+| `$OJ_BACKUP_KEEP_DAYS` | `30` | 备份压缩包保留天数（0 表示不限制天数）；打包成功后源 `.sql` 自动删除，压缩包会校验完整性 |
 
 ## 10. 安全相关默认值速查
 

@@ -15,6 +15,10 @@ $cc_can_ask = !empty($clar_can_ask);
 $cc_user = isset($clar_user_id) ? (string)$clar_user_id : '';
 $cc_notice = isset($clar_notice) ? (string)$clar_notice : '';
 $cc_error = isset($clar_error) ? (string)$clar_error : '';
+$cc_closed = !empty($clar_ask_closed);
+$cc_total = isset($clar_total) ? intval($clar_total) : count($cc_rows);
+$cc_page = isset($clar_page) ? intval($clar_page) : 1;
+$cc_pages = isset($clar_pages) ? intval($clar_pages) : 1;
 $show_title = (isset($MSG_CONTEST) ? $MSG_CONTEST : 'Contest') . ' ' . $cc_cid . ' - 提问与澄清 - ' . $OJ_NAME;
 ?>
 <?php
@@ -48,6 +52,10 @@ if (file_exists(__DIR__ . "/../$OJ_TEMPLATE/header.php")) {
 .cc-manage { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e5e7eb; }
 .cc-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #374151; margin: 8px 0; }
 .cc-empty { color: #6b7280; text-align: center; padding: 26px 0; }
+.cc-pager { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0; font-size: 13px; }
+.cc-pager a, .cc-pager span.cur { display: inline-block; min-width: 26px; text-align: center; padding: 3px 8px; border: 1px solid #d1d5db; border-radius: 6px; text-decoration: none; color: #374151; background: #fff; }
+.cc-pager span.cur { background: #2563eb; border-color: #2563eb; color: #fff; }
+.cc-pager a:hover { background: #eef2ff; }
 </style>
 <div class="padding cc-wrap">
     <h1 class="ui header cc-head">提问与澄清</h1>
@@ -86,10 +94,30 @@ if (file_exists(__DIR__ . "/../$OJ_TEMPLATE/header.php")) {
         </div>
     <?php elseif ($cc_user === ''): ?>
         <div class="cc-card">请先 <a href="loginpage.php">登录</a> 后提问。</div>
+    <?php elseif ($cc_closed): ?>
+        <div class="cc-card">比赛已结束，提问已关闭。仍可查看公开问答与你本人的提问。</div>
     <?php endif; ?>
 
     <div class="cc-card">
-        <h3 style="margin:0 0 8px;font-size:17px;"><?php echo $cc_manager ? '全部提问（管理员视图）' : '提问与回答'; ?>（<?php echo count($cc_rows); ?>）</h3>
+        <h3 style="margin:0 0 8px;font-size:17px;"><?php echo $cc_manager ? '全部提问（管理员视图）' : '提问与回答'; ?>（<?php echo $cc_total; ?>）</h3>
+        <?php if ($cc_pages > 1): ?>
+            <div class="cc-pager">
+                <?php if ($cc_page > 1): ?><a href="contest_clarification.php?cid=<?php echo $cc_cid; ?>&page=<?php echo $cc_page - 1; ?>">上一页</a><?php endif; ?>
+                <?php
+                $cc_start = max(1, $cc_page - 2);
+                $cc_end = min($cc_pages, $cc_page + 2);
+                for ($cc_p = $cc_start; $cc_p <= $cc_end; $cc_p++):
+                ?>
+                    <?php if ($cc_p === $cc_page): ?>
+                        <span class="cur"><?php echo $cc_p; ?></span>
+                    <?php else: ?>
+                        <a href="contest_clarification.php?cid=<?php echo $cc_cid; ?>&page=<?php echo $cc_p; ?>"><?php echo $cc_p; ?></a>
+                    <?php endif; ?>
+                <?php endfor; ?>
+                <?php if ($cc_page < $cc_pages): ?><a href="contest_clarification.php?cid=<?php echo $cc_cid; ?>&page=<?php echo $cc_page + 1; ?>">下一页</a><?php endif; ?>
+                <span style="color:#6b7280;">第 <?php echo $cc_page; ?> / <?php echo $cc_pages; ?> 页，共 <?php echo $cc_total; ?> 条</span>
+            </div>
+        <?php endif; ?>
         <?php if (empty($cc_rows)): ?>
             <div class="cc-empty">还没有提问记录。</div>
         <?php else: foreach ($cc_rows as $row):
@@ -155,6 +183,13 @@ if (file_exists(__DIR__ . "/../$OJ_TEMPLATE/header.php")) {
                 <?php endif; ?>
             </div>
         <?php endforeach; endif; ?>
+        <?php if ($cc_pages > 1): ?>
+            <div class="cc-pager" style="justify-content:center;">
+                <?php if ($cc_page > 1): ?><a href="contest_clarification.php?cid=<?php echo $cc_cid; ?>&page=<?php echo $cc_page - 1; ?>">上一页</a><?php endif; ?>
+                <span style="color:#6b7280;">第 <?php echo $cc_page; ?> / <?php echo $cc_pages; ?> 页</span>
+                <?php if ($cc_page < $cc_pages): ?><a href="contest_clarification.php?cid=<?php echo $cc_cid; ?>&page=<?php echo $cc_page + 1; ?>">下一页</a><?php endif; ?>
+            </div>
+        <?php endif; ?>
     </div>
 </div>
 <?php

@@ -62,63 +62,12 @@ if ($view === 'list') {
     if ($filter_pid > 0) $query_keep['problem_id'] = $filter_pid;
     if ($filter_status >= 0) $query_keep['status'] = $filter_status;
 } else {
-    // 高频问题统计：扫描最近 3000 条 AI 助教任务，按问题文本（忽略大小写与连续空白）聚合
-    $scan_limit = 3000;
-    $recent = pdo_query(
-        "SELECT id,user_id,problem_id,create_date,request_body
-         FROM openai_task_queue
-         WHERE task_type='ai_tutor.php' AND request_body IS NOT NULL AND request_body<>''
-         ORDER BY id DESC LIMIT $scan_limit"
-    );
-    $hot_map = array();
-    $scanned = 0;
-    foreach ($recent as $r) {
-        $scanned++;
-        $q = ai_tutor_history_extract_question(isset($r['request_body']) ? $r['request_body'] : '');
-        $q = trim(preg_replace('/\s+/u', ' ', $q));
-        if ($q === '') continue;
-        $key = mb_strtolower($q, 'UTF-8');
-        if (!isset($hot_map[$key])) {
-            $hot_map[$key] = array(
-                'question' => $q,
-                'count' => 0,
-                'users' => array(),
-                'problems' => array(),
-                'first_time' => (string)(isset($r['create_date']) ? $r['create_date'] : ''),
-                'last_time' => (string)(isset($r['create_date']) ? $r['create_date'] : ''),
-            );
-        }
-        $hot_map[$key]['count']++;
-        if (isset($r['user_id']) && $r['user_id'] !== '') $hot_map[$key]['users'][(string)$r['user_id']] = true;
-        $hp = isset($r['problem_id']) ? intval($r['problem_id']) : 0;
-        if ($hp > 0) $hot_map[$key]['problems'][$hp] = true;
-        $ct = (string)(isset($r['create_date']) ? $r['create_date'] : '');
-        if ($ct !== '' && ($hot_map[$key]['first_time'] === '' || strcmp($ct, $hot_map[$key]['first_time']) < 0)) {
-            $hot_map[$key]['first_time'] = $ct;
-        }
-        if ($ct !== '' && strcmp($ct, $hot_map[$key]['last_time']) > 0) {
-            $hot_map[$key]['last_time'] = $ct;
-        }
-    }
-    $hot_list = array();
-    foreach ($hot_map as $item) {
-        $item['user_count'] = count($item['users']);
-        $item['problem_ids'] = array_keys($item['problems']);
-        sort($item['problem_ids']);
-        $hot_list[] = $item;
-    }
-    usort($hot_list, function ($a, $b) {
-        if ($a['count'] !== $b['count']) return $b['count'] <=> $a['count'];
-        return strcmp($b['last_time'], $a['last_time']);
-    });
-    $hot_repeated = 0;
-    foreach ($hot_list as $h) {
-        if ($h['count'] >= 2) $hot_repeated++;
-    }
-    $view_hot_rows = array_slice($hot_list, 0, 50);
-    $view_hot_scanned = $scanned;
-    $view_hot_distinct = count($hot_list);
-    $view_hot_repeated = $hot_repeated;
+    // 高频问题统计：扫描最近 3000 条 AI 助教任务，按问题文本（忽略大小写与连续空白）聚合（带数据版本缓存）
+    $hot_data = ai_tutor_history_hot(3000);
+    $view_hot_rows = $hot_data['rows'];
+    $view_hot_scanned = $hot_data['scanned'];
+    $view_hot_distinct = $hot_data['distinct'];
+    $view_hot_repeated = $hot_data['repeated'];
 }
 ?>
 <title>AI Tutor History</title>
