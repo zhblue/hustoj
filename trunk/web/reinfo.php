@@ -69,7 +69,6 @@ if (!empty($spj) && $spj[0][0] == 2 && $OJ_HIDE_RIGHT_ANSWER && !isset($_SESSION
     $ok = false;
 }
 $view_reinfo = "";
-$view_diff_raw = "";
 
 if (($ok && $OJ_FRIENDLY_LEVEL > 2) ||
     (
@@ -103,12 +102,6 @@ if (($ok && $OJ_FRIENDLY_LEVEL > 2) ||
 
         $view_reinfo .= "<br>$MSG_MARK:$mark";
 
-        // 原始差异文本仅在该分支内传递，与 $view_reinfo 的可见性判定保持一致；
-        // 超长内容不做结构化解析，仍按原始文本展示。
-        $diff_candidate = (string)($error_info ?? "");
-        if ($diff_candidate !== "" && strlen($diff_candidate) <= 65536) {
-            $view_diff_raw = $diff_candidate;
-        }
     } else {
         $view_errors = $MSG_WARNING_ACCESS_DENIED;
         //$view_reinfo = "出于数据保密原因，当前错误提示不可查看，如果希望能让任何人都查看对比和运行错误,请管理员配置\$OJ_SHOW_DIFF=true;<br>然后编辑本文件，开放18行首注释，令is_valid总是返回true。 <br>\n Sorry , not available (RE:".$isRE.",OJ_SHOW_DIFF:".$OJ_SHOW_DIFF.",TR:".$OJ_TEST_RUN.",valid:".is_valid($row['error']).")";
@@ -126,35 +119,7 @@ if (!isset($_SESSION[$skpre . '_' . 'source_browser']) && $OJ_SHOW_DIFF == false
     require("template/" . $OJ_TEMPLATE . "/error.php");
     exit(0);
 } else {
-    ob_start();
     require("template/" . $OJ_TEMPLATE . "/reinfo.php");
-    $reinfo_html = ob_get_clean();
-    if ($view_diff_raw !== "") {
-        $diff_messages = array(
-            'expected' => isset($MSG_EXPECTED) && $MSG_EXPECTED !== '' ? $MSG_EXPECTED : '期望输出',
-            'yours' => isset($MSG_YOURS) && $MSG_YOURS !== '' ? $MSG_YOURS : '你的输出',
-            'filename' => isset($MSG_FILENAME) && $MSG_FILENAME !== '' ? $MSG_FILENAME : '文件名',
-            'size' => isset($MSG_SIZE) && $MSG_SIZE !== '' ? $MSG_SIZE : '大小',
-            'result' => isset($MSG_RESULT) && $MSG_RESULT !== '' ? $MSG_RESULT : '结果',
-            'memory' => isset($MSG_MEMORY) && $MSG_MEMORY !== '' ? $MSG_MEMORY : '内存',
-            'time' => isset($MSG_TIME) && $MSG_TIME !== '' ? $MSG_TIME : '耗时',
-        );
-        $diff_payload = json_encode(
-            array('sid' => intval($id), 'text' => $view_diff_raw, 'messages' => $diff_messages),
-            JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
-        );
-        $diff_js = $OJ_CDN_URL . (isset($path_fix) ? $path_fix : '') . 'include/solution-diff.js?v='
-            . intval(@filemtime(dirname(__FILE__) . '/include/solution-diff.js'));
-        $diff_snippet = '<script>window.OJ_SOLUTION_DIFF=' . $diff_payload . ';</script>'
-            . '<script src="' . htmlspecialchars($diff_js, ENT_QUOTES, 'UTF-8') . '"></script>';
-        $body_pos = strripos($reinfo_html, '</body>');
-        if ($body_pos !== false) {
-            $reinfo_html = substr($reinfo_html, 0, $body_pos) . $diff_snippet . substr($reinfo_html, $body_pos);
-        } else {
-            $reinfo_html .= $diff_snippet;
-        }
-    }
-    echo $reinfo_html;
 }
 /////////////////////////Common foot
 if (file_exists('./include/cache_end.php')) {
