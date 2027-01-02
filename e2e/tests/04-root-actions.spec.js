@@ -79,8 +79,13 @@ test.describe('root functional flows', () => {
 
   test('login, session, logout and admin login branches', async ({ playwright }) => {
     const ctx = await newCtx(playwright);
+    // 登录失败限流按 IP 统计；失败请求使用独立 IP，避免触发当前 IP 的验证码升级而影响后续正确登录
+    const failIp = '10.77.77.88';
+    const failHeaders = { 'X-Forwarded-For': failIp };
+    exec(`DELETE FROM loginlog WHERE ip='${failIp}';`);
     // failed login
     let res = await ctx.post('/login.php', {
+      headers: failHeaders,
       form: { user_id: 'testuser', password: require('crypto').createHash('md5').update('wrong-pass').digest('hex'), submit: '1' },
     });
     let body = await res.text();
@@ -88,6 +93,7 @@ test.describe('root functional flows', () => {
     // repeated failures hit the fail limit (user2 is disposable)
     for (let i = 0; i < 6; i++) {
       res = await ctx.post('/login.php', {
+        headers: failHeaders,
         form: { user_id: 'user2', password: require('crypto').createHash('md5').update('bad' + i).digest('hex'), submit: '1' },
       });
       body = await res.text();
@@ -108,6 +114,7 @@ test.describe('root functional flows', () => {
     checkNoPhp(await res.text(), 'logout.php');
     res = await ctx.get('/session.php');
     checkNoPhp(await res.text(), 'session guest');
+    exec(`DELETE FROM loginlog WHERE ip='${failIp}';`);
     await ctx.dispose();
   });
 
