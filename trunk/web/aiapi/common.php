@@ -509,8 +509,8 @@ if(basename($_SERVER['PHP_SELF'])!=="cron.php"){
 		}
 		$prompt_sys = problem_solution_ai_system_prompt();
 		$ps_problem_text = get_problem_text($ps_pid);
-		$prompt_user = "【题目】\n" . problem_solution_truncate($ps_problem_text, 8000)
-			. "\n\n请为这道题写一篇完整的题解，按标题分节组织，直接输出正文。";
+		$prompt_user = "【题目】\n" . problem_solution_truncate($ps_problem_text, 4000)
+			. "\n\n请为这道题写一篇精炼题解（正文 500-900 字，2-4 个小节，只讲关键思路与必要代码片段），直接输出正文。";
 		$pid = $ps_pid;
 	}
 
@@ -545,6 +545,10 @@ if(basename($_SERVER['PHP_SELF'])!=="cron.php"){
 	];
 	if(isset($temperature)) 
 		$data["temperature"] = $temperature;   
+	if ($is_problem_solution) {
+		$ps_max_tokens = problem_solution_ai_max_tokens();
+		if ($ps_max_tokens > 0) $data["max_tokens"] = $ps_max_tokens;
+	}
 	$sql="insert into openai_task_queue (user_id,task_type,solution_id,problem_id,request_body,status,create_date,update_date) values(?,?,?,?,?,0,now(),now())";
 	if(!isset($sid)) $sid=0;
 	if(!isset($pid)) $pid=0;  // alter table openai_task_queue add column problem_id bigint not null default 0 after solution_id;

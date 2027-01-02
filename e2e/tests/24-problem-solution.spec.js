@@ -353,6 +353,8 @@ test.describe('problem solution', () => {
         const userPrompt = reqBody.messages.map((m) => m.content).join('\n');
         expect(userPrompt).toContain('A+B Problem');
         expect(userPrompt).toContain('题解');
+        expect(userPrompt).toContain('精炼');
+        expect(reqBody.max_tokens).toBe(2000);
 
         const out = await new Promise((resolve, reject) => {
           const child = spawn(PHP_BIN, [...phpArgs, path.join(AIAPI_DIR, 'cron.php')], {
@@ -447,6 +449,8 @@ test.describe('problem solution', () => {
         expect(userMsg).toContain('A+B Problem');
         expect(userMsg).toContain('cout<<a+b');
         expect(userMsg).toContain('testuser');
+        expect(userMsg).toContain('精炼');
+        expect(received[0].max_tokens).toBe(2000);
 
         const sol = parseJsonHex(
           "SELECT HEX(JSON_OBJECT('id',id,'problem_id',problem_id,'user_id',user_id,'title',title,'content',content,'source',source,'status',status)) FROM problem_solution WHERE problem_id=1000 ORDER BY id DESC LIMIT 1"
@@ -558,6 +562,8 @@ test.describe('problem solution', () => {
         expect(userMsg).toContain('5 次');
         expect(userMsg).toContain('没有人通过');
         expect(userMsg).not.toContain('参考代码');
+        expect(userMsg).toContain('精炼');
+        expect(received[0].max_tokens).toBe(2000);
 
         const sol = parseJsonHex(
           "SELECT HEX(JSON_OBJECT('id',id,'problem_id',problem_id,'user_id',user_id,'title',title,'content',content,'source',source,'status',status)) FROM problem_solution WHERE problem_id=1001 ORDER BY id DESC LIMIT 1"

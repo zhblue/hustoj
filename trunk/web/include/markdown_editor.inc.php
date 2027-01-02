@@ -24,6 +24,25 @@ if (!function_exists('oj_markdown_editor_assets')) {
         }
         $html .= '<script src="' . $url('include/problem-solution.js') . '"></script>' . "\n";
 
+        $skpre_g = isset($GLOBALS['skpre']) ? (string)$GLOBALS['skpre'] : '';
+        $can_upload = false;
+        if ($skpre_g !== '') {
+            if (isset($_SESSION[$skpre_g . '_administrator']) || isset($_SESSION[$skpre_g . '_problem_editor'])) {
+                $can_upload = true;
+            }
+        }
+        if ($can_upload) {
+            if (empty($_SESSION[$skpre_g . '_md_upload_key'])) {
+                $_SESSION[$skpre_g . '_md_upload_key'] = bin2hex(random_bytes(16));
+            }
+            $upload_cfg = array(
+                'url' => $prefix . 'solution_image_upload.php',
+                'base' => $prefix,
+                'key' => $_SESSION[$skpre_g . '_md_upload_key'],
+            );
+            $html .= '<script>window.OJ_MD_UPLOAD = ' . json_encode($upload_cfg, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . ';</script>' . "\n";
+        }
+
         if (!isset($GLOBALS['OJ_MATHJAX']) || $GLOBALS['OJ_MATHJAX']) {
             $mathjax = '';
             foreach (array('template/syzoj/js/tex-chtml.js', 'template/bs3/tex-chtml.js') as $c) {

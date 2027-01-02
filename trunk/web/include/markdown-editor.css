@@ -21,6 +21,16 @@
   background: #fff; color: #1f2937; line-height: 1.75; font-size: 14px; word-break: break-word;
 }
 .md-editor-preview:empty::before { content: "预览区（输入内容后实时显示 Markdown / LaTeX 效果）"; color: #9ca3af; }
+.md-draft-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px;
+  padding: 7px 10px; font-size: 13px; color: #92400e; background: #fffbeb;
+  border: 1px solid #fde68a; border-radius: 6px;
+}
+.md-draft-bar button {
+  border: 1px solid #d1d5db; background: #fff; color: #374151; border-radius: 6px;
+  padding: 3px 10px; font-size: 12px; cursor: pointer;
+}
+.md-draft-bar button:hover { background: #f3f4f6; }
 .md-editor-preview h1, .md-editor-preview h2, .md-editor-preview h3, .md-editor-preview h4 { margin: 0.9em 0 0.4em; line-height: 1.4; }
 .md-editor-preview h2 { font-size: 20px; border-bottom: 1px solid #eef0f3; padding-bottom: 4px; }
 .md-editor-preview h3 { font-size: 17px; }

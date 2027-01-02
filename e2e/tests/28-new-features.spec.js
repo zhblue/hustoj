@@ -242,6 +242,7 @@ test.describe('new features', () => {
         postkey: key, action: 'answer', id: qid, answer: 'ClarAnswer yes typo',
       });
       expect(await res.text()).toContain('回答已保存');
+      expect(query("SELECT COUNT(*) FROM mail WHERE to_user='testuser' AND title LIKE '比赛提问有新回复%'")).toBe('1');
       expect(await (await user.get('/contest_clarification.php?cid=1000')).text()).toContain('ClarAnswer yes typo');
       expect(await (await other.get('/contest_clarification.php?cid=1000')).text()).not.toContain('ClarAnswer yes typo');
 
@@ -269,6 +270,7 @@ test.describe('new features', () => {
       expect(query(`SELECT COUNT(*) FROM contest_clarification WHERE id=${qid}`)).toBe('0');
     } finally {
       exec('DELETE FROM contest_clarification WHERE contest_id=1000;');
+      exec("DELETE FROM mail WHERE to_user='testuser' AND title LIKE '比赛提问有新回复%';");
       await user.dispose();
       await other.dispose();
       await admin.dispose();
@@ -353,7 +355,8 @@ test.describe('new features', () => {
       expect(body2).toContain('含数据库导出');
       const created = fs.readdirSync(dir).filter((f) => !before.has(f));
       expect(created.some((f) => /^backup_.*\.zip$/.test(f))).toBe(true);
-      expect(created.some((f) => /^jol_.*\.sql$/.test(f))).toBe(true);
+      // 打包成功后源 .sql 自动删除，避免与 zip 重复占用空间
+      expect(created.some((f) => /\.sql$/.test(f))).toBe(false);
       for (const f of created) fs.unlinkSync(path.join(dir, f));
     } finally {
       if (fs.existsSync(fakePath)) fs.unlinkSync(fakePath);
@@ -385,9 +388,75 @@ test.describe('new features', () => {
       const previewHtml = await page.locator('.md-editor-preview').innerHTML();
       expect(previewHtml).toContain('<h2');
       expect(previewHtml).toContain('<strong>bold</strong>');
+
+      // 草稿自动保存并支持重新打开后恢复
+      await page.waitForFunction(() => !!localStorage.getItem('oj_md_draft_solution-admin-new-0'));
+      await page.reload();
+      await page.waitForSelector('.md-draft-bar');
+      await page.locator('.md-draft-bar button', { hasText: '恢复草稿' }).click();
+      expect(await page.locator('textarea[data-markdown-editor]').inputValue()).toContain('PreviewTitle');
+
+      // 图片上传：通过隐藏 file input 选择图片，上传成功后在光标处插入 Markdown 图片语法
+      const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+      await page.setInputFiles('.md-editor-file', { name: 'tiny.png', mimeType: 'image/png', buffer: png });
+      await page.waitForFunction(() => /upload\/solution\/md_\d+_[0-9a-f]+\.png/.test(document.querySelector('textarea[data-markdown-editor]').value));
+      const edited = await page.locator('textarea[data-markdown-editor]').inputValue();
+      const imgMatch = edited.match(/(\.\.\/)?upload\/solution\/(md_\d+_[0-9a-f]+\.png)/);
+      expect(imgMatch).toBeTruthy();
+      if (imgMatch) {
+        try {
+          fs.unlinkSync(path.resolve(__dirname, '..', '..', 'trunk', 'web', 'upload', 'solution', imgMatch[2]));
+        } catch (e) { /* ignore cleanup error */ }
+      }
       expect(pageErrors).toEqual([]);
     } finally {
       await ctx.close();
+    }
+  });
+
+  test('solution image upload validates auth, token and file type', async ({ playwright }) => {
+    const guest = await newCtx(playwright, null);
+    const admin = await adminCtx(playwright);
+    try {
+      let res = await guest.post('/solution_image_upload.php', {
+        multipart: { key: 'x', image: { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('x') } },
+        failOnStatusCode: false,
+      });
+      expect(res.status()).toBe(403);
+
+      const page = await admin.get('/admin/problem_solution_edit.php');
+      const html = await page.text();
+      const km = html.match(/"key":"([0-9a-f]+)"/);
+      expect(km).toBeTruthy();
+      const key = km ? km[1] : '';
+
+      res = await admin.post('/solution_image_upload.php', {
+        multipart: { key: 'wrong-token', image: { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('x') } },
+        failOnStatusCode: false,
+      });
+      expect(res.status()).toBe(403);
+
+      res = await admin.post('/solution_image_upload.php', {
+        multipart: { key, image: { name: 'bad.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') } },
+        failOnStatusCode: false,
+      });
+      expect(res.status()).toBe(400);
+
+      const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+      res = await admin.post('/solution_image_upload.php', {
+        multipart: { key, image: { name: 'ok.png', mimeType: 'image/png', buffer: png } },
+        failOnStatusCode: false,
+      });
+      expect(res.status()).toBe(200);
+      const data = await res.json();
+      expect(data.ok).toBe(true);
+      expect(data.url).toMatch(/^upload\/solution\/md_\d+_[0-9a-f]+\.png$/);
+      try {
+        fs.unlinkSync(path.resolve(__dirname, '..', '..', 'trunk', 'web', 'upload', 'solution', path.basename(data.url)));
+      } catch (e) { /* ignore cleanup error */ }
+    } finally {
+      await guest.dispose();
+      await admin.dispose();
     }
   });
 
@@ -468,6 +537,177 @@ test.describe('new features', () => {
       await guest.dispose();
       await user.dispose();
       await teacher.dispose();
+      await admin.dispose();
+    }
+  });
+
+  test('login guard resets consecutive failures after a successful login and records audit events', async ({ playwright }) => {
+    const ip = '10.77.78.10';
+    exec(`DELETE FROM loginlog WHERE ip='${ip}';`);
+    const ctx = await newCtx(playwright, null, { 'X-Forwarded-For': ip });
+    try {
+      exec(`INSERT INTO loginlog (user_id,password,ip,time) VALUES
+        ('resetuser','login fail','${ip}',DATE_SUB(NOW(), INTERVAL 40 SECOND)),
+        ('resetuser','login fail','${ip}',DATE_SUB(NOW(), INTERVAL 30 SECOND)),
+        ('resetuser','login fail','${ip}',DATE_SUB(NOW(), INTERVAL 20 SECOND));`);
+      let page = await ctx.get('/loginpage.php');
+      expect(await page.text()).toContain('name="vcode"');
+
+      // 成功登录后，之前的连续失败计数清零
+      exec(`INSERT INTO loginlog (user_id,password,ip,time) VALUES ('resetuser','login ok','${ip}',DATE_SUB(NOW(), INTERVAL 10 SECOND));`);
+      page = await ctx.get('/loginpage.php');
+      expect(await page.text()).not.toContain('name="vcode"');
+
+      // 成功之后再次连续失败 3 次，重新要求验证码
+      exec(`INSERT INTO loginlog (user_id,password,ip,time) VALUES
+        ('resetuser','login fail','${ip}',DATE_SUB(NOW(), INTERVAL 9 SECOND)),
+        ('resetuser','login fail','${ip}',DATE_SUB(NOW(), INTERVAL 8 SECOND)),
+        ('resetuser','login fail','${ip}',DATE_SUB(NOW(), INTERVAL 7 SECOND));`);
+      page = await ctx.get('/loginpage.php');
+      expect(await page.text()).toContain('name="vcode"');
+    } finally {
+      exec(`DELETE FROM loginlog WHERE ip='${ip}';`);
+      await ctx.dispose();
+    }
+
+    // 登录失败/验证码失败会写入审计日志，且记录的是限流使用的客户端 IP
+    const auditIp = '10.77.78.30';
+    exec(`DELETE FROM loginlog WHERE ip='${auditIp}';`);
+    const anon = await newCtx(playwright, null, { 'X-Forwarded-For': auditIp });
+    const admin = await adminCtx(playwright);
+    try {
+      const bad = await postForm(anon, '/login.php', { user_id: 'auditfailuser', password: 'wrongpass', submit: '1' });
+      assertNoPhpError(await bad.text(), 'login fail audit');
+      const audit = await admin.get('/admin/audit_log.php?action=user.login.fail');
+      const auditHtml = await audit.text();
+      assertNoPhpError(auditHtml, 'audit log login fail');
+      expect(auditHtml).toContain('user.login.fail');
+      expect(auditHtml).toContain('auditfailuser');
+      expect(auditHtml).toContain(auditIp);
+    } finally {
+      exec(`DELETE FROM loginlog WHERE ip='${auditIp}';`);
+      await anon.dispose();
+      await admin.dispose();
+    }
+  });
+
+  test('contest clarification enforces rate limit, closed contest and pagination', async ({ playwright }) => {
+    const cid = 1000;
+    exec(`DELETE FROM contest_clarification WHERE contest_id IN (1000,1001) AND (user_id='testuser' OR question LIKE 'PageTest-%' OR question LIKE 'RateLimitAsk-%' OR question='ClosedContestAsk');`);
+    const user = await newCtx(playwright, 'testuser');
+    try {
+      // 已结束的比赛不可提问
+      const page1000 = await user.get(`/contest_clarification.php?cid=${cid}`);
+      const postkey0 = extractPostKey(await page1000.text());
+      let res = await postForm(user, '/contest_clarification.php?cid=1001', {
+        postkey: postkey0, action: 'ask', problem_id: '0', question: 'ClosedContestAsk',
+      });
+      let body = await res.text();
+      assertNoPhpError(body, 'closed contest ask post');
+      expect(body).toContain('比赛已结束');
+      expect(query("SELECT COUNT(*) FROM contest_clarification WHERE contest_id=1001 AND question='ClosedContestAsk'")).toBe('0');
+      const closedPage = await user.get('/contest_clarification.php?cid=1001');
+      const closedHtml = await closedPage.text();
+      assertNoPhpError(closedHtml, 'closed contest clarification');
+      expect(closedHtml).not.toContain('提交提问');
+      expect(closedHtml).toContain('提问已关闭');
+
+      // 第二次立即提问被频率限制
+      let pageAsk = await user.get(`/contest_clarification.php?cid=${cid}`);
+      res = await postForm(user, `/contest_clarification.php?cid=${cid}`, {
+        postkey: extractPostKey(await pageAsk.text()), action: 'ask', problem_id: '0', question: 'RateLimitAsk-1',
+      });
+      body = await res.text();
+      assertNoPhpError(body, 'rate limit first ask');
+      expect(body).toContain('提问已提交');
+      pageAsk = await user.get(`/contest_clarification.php?cid=${cid}`);
+      res = await postForm(user, `/contest_clarification.php?cid=${cid}`, {
+        postkey: extractPostKey(await pageAsk.text()), action: 'ask', problem_id: '0', question: 'RateLimitAsk-2',
+      });
+      body = await res.text();
+      assertNoPhpError(body, 'rate limit second ask');
+      expect(body).toContain('提问太频繁');
+      expect(query(`SELECT COUNT(*) FROM contest_clarification WHERE contest_id=${cid} AND question='RateLimitAsk-2'`)).toBe('0');
+
+      // 分页：每页 50 条，55 条数据分 2 页
+      const values = [];
+      for (let i = 1; i <= 55; i++) {
+        const tag = 'PageTest-' + String(i).padStart(3, '0');
+        values.push(`(${cid},0,'testuser','${tag}','','',0,0,NOW(),NOW())`);
+      }
+      exec(`DELETE FROM contest_clarification WHERE contest_id=${cid} AND question LIKE 'PageTest-%';
+        INSERT INTO contest_clarification (contest_id,problem_id,user_id,question,answer,answer_user,is_public,status,create_time,update_time) VALUES ${values.join(',')};`);
+      const p1 = await user.get(`/contest_clarification.php?cid=${cid}`);
+      const h1 = await p1.text();
+      assertNoPhpError(h1, 'clarification page 1');
+      expect(h1).toContain('page=2');
+      expect(h1).toContain('PageTest-055');
+      expect(h1).not.toContain('PageTest-001');
+      const p2 = await user.get(`/contest_clarification.php?cid=${cid}&page=2`);
+      const h2 = await p2.text();
+      assertNoPhpError(h2, 'clarification page 2');
+      expect(h2).toContain('PageTest-001');
+      expect(h2).toContain('第 2 / 2 页');
+    } finally {
+      exec(`DELETE FROM contest_clarification WHERE contest_id IN (1000,1001) AND (user_id='testuser' OR question LIKE 'PageTest-%' OR question LIKE 'RateLimitAsk-%' OR question='ClosedContestAsk');`);
+      await user.dispose();
+    }
+  });
+
+  test('backup retention removes oldest archives and keeps newest', async ({ playwright }) => {
+    const dir = path.join(OJ_DATA, '0');
+    fs.mkdirSync(dir, { recursive: true });
+    // 暂存已有历史备份，避免其它数据干扰保留数量断言
+    const stashDir = path.join(dir, '.retention-test-stash');
+    fs.rmSync(stashDir, { recursive: true, force: true });
+    fs.mkdirSync(stashDir, { recursive: true });
+    const stashed = [];
+    for (const f of fs.readdirSync(dir)) {
+      if (/^backup_.*\.zip$/.test(f) || /^jol_.*\.sql$/.test(f)) {
+        fs.renameSync(path.join(dir, f), path.join(stashDir, f));
+        stashed.push(f);
+      }
+    }
+    const pad = (n) => String(n).padStart(2, '0');
+    const tsName = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`;
+    const fakeNames = [];
+    const now = Date.now();
+    // 13 个旧备份 + 新建 1 个 = 14，默认保留最新 10 个
+    for (let i = 13; i >= 1; i--) {
+      const name = `backup_${tsName(new Date(now - i * 3600 * 1000))}.zip`;
+      fakeNames.push(name);
+      fs.writeFileSync(path.join(dir, name), 'fake');
+    }
+    const admin = await adminCtx(playwright);
+    let created = [];
+    try {
+      const page = await admin.get('/admin/backup.php');
+      const html = await page.text();
+      assertNoPhpError(html, 'admin/backup.php retention');
+      const before = new Set(fs.readdirSync(dir));
+      const res = await postForm(admin, '/admin/backup.php', {
+        do: '1', backup_mode: 'db_only', postkey: extractPostKey(html),
+      });
+      const body = await res.text();
+      assertNoPhpError(body, 'admin/backup.php retention run');
+      expect(body).toContain('备份完成');
+      expect(body).toMatch(/自动清理 \d+ 个过期备份文件/);
+      created = fs.readdirSync(dir).filter((f) => !before.has(f) && /^backup_.*\.zip$/.test(f));
+      expect(created.length).toBe(1);
+      expect(fs.existsSync(path.join(dir, fakeNames[0]))).toBe(false);
+      expect(fs.existsSync(path.join(dir, fakeNames[3]))).toBe(false);
+      expect(fs.existsSync(path.join(dir, fakeNames[4]))).toBe(true);
+      expect(fs.existsSync(path.join(dir, fakeNames[fakeNames.length - 1]))).toBe(true);
+      const leftoverSql = fs.readdirSync(dir).filter((f) => !before.has(f) && /\.sql$/.test(f));
+      expect(leftoverSql.length).toBe(0);
+    } finally {
+      for (const f of fakeNames.concat(created)) {
+        try { fs.unlinkSync(path.join(dir, f)); } catch (e) { /* ignore */ }
+      }
+      for (const f of stashed) {
+        try { fs.renameSync(path.join(stashDir, f), path.join(dir, f)); } catch (e) { /* ignore */ }
+      }
+      try { fs.rmSync(stashDir, { recursive: true, force: true }); } catch (e) { /* ignore */ }
       await admin.dispose();
     }
   });

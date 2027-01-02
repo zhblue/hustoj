@@ -77,6 +77,114 @@
     tryTypeset();
   }
 
+  function insertRaw(ta, text) {
+    var start = ta.selectionStart;
+    var end = ta.selectionEnd;
+    var val = ta.value;
+    ta.value = val.substring(0, start) + text + val.substring(end);
+    var pos = start + text.length;
+    ta.focus();
+    if (typeof ta.setSelectionRange === 'function') ta.setSelectionRange(pos, pos);
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function setupDraft(ta, wrap) {
+    var key = ta.getAttribute('data-draft-key');
+    if (!key) return;
+    var storageKey = 'oj_md_draft_' + key;
+    var timer = null;
+    function readDraft() {
+      try {
+        var raw = window.localStorage.getItem(storageKey);
+        if (!raw) return null;
+        var obj = JSON.parse(raw);
+        if (!obj || typeof obj.content !== 'string' || obj.content === '') return null;
+        return obj;
+      } catch (e) { return null; }
+    }
+    function clearDraft() {
+      try { window.localStorage.removeItem(storageKey); } catch (e) {}
+    }
+    function saveDraft() {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () {
+        try {
+          if (ta.value) {
+            window.localStorage.setItem(storageKey, JSON.stringify({ content: ta.value, time: Date.now() }));
+          } else {
+            window.localStorage.removeItem(storageKey);
+          }
+        } catch (e) {}
+      }, 400);
+    }
+    ta.addEventListener('input', saveDraft);
+    var form = ta.closest ? ta.closest('form') : null;
+    if (form) {
+      form.addEventListener('submit', function () { clearDraft(); });
+    }
+    var draft = readDraft();
+    if (draft && draft.content !== ta.value) {
+      var bar = document.createElement('div');
+      bar.className = 'md-draft-bar';
+      var msg = document.createElement('span');
+      msg.textContent = '检测到未保存的草稿' + (draft.time ? '（' + new Date(draft.time).toLocaleString() + '）' : '');
+      var restore = document.createElement('button');
+      restore.type = 'button';
+      restore.textContent = '恢复草稿';
+      restore.addEventListener('click', function () {
+        ta.value = draft.content;
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+        if (bar.parentNode) bar.parentNode.removeChild(bar);
+      });
+      var discard = document.createElement('button');
+      discard.type = 'button';
+      discard.textContent = '丢弃';
+      discard.addEventListener('click', function () {
+        clearDraft();
+        if (bar.parentNode) bar.parentNode.removeChild(bar);
+      });
+      bar.appendChild(msg);
+      bar.appendChild(restore);
+      bar.appendChild(discard);
+      wrap.insertBefore(bar, wrap.firstChild);
+    }
+  }
+
+  function uploadImage(ta, file) {
+    var cfg = window.OJ_MD_UPLOAD;
+    if (!cfg || !cfg.url || !cfg.key) return;
+    if (!file || !/^image\//.test(file.type || '')) {
+      window.alert('请选择图片文件');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      window.alert('图片不能超过 2MB');
+      return;
+    }
+    function finish(url, name) {
+      var alt = String(name || '图片').replace(/\.[^.]+$/, '').replace(/[[\]]/g, '');
+      var href = (cfg.base || '') + url;
+      insertRaw(ta, '![' + (alt || '图片') + '](' + href + ')');
+    }
+    var fd = new FormData();
+    fd.append('image', file);
+    fd.append('key', cfg.key);
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', cfg.url, true);
+    xhr.setRequestHeader('Accept', 'application/json');
+    xhr.onload = function () {
+      var data = null;
+      try { data = JSON.parse(xhr.responseText); } catch (e) { data = null; }
+      if (xhr.status >= 200 && xhr.status < 300 && data && data.ok && data.url) {
+        finish(data.url, file.name);
+      } else {
+        window.alert((data && data.error) ? data.error : '图片上传失败，请稍后重试');
+      }
+    };
+    xhr.onerror = function () { window.alert('图片上传失败，请检查网络连接'); };
+    xhr.send(fd);
+  }
+
   function enhance(ta) {
     if (!ta || ta.getAttribute('data-md-editor-ready') === '1') return;
     ta.setAttribute('data-md-editor-ready', '1');
@@ -121,6 +229,40 @@
       toolbar.appendChild(btn);
     });
 
+    if (window.OJ_MD_UPLOAD && window.OJ_MD_UPLOAD.url && window.OJ_MD_UPLOAD.key) {
+      var fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.accept = 'image/*';
+      fileInput.className = 'md-editor-file';
+      fileInput.style.display = 'none';
+      fileInput.addEventListener('change', function () {
+        if (fileInput.files && fileInput.files[0]) uploadImage(ta, fileInput.files[0]);
+        fileInput.value = '';
+      });
+      wrap.appendChild(fileInput);
+      var imgBtn = document.createElement('button');
+      imgBtn.type = 'button';
+      imgBtn.textContent = '图片';
+      imgBtn.title = '上传图片（也可直接粘贴图片）';
+      imgBtn.addEventListener('click', function () { fileInput.click(); });
+      toolbar.appendChild(imgBtn);
+      ta.addEventListener('paste', function (e) {
+        var cd = e.clipboardData || window.clipboardData;
+        if (!cd || !cd.items) return;
+        for (var i = 0; i < cd.items.length; i++) {
+          var it = cd.items[i];
+          if (it && it.type && it.type.indexOf('image/') === 0) {
+            var f = it.getAsFile && it.getAsFile();
+            if (f) {
+              e.preventDefault();
+              uploadImage(ta, f);
+            }
+            break;
+          }
+        }
+      });
+    }
+
     var parent = ta.parentNode;
     parent.insertBefore(wrap, ta);
     left.appendChild(ta);
@@ -149,6 +291,7 @@
         insertAtCursor(ta, '*', '*', '斜体文字', false);
       }
     });
+    setupDraft(ta, wrap);
     update();
   }
 

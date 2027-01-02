@@ -63,6 +63,11 @@ static  $OJ_NEED_LOGIN=false; //需要登录才能访问
 static  $OJ_LOGIN_FAIL_LIMIT=5; //统计窗口内最大登录错误次数（达到即锁定，0=关闭限流）
 static  $OJ_LOGIN_FAIL_WINDOW=5; //登录失败统计窗口（分钟）
 static  $OJ_LOGIN_FAIL_CAPTCHA_AFTER=3; //同一 IP 连续失败达到此次数后要求验证码
+static  $OJ_TRUST_PROXY=true; //是否信任反向代理的 Client-IP/X-Forwarded-For/X-Real-IP 头；站点直接暴露公网时建议设为 false 防伪造 IP 绕过限流
+static  $OJ_AUDIT_LOG_KEEP_DAYS=30; //操作审计日志保留天数（0=不自动清理）
+static  $OJ_CONTEST_CLAR_INTERVAL=30; //比赛提问最小间隔秒数（同一用户同一比赛，0=不限制）
+static  $OJ_BACKUP_KEEP_MAX=10; //最多保留的备份数量（0=不限制数量）
+static  $OJ_BACKUP_KEEP_DAYS=30; //备份保留天数（0=不限制天数）
 static  $OJ_LONG_LOGIN=false; //启用长时间登录信息保留
 static  $OJ_KEEP_TIME="30";  //登录Cookie有效时间(单位:天(day),仅在上一行为true时生效)
 static  $OJ_AUTO_SHOW_OFF = false;//打开题目默认开启编辑器

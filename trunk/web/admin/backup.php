@@ -22,6 +22,46 @@ function backup_format_size($bytes) {
     return intval($bytes) . ' B';
 }
 
+// 按保留数量/天数清理旧备份（只处理 backup_*.zip 及同名数据库导出 .sql），返回清理文件数
+function backup_cleanup_old($dir, $db_name) {
+    $keep_max = isset($GLOBALS['OJ_BACKUP_KEEP_MAX']) ? intval($GLOBALS['OJ_BACKUP_KEEP_MAX']) : 10;
+    $keep_days = isset($GLOBALS['OJ_BACKUP_KEEP_DAYS']) ? intval($GLOBALS['OJ_BACKUP_KEEP_DAYS']) : 30;
+    if ($keep_max <= 0 && $keep_days <= 0) return 0;
+    $items = @scandir($dir);
+    if (!is_array($items)) return 0;
+    $zips = array();
+    $sqls = array();
+    foreach ($items as $f) {
+        if (preg_match('/^backup_(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2})\.zip$/', $f, $m)) {
+            $zips[$f] = $m[1];
+        } elseif (preg_match('/^(.+)_(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2})\.sql$/', $f, $m) && $m[1] === $db_name) {
+            $sqls[$f] = $m[2];
+        }
+    }
+    arsort($zips); // 按时间戳倒序，保留最新
+    $cutoff = $keep_days > 0 ? date('Y-m-d_H-i-s', time() - $keep_days * 86400) : '';
+    $removed = 0;
+    $kept = 0;
+    foreach ($zips as $name => $ts) {
+        $keep = true;
+        if ($keep_days > 0 && strcmp($ts, $cutoff) < 0) $keep = false;
+        if ($keep_max > 0 && $kept >= $keep_max) $keep = false;
+        if ($keep) { $kept++; continue; }
+        if (@unlink($dir . '/' . $name)) $removed++;
+        $sql_name = $db_name . '_' . $ts . '.sql';
+        if (is_file($dir . '/' . $sql_name) && @unlink($dir . '/' . $sql_name)) $removed++;
+    }
+    // 无对应 zip 的孤立 .sql 超过保留天数时一并清理
+    if ($keep_days > 0) {
+        foreach ($sqls as $name => $ts) {
+            if (strcmp($ts, $cutoff) < 0 && is_file($dir . '/' . $name) && @unlink($dir . '/' . $name)) {
+                $removed++;
+            }
+        }
+    }
+    return $removed;
+}
+
 // 删除备份文件（需确认 + CSRF）
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'delete_backup') {
     require_once("../include/check_post_key.php");
@@ -34,6 +74,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         if (is_file($path) && @unlink($path)) {
             $backup_notice = '备份文件已删除：' . $file;
             audit_log('backup.delete', $file, array('size' => $deleted_size), 'ok');
+            // 删除 zip 时一并删除同名的数据库导出 .sql（旧版本可能残留）
+            if (preg_match('/^backup_(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2})\.zip$/', $file, $dm)) {
+                $sibling = $backup_dir . '/' . $DB_NAME . '_' . $dm[1] . '.sql';
+                if (is_file($sibling)) @unlink($sibling);
+            }
         } else {
             $backup_error = '删除失败，文件可能不存在或没有权限：' . $file;
             audit_log('backup.delete', $file, array('error' => 'unlink failed'), 'fail');
@@ -121,7 +166,23 @@ if (isset($_POST['do'])) {
             }
         }
         if ($zip->close()) {
-            $zip_ok = true;
+            // 重新打开校验压缩包完整性，并确认预期内容已写入
+            $verify = new ZipArchive();
+            $verified = false;
+            if ($verify->open($ztar) === TRUE) {
+                $num_files = $verify->numFiles;
+                $has_sql = $sql_ok ? ($verify->locateName($db_file) !== false) : true;
+                $verified = ($num_files > 0 && $has_sql);
+                $verify->close();
+            }
+            if ($verified) {
+                $zip_ok = true;
+                // 打包成功后删除源 .sql，避免与 zip 重复占用磁盘
+                if ($sql_ok && is_file($target)) @unlink($target);
+            } else {
+                @unlink($ztar);
+                $backup_error = "ZIP 文件校验失败（压缩包不完整）: $ztar";
+            }
         } else {
             $backup_error = "ZIP 文件生成失败，请检查目标目录权限: $ztar";
         }
@@ -131,11 +192,14 @@ if (isset($_POST['do'])) {
     if ($orig_cwd !== false) @chdir($orig_cwd);
 
     if ($zip_ok) {
+        $cleaned = backup_cleanup_old($backup_dir, $DB_NAME);
         $backup_notice = '备份完成：' . basename($ztar) . ($sql_ok ? '（含数据库导出 ' . $db_file . '）' : '（仅题目数据与上传文件）');
+        if ($cleaned > 0) $backup_notice .= '；已自动清理 ' . intval($cleaned) . ' 个过期备份文件';
         audit_log('backup.create', basename($ztar), array(
             'mode' => $mode,
             'zip_size' => is_file($ztar) ? filesize($ztar) : 0,
             'sql' => $sql_ok ? $db_file : '',
+            'cleaned' => $cleaned,
         ), 'ok');
     } else {
         audit_log('backup.create', basename($ztar), array('mode' => $mode, 'error' => $backup_error), 'fail');
@@ -185,7 +249,8 @@ foreach ($backup_files as $bf) $backup_total_size += $bf['size'];
     </div>
     <input type="submit" name="do" value="<?php echo htmlspecialchars($MSG_BACKUP_DATABASE); ?>" class="btn btn-primary btn-sm">
     <span class="help-block" style="display:inline-block;margin-left:10px;font-size:12px;">
-        打包时自动排除历史 <code>backup_*.zip</code> 与旧数据库导出文件。
+        打包时自动排除历史 <code>backup_*.zip</code> 与旧数据库导出文件；数据库导出在压缩包内，打包成功后源 .sql 会自动删除。
+        默认保留最近 <?php echo intval(isset($OJ_BACKUP_KEEP_MAX) ? $OJ_BACKUP_KEEP_MAX : 10); ?> 份且不超过 <?php echo intval(isset($OJ_BACKUP_KEEP_DAYS) ? $OJ_BACKUP_KEEP_DAYS : 30); ?> 天（可用 <code>$OJ_BACKUP_KEEP_MAX</code> / <code>$OJ_BACKUP_KEEP_DAYS</code> 调整）。
     </span>
 </form>
 

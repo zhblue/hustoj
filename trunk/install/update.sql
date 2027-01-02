@@ -152,3 +152,9 @@ CREATE TABLE IF NOT EXISTS `contest_clarification` (
   KEY `idx_contest` (`contest_id`,`status`),
   KEY `idx_user` (`user_id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COMMENT='比赛内提问与澄清';
+
+# 登录日志 IP 索引（登录失败限流按 IP 查询）
+ALTER TABLE `loginlog` ADD INDEX `ip_time_index` (`ip`,`time`);
+
+# AI 任务队列按任务类型查询的索引（AI 助教历史/高频统计）
+ALTER TABLE `openai_task_queue` ADD INDEX `idx_task_id` (`task_type`,`id`);

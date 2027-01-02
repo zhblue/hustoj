@@ -41,6 +41,7 @@ if (!$use_cookie) {
     if (isset($_POST['vcode'])) $vcode = trim($_POST['vcode']);
     if (($OJ_VCODE || login_guard_captcha_required_for_ip()) && ($vcode != ($_SESSION[$skpre . '_' . "vcode"] ?? null) || $vcode == "" || $vcode == null)) {
         $_SESSION[$skpre . '_' . "vfail"] = true;
+        audit_log('user.login.captcha_fail', $user_id, array('require_vcode' => $OJ_VCODE ? 1 : 0), 'fail');
         echo "<script language='javascript'>\n";
         echo "alert('Verify Code Wrong!');\n";
         echo "history.go(-1);\n";
@@ -53,6 +54,7 @@ if (!$use_cookie) {
     $password = $_POST['password'];
     $lock_remaining = login_guard_lock_remaining($user_id, $ip);
     if ($lock_remaining > 0) {
+        audit_log('user.login.locked', $user_id, array('remaining' => intval($lock_remaining)), 'fail');
         $view_errors = "Failed login too frequently! 请在 " . intval($lock_remaining) . " 秒后重试。";
         require("template/" . $OJ_TEMPLATE . "/error.php");
         exit(0);
@@ -128,6 +130,7 @@ if ($login) {
     if ($view_errors) {
         require("template/" . $OJ_TEMPLATE . "/error.php");
     } else {
+        audit_log('user.login.fail', $user_id, array('via' => 'password'), 'fail');
         echo "<script language='javascript'>\n";
         echo "alert('UserName or Password Wrong!');\n";
         echo "history.go(-1);\n";

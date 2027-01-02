@@ -86,7 +86,7 @@ static $OJ_AI_API_PRICE = 1;   // 每次运行错误 AI 答疑扣减的积分
 ### 5.1 题解功能
 
 - 一个题目可以有多篇题解（博客式分析讲解，不要求给出完整答案），前台入口在题目页的“题解”按钮（`problem_solution.php?pid=<题目id>`），列表只展示 `status=1` 的已发布题解。
-- 管理员/题目编辑（`administrator`、`problem_editor`）在后台 `admin/problem_solution_list.php` 管理所有题解（筛选、查看、通过、拒绝、删除），在 `admin/problem_solution_edit.php` 新建或编辑题解，可直接发布或保存为草稿；编辑页的“AI 生成题解”按钮会把任务写入 `openai_task_queue`（`task_type=problem_solution.php`，`solution_id` 为题解 id），由 `aiapi/cron.php` 调用 AI 并把生成内容写回草稿（标题为空时自动设为“题解：题目名”）。系统提示词可用语言包 `$MSG_AI_SOLUTION_PROMPT_SYS` 覆盖。
+- 管理员/题目编辑（`administrator`、`problem_editor`）在后台 `admin/problem_solution_list.php` 管理所有题解（筛选、查看、通过、拒绝、删除），在 `admin/problem_solution_edit.php` 新建或编辑题解，可直接发布或保存为草稿；编辑页的“AI 生成题解”按钮会把任务写入 `openai_task_queue`（`task_type=problem_solution.php`，`solution_id` 为题解 id），由 `aiapi/cron.php` 调用 AI 并把生成内容写回草稿（标题为空时自动设为“题解：题目名”）。系统提示词可用语言包 `$MSG_AI_SOLUTION_PROMPT_SYS` 覆盖；默认提示词要求生成精炼题解（正文约 500-900 字、2-4 节、最多约 30 行核心代码），并限制题面/参考代码的截断长度，输出上限由 `$OJ_AI_SOLUTION_MAX_TOKENS`（默认 2000）控制。
 - 若在 `include/db_info.inc.php` 中开启 `$OJ_AI_SOLUTION_AUTO = true;`（或后台 **设置 → 功能** 勾选），系统会在 `aiapi/cron.php` 运行且队列中没有其他任务（没有待处理或正在处理的任务）时，自动为“已有 AC 提交但还没有题解”的题目生成待审核 AI 题解：以最早 AC 提交的代码为参考，`user_id` 为 AC 提交人，`source='ai'`、`status=0`，正文开头注明“AI生成提示”。同一题已有任何题解（含草稿/被拒绝）时不会重复生成；AI 生成草稿的作者可以继续编辑，编辑后重新进入待审核。队列空闲时还会按上述规则为“多人未通过且无 AC 提交”的难题自动生成待审核题解（无 AC 作者，显示为 AI）。
 - 若在 `include/db_info.inc.php` 中设置 `$OJ_SOLUTION_USER_SUBMIT = true;`，已经通过该题目（`solution.result=4`）的登录用户可从题目页题解列表点击“写题解”提交（`problem_solution_submit.php?pid=<题目id>`）。用户提交的题解 `source=user`、`status=0`，仅作者本人和管理员/编辑可见，管理员在后台“通过”后才对普通用户公开；已发布的题解作者不能再自行修改，编辑后重新进入待审核状态。
 - 题解正文按 Markdown 渲染并支持 LaTeX（MathJax），前端脚本为 `include/problem-solution.js`，渲染前会过滤脚本等危险标签。

@@ -42,7 +42,8 @@ CREATE TABLE IF NOT EXISTS `contest_problem` (
   `time` datetime DEFAULT NULL COMMENT '登录时间',
   PRIMARY KEY (`log_id`),
   KEY `user_log_index` (`user_id`,`time`),
-  KEY `user_time_index` (`user_id`,`time`)
+  KEY `user_time_index` (`user_id`,`time`),
+  KEY `ip_time_index` (`ip`,`time`)
 ) ENGINE=MyISAM AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 ;
 
 CREATE TABLE IF NOT EXISTS `mail` (
