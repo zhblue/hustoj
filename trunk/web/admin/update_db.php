@@ -290,6 +290,24 @@ $tsql[65]="CREATE TABLE IF NOT EXISTS $DB_NAME.`problem_solution` (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COMMENT='题目题解';";
 $csql[65]="";
 
+$tsql[66]="CREATE TABLE IF NOT EXISTS $DB_NAME.`contest_clarification` (
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '提问ID',
+  `contest_id` int(11) NOT NULL DEFAULT 0 COMMENT '比赛ID',
+  `problem_id` int(11) NOT NULL DEFAULT 0 COMMENT '关联题目ID(0=通用)',
+  `user_id` varchar(48) NOT NULL DEFAULT '' COMMENT '提问者',
+  `question` text NOT NULL COMMENT '问题内容',
+  `answer` text NOT NULL COMMENT '回答内容',
+  `answer_user` varchar(48) NOT NULL DEFAULT '' COMMENT '回答者',
+  `is_public` tinyint(1) NOT NULL DEFAULT 0 COMMENT '是否公开给所有选手',
+  `status` tinyint(1) NOT NULL DEFAULT 0 COMMENT '0=待回答 1=已回答',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_contest` (`contest_id`,`status`),
+  KEY `idx_user` (`user_id`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COMMENT='比赛内提问与澄清';";
+$csql[66]="";
+
 // 删除6个月以前的非正确源码，优化数据库空间。
 // delete from source_code  where solution_id in (select solution_id from solution where result>4 and  in_date<date_sub(now(),interval 6 month) ); //
 if(isset($_POST['do'])){  

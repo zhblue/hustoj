@@ -132,6 +132,9 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                         <a class="item" href='status.php?cid=<?php echo $view_cid ?>'>
                             <?php echo $MSG_STATUS; ?>
                         </a>
+                        <a class="item" href='contest_clarification.php?cid=<?php echo $view_cid ?>'>
+                            <?php echo '提问'; ?>
+                        </a>
                         <a class="item" href='contestrank.php?cid=<?php echo $view_cid ?>'>
                             <?php echo $MSG_STANDING; ?>
                         </a>

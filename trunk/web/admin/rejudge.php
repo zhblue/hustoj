@@ -1,5 +1,6 @@
 <?php require("admin-header.php");
 require_once("../include/const.inc.php");
+require_once("../include/audit_log.inc.php");
 if (!(isset($_SESSION[$skpre.'_'.'administrator']))){
         exit(1);
 }?>
@@ -17,6 +18,7 @@ if (!(isset($_SESSION[$skpre.'_'.'administrator']))){
                 pdo_query($sql,$rjpid) ;
                 $sql="delete from `sim` WHERE `s_id` in (select solution_id from solution where `problem_id`=?)";
                 pdo_query($sql,$rjpid) ;
+                audit_log('judge.rejudge', $rjpid, array('scope' => 'problem'));
                 $url="../status.php?problem_id=".$rjpid;
                 echo "Rejudged Problem ".$rjpid;
                 echo "<script>location.href='$url';</script>";
@@ -26,6 +28,7 @@ if (!(isset($_SESSION[$skpre.'_'.'administrator']))){
                 pdo_query($sql,$rjsid) ;
                 $sql="UPDATE `solution` SET `result`=1,pass_rate=0 WHERE `solution_id`=? and problem_id>0" ;
                 pdo_query($sql,$rjsid) ;
+                audit_log('judge.rejudge', $rjsid, array('scope' => 'solution'));
                 $sql="select contest_id from `solution` WHERE `solution_id`=? " ;
                 $data=pdo_query($sql,$rjsid);
                 $row=$data[0];
@@ -41,6 +44,7 @@ if (!(isset($_SESSION[$skpre.'_'.'administrator']))){
                 $to=intval($_POST['to']);
                 $sql="UPDATE `solution` SET `result`=$to,pass_rate=0 WHERE `result`=? and problem_id>=0" ;
                 pdo_query($sql,$result) ;
+                audit_log('judge.rejudge', 'result:' . $result, array('scope' => 'manual', 'to' => $to));
                 $url="../status.php?jresult=$to";
                 echo "<script>location.href='$url';</script>";
         }else if (isset($_POST['rjcid'])){
@@ -50,9 +54,11 @@ if (!(isset($_SESSION[$skpre.'_'.'administrator']))){
 				$pid=intval($_POST['pid']);
 				$sql="UPDATE `solution` SET `result`=1,pass_rate=0 WHERE `contest_id`=? and num=?";
 				pdo_query($sql,$rjcid,$pid) ;
+				audit_log('judge.rejudge', $rjcid, array('scope' => 'contest_problem', 'num' => $pid));
 			}else{
 				$sql="UPDATE `solution` SET `result`=1,pass_rate=0 WHERE `contest_id`=? and problem_id>0";
 				pdo_query($sql,$rjcid) ;
+				audit_log('judge.rejudge', $rjcid, array('scope' => 'contest'));
 			}
 			$url="../status.php?cid=".($rjcid);
 			echo "Rejudged Contest id :".$rjcid;

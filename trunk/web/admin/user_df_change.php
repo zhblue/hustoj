@@ -4,6 +4,7 @@ require_once("../include/check_get_key.php");
 $user_id=$_GET['cid'];
 //echo htmlentities($user_id,ENT_QUOTE,'UTF-8');
 if(!isset($_SESSION[$skpre.'_'.'administrator'])) exit();
+require_once("../include/audit_log.inc.php");
 if($_SESSION[$skpre."_user_id"]==$user_id){
         echo "Can't defunct yourself!";
         exit(0);
@@ -20,9 +21,11 @@ $row=$result[0];
 if ($row[0]=='N'){
         $sql="UPDATE `users` SET `defunct`='Y' WHERE `user_id`=?";
         pdo_query($sql,$user_id);
+        audit_log('user.defunct', $user_id, array('defunct' => 'Y'));
 }else{
         $sql="UPDATE `users` SET `defunct`='N' WHERE `user_id`=?";
         pdo_query($sql,$user_id);
+        audit_log('user.defunct', $user_id, array('defunct' => 'N'));
         if(isset($OJ_SaaS_ENABLE) && $OJ_SaaS_ENABLE && $domain == $DOMAIN ){
                 create_subdomain($user_id,'syzoj',3);
                 $address=$row['email'];

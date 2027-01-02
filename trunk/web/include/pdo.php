@@ -48,10 +48,10 @@ $pdoOptionsRo = array(
 		            "mysql:host=" . $DB_RO_HOST . ";dbname=" . $DB_RO_NAME . ";charset=utf8mb4",
 		            $DB_RO_USER,
 		            $DB_RO_PASS,
-		            array_merge($pdoOptionsRo, array(
+		            $pdoOptionsRo + array(
 		                PDO::ATTR_PERSISTENT => true,
 		                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-		            ))
+		            )
 		        );
 		        // echo "$DB_NAME SQL";
 		    }
@@ -125,7 +125,7 @@ function pdo_query($sql){
 		            "mysql:host=" . $DB_HOST . ";dbname=" . $DB_NAME . ";charset=utf8mb4",
 		            $DB_USER,
 		            $DB_PASS,
-		            array_merge($pdoOptions, array(PDO::ATTR_PERSISTENT => true))
+		            $pdoOptions + array(PDO::ATTR_PERSISTENT => true)
 		        );
 		        // echo "$DB_NAME SQL";
 		    }
@@ -135,7 +135,7 @@ function pdo_query($sql){
 	    $sth->execute($args);
 	    $result=array();
 	    if(stripos($sql,"select") === 0){
-		$result=$sth->fetchAll();
+		$result=$sth->fetchAll(PDO::FETCH_BOTH);
 	    }else if(stripos($sql,"insert") === 0){
 		$result=$dbh->lastInsertId();
 	    }else{

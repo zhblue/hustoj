@@ -4,6 +4,7 @@
   require_once("../lang/$OJ_LANG.php");
   require_once("../include/const.inc.php");
   require_once("admin-header.php");
+  require_once("../include/audit_log.inc.php");
    header("Cache-control:private"); 
 if(!(isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'contest_creator']))){
     exit(1);
@@ -63,6 +64,7 @@ if(isset($_POST['startdate'])){
  // echo $sql.$title.$starttime.$endtime.$private.$langmask.$description.$password,$user_id;
   $cid = pdo_query($sql,$title,$starttime,$endtime,$private,$langmask,$description,$password,$subnet,$contest_type,$user_id) ;
   echo "Add Contest ".$cid;
+  audit_log('contest.add', $cid, array('title' => $title, 'private' => $private));
 
   $sql = "DELETE FROM `contest_problem` WHERE `contest_id`=$cid";
   $plist = trim($_POST['cproblem']);

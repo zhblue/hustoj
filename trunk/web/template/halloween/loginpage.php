@@ -30,7 +30,7 @@ $show_title="$MSG_LOGIN - $OJ_NAME"; ?>
               <input name="password" placeholder="<?php echo $MSG_PASSWORD ?>" autocomplete="off" type="password" id="password">
             </div>
           </div>
-          <?php if($OJ_VCODE){?>
+          <?php if(($OJ_VCODE || login_guard_captcha_required_for_ip())){?>
             <div class="field">
               <div class="ui left icon input">
                 <i class="lock icon"></i>

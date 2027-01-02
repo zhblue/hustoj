@@ -79,6 +79,7 @@
 <?php }
       if (isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'problem_editor'])) {?>
         <li><a href="problem_add_page.php" target="main" title="<?php echo html_entity_decode($MSG_HELP_ADD_PROBLEM)?>"><b><?php echo $MSG_PROBLEM."-".$MSG_ADD?></b></a></li>
+        <li><a href="problem_health.php" target="main" title="题目质量体检"><b>题目-体检</b></a></li>
 <?php }
       if (isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'problem_importer'])) {?>
         <li><a href="problem_import.php" target="main" title="<?php echo $MSG_HELP_IMPORT_PROBLEM?>"><b><?php echo $MSG_PROBLEM."-".$MSG_IMPORT?></b></a></li>
@@ -117,6 +118,8 @@
         <li><a href="rejudge.php" target="main" title="<?php echo $MSG_HELP_REJUDGE?>"><b><?php echo $MSG_SYSTEM."-".$MSG_REJUDGE?></b></a></li>
         <li><a href="check.php" target="main" title="系统自检"><b>系统-自检</b></a></li>
         <li><a href="ai_queue.php" target="main" title="AI 任务队列"><b>AI 任务队列</b></a></li>
+        <li><a href="ai_tutor_history.php" target="main" title="AI 助教记录"><b>AI 助教记录</b></a></li>
+        <li><a href="audit_log.php" target="main" title="操作审计日志"><b>操作审计日志</b></a></li>
         <li><a href="source_give.php" target="main" title="<?php echo $MSG_HELP_GIVESOURCE?>"><b><?php echo $MSG_SYSTEM."-".$MSG_GIVESOURCE?></b></a></li>
         <li><a href="../online.php" target="main"><b><?php echo $MSG_SYSTEM."-".$MSG_HELP_ONLINE?></b></a></li>
         <li><a href="update_db.php" target="main" title="<?php echo $MSG_HELP_UPDATE_DATABASE?>"><b><?php echo $MSG_SYSTEM."-".$MSG_UPDATE_DATABASE?></b></a></li>

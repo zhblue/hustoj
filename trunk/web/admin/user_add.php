@@ -3,6 +3,7 @@
 if (!(isset($_SESSION[$skpre.'_'.'administrator']) || isset($_SESSION[$skpre.'_'.'user_adder']) )){
   exit(1);
 }
+require_once("../include/audit_log.inc.php");
 
 if(isset($OJ_LANG)){
   require_once("../lang/$OJ_LANG.php");
@@ -48,6 +49,7 @@ if(isset($_POST['do'])){
           if(!isset($OJ_EXPIRY_DAYS)) $OJ_EXPIRY_DAYS=365;
           $sql = "INSERT INTO `users` (`user_id`, `password`, `reg_time`,`expiry_date`, `nick`) VALUES (?, ?, NOW(),date_add(curdate(),interval $OJ_EXPIRY_DAYS  day), ?);";
           pdo_query($sql, $id_pw[0], $passwd, $id_pw[0]);
+          audit_log('user.add', $id_pw[0], array('source' => 'admin'));
           echo $id_pw[0]." is added!<br>";
 
           $ip = ($_SERVER['REMOTE_ADDR']);

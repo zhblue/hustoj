@@ -79,6 +79,8 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                     class="mdui-btn mdui-ripple mdui-color-blue-600">提交</a>
                 <a href="contestrank.php?cid=<?php echo $view_cid?>"
                     class="mdui-btn mdui-ripple mdui-color-blue-600">排名</a>
+                <a href="contest_clarification.php?cid=<?php echo $view_cid?>"
+                    class="mdui-btn mdui-ripple mdui-color-blue-600">提问</a>
                 <a href="contestrank-oi.php?cid=<?php echo $view_cid?>"
                     class="mdui-btn mdui-ripple mdui-color-blue-600">OI排名</a>
                 <a href="conteststatistics.php?cid=<?php echo $view_cid?>"

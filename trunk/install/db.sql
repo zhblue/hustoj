@@ -384,3 +384,21 @@ BEGIN
 end//
  
 delimiter ;
+
+# 比赛内提问与澄清（选手提问，管理员/比赛管理员回答，可公开或仅提问者可见）
+CREATE TABLE IF NOT EXISTS `contest_clarification` (
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '提问ID',
+  `contest_id` int(11) NOT NULL DEFAULT 0 COMMENT '比赛ID',
+  `problem_id` int(11) NOT NULL DEFAULT 0 COMMENT '关联题目ID(0=通用)',
+  `user_id` varchar(48) NOT NULL DEFAULT '' COMMENT '提问者',
+  `question` text NOT NULL COMMENT '问题内容',
+  `answer` text NOT NULL COMMENT '回答内容',
+  `answer_user` varchar(48) NOT NULL DEFAULT '' COMMENT '回答者',
+  `is_public` tinyint(1) NOT NULL DEFAULT 0 COMMENT '是否公开给所有选手',
+  `status` tinyint(1) NOT NULL DEFAULT 0 COMMENT '0=待回答 1=已回答',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_contest` (`contest_id`,`status`),
+  KEY `idx_user` (`user_id`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COMMENT='比赛内提问与澄清';

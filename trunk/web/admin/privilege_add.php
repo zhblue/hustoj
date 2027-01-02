@@ -1,5 +1,6 @@
 <?php require_once("admin-header.php");
 require_once("../include/email.class.php");
+require_once("../include/audit_log.inc.php");
 if (!(isset($_SESSION[$skpre.'_'.'administrator']))) {
 	exit(1);
 }
@@ -32,6 +33,7 @@ if (isset($_POST['do'])) {
         $msg = $_SESSION[$skpre.'_user_id']." $MSG_ADD $rightstr [$valuestr] $MSG_PRIVILEGE -> $user_id @  ".date('Y-m-d h:i:s a', time());
         $msg .="\n\nmessage from site: $link";
         if(!empty($user_id)) $rows = pdo_query($sql,$user_id,$rightstr,$valuestr);
+        if(!empty($user_id)) audit_log('privilege.add', $user_id, array('rightstr' => $rightstr, 'valuestr' => $valuestr));
         if ($OJ_ADMIN=="root@localhost"){
                 $sql="select email from users where user_id=? ";
                 $OJ_ADMIN=pdo_query($sql,$_SESSION[$skpre.'_user_id'])[0][0];

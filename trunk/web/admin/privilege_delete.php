@@ -12,6 +12,7 @@ if (!isset($_SESSION[$skpre . '_administrator'])) {
     http_response_code(403);
     exit("Forbidden");
 }
+require_once("../include/audit_log.inc.php");
 
 if (isset($_POST['uid'], $_POST['rightstr'])) {
     $user_id = (string)$_POST['uid'];
@@ -24,6 +25,7 @@ if (isset($_POST['uid'], $_POST['rightstr'])) {
 
     $sql = "delete from `privilege` where user_id=? and rightstr=?";
     pdo_query($sql, $user_id, $rightstr);
+    audit_log('privilege.delete', $user_id, array('rightstr' => $rightstr));
     echo htmlspecialchars("$user_id $rightstr deleted!", ENT_QUOTES, 'UTF-8');
 }
 ?>
