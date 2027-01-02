@@ -1,5 +1,6 @@
 <?php
 require_once("admin-header.php");
+require_once("../include/audit_log.inc.php");
 
 if (!isset($_SESSION[$skpre.'_'.'administrator'])) {
     http_response_code(403);
@@ -61,6 +62,7 @@ foreach ($ids as $id) {
     pdo_query("DELETE FROM `problem` WHERE `problem_id`=?", $id);
     pdo_query("DELETE FROM `privilege` WHERE `rightstr`=?", "p$id");
     pdo_query("UPDATE `solution` SET `problem_id`=0, `result`=13 WHERE `problem_id`=?", $id);
+    audit_log('problem.delete', $id, array('scope' => 'batch'));
     $deleted++;
 }
 

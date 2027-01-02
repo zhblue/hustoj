@@ -9,6 +9,7 @@
 // 管理员权限检查
 require_once("../include/db_info.inc.php");
 require_once("../include/my_func.inc.php");
+require_once("../include/audit_log.inc.php");
 if (isset($OJ_LANG) && file_exists("../lang/$OJ_LANG.php")) {
     require_once("../lang/$OJ_LANG.php");
 }
@@ -547,7 +548,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Email (SMTP_PASS is also gated by OJ_SaaS_ENABLE further below)
         'SMTP_SERVER','SMTP_PORT','SMTP_USER','SMTP_PASS',
         // Limits & UI behaviour
-        'OJ_LOGIN_FAIL_LIMIT','OJ_REG_SPEED','OJ_POISON_BOT_COUNT',
+        'OJ_LOGIN_FAIL_LIMIT','OJ_LOGIN_FAIL_WINDOW','OJ_LOGIN_FAIL_CAPTCHA_AFTER','OJ_REG_SPEED','OJ_POISON_BOT_COUNT',
         'OJ_KEEP_TIME','OJ_CONTEST_LIMIT_KEYWORD','OJ_NOIP_KEYWORD',
         'OJ_MARK','OJ_MARKDOWN','OJ_RANK_LOCK_DELAY','OJ_RANK_LOCK_PERCENT',
         'OJ_SUBMIT_COOLDOWN_TIME',
@@ -681,9 +682,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         list($ok_write, $msg_write) = cfg_write_config($config_file, $original_content, $content);
         if ($ok_write) {
             $save_msg = '<div class="alert alert-success">保存成功！' . $saved . ' 个配置项已更新。刷新页面后生效。</div>';
+            audit_log('settings.save', 'db_info.inc.php', array('saved' => $saved));
         } else {
             $save_msg = '<div class="alert alert-danger">保存失败：'
                 . htmlentities($msg_write, ENT_QUOTES, 'UTF-8') . '</div>';
+            audit_log('settings.save', 'db_info.inc.php', array('saved' => $saved, 'error' => $msg_write), 'fail');
         }
     } else {
         $save_msg = '<div class="alert alert-info">没有需要保存的更改。</div>';
@@ -900,7 +903,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ['SMTP_PORT', 'SMTP_PORT', 'SMTP 端口（25/80/465/587）'],
             ['SMTP_USER', 'SMTP_USER', 'SMTP 用户名（发件人邮箱）'],
             ['OJ_KEEP_TIME', 'OJ_KEEP_TIME', 'Cookie 有效天数'],
-            ['OJ_LOGIN_FAIL_LIMIT', 'OJ_LOGIN_FAIL_LIMIT', '5分钟内最大登录错误次数'],
+            ['OJ_LOGIN_FAIL_LIMIT', 'OJ_LOGIN_FAIL_LIMIT', '统计窗口内最大登录错误次数（达到即锁定，0=关闭）'],
+            ['OJ_LOGIN_FAIL_WINDOW', 'OJ_LOGIN_FAIL_WINDOW', '登录失败统计窗口（分钟）'],
+            ['OJ_LOGIN_FAIL_CAPTCHA_AFTER', 'OJ_LOGIN_FAIL_CAPTCHA_AFTER', '同一 IP 连续失败多少次后要求验证码'],
         ];
         foreach ($mail_items as $s) {
             echo '<div class="row">';

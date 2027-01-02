@@ -136,6 +136,7 @@ if (file_exists(__DIR__ . "/../$OJ_TEMPLATE/header.php")) {
     <h1 class="ui header ai-tutor-head"><?php echo htmlspecialchars($tutor_title); ?></h1>
     <p class="ai-tutor-sub">
         遇到看不懂的题意、想不出思路或代码报错时，可以和 AI 助教逐步讨论；助教会用提示引导你自己找到答案。
+        <a href="ai_tutor_history.php" style="margin-left:8px;">查看我的提问记录</a>
     </p>
     <?php endif; ?>
 

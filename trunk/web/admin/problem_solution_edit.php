@@ -5,6 +5,7 @@ if (!(isset($_SESSION[$skpre . '_administrator']) || isset($_SESSION[$skpre . '_
     exit(1);
 }
 require_once("../include/problem_solution.inc.php");
+require_once("../include/markdown_editor.inc.php");
 
 if (isset($OJ_LANG)) {
     require_once("../lang/$OJ_LANG.php");
@@ -134,7 +135,7 @@ $ps_edit_cfg_json = json_encode($ps_edit_cfg, JSON_UNESCAPED_UNICODE | JSON_HEX_
 
     <div class="form-group">
         <label><?php echo htmlspecialchars(isset($MSG_PROBLEM_SOLUTION_CONTENT) ? $MSG_PROBLEM_SOLUTION_CONTENT : '题解内容'); ?></label>
-        <textarea class="form-control" name="content" rows="24" style="font-family:Consolas,Monaco,monospace;line-height:1.6;"><?php echo htmlspecialchars($content); ?></textarea>
+        <textarea class="form-control" name="content" rows="24" data-markdown-editor="1" style="font-family:Consolas,Monaco,monospace;line-height:1.6;"><?php echo htmlspecialchars($content); ?></textarea>
     </div>
 
     <div class="form-group">
@@ -223,3 +224,4 @@ window.OJ_PS_EDIT = <?php echo $ps_edit_cfg_json; ?>;
   }
 })();
 </script>
+<?php echo oj_markdown_editor_assets('../'); ?>

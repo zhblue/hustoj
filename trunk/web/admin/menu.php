@@ -64,6 +64,7 @@ $OJ_TEMPLATE = "bs3";
                 <?php }
                 if (isset($_SESSION[$skpre.'_'.'administrator'])||isset($_SESSION[$skpre.'_'.'problem_editor'])) {?>
                     <li><a href="problem_solution_list.php" target="main" title="<?php echo htmlspecialchars(isset($MSG_PROBLEM_SOLUTION)?$MSG_PROBLEM_SOLUTION:'题解'); ?>"><i class="glyphicon glyphicon-book"></i><?php echo (isset($MSG_PROBLEM_SOLUTION)?$MSG_PROBLEM_SOLUTION:'题解')."-".$MSG_LIST?></a></li>
+                    <li><a href="problem_health.php" target="main" title="题目质量体检"><i class="glyphicon glyphicon-search"></i>题目-体检</a></li>
                     <li><a href="problem_add_page.php" target="main" title="<?php echo html_entity_decode($MSG_HELP_ADD_PROBLEM)?>"><i class="glyphicon glyphicon-plus"></i><?php echo $MSG_PROBLEM."-".$MSG_ADD?></a></li>
                     <li><a href="problem_import.php" target="main" title="<?php echo $MSG_HELP_IMPORT_PROBLEM?>"><i class="glyphicon glyphicon-import"></i><?php echo $MSG_PROBLEM."-".$MSG_IMPORT?></a></li>
                     <li><a href="problem_export.php" target="main" title="<?php echo $MSG_HELP_EXPORT_PROBLEM?>"><i class="glyphicon glyphicon-export"></i><?php echo $MSG_PROBLEM."-".$MSG_EXPORT?></a></li>
@@ -93,6 +94,8 @@ $OJ_TEMPLATE = "bs3";
                     <li><a href="rejudge.php" target="main" title="<?php echo $MSG_HELP_REJUDGE?>"><i class="glyphicon glyphicon-repeat"></i><?php echo $MSG_SYSTEM."-".$MSG_REJUDGE?></a></li>
                     <li><a href="check.php" target="main" title="系统自检"><i class="glyphicon glyphicon-heart"></i>系统-自检</a></li>
                     <li><a href="ai_queue.php" target="main" title="AI 任务队列"><i class="glyphicon glyphicon-tasks"></i>AI 任务队列</a></li>
+                    <li><a href="ai_tutor_history.php" target="main" title="AI 助教记录"><i class="glyphicon glyphicon-comment"></i>AI 助教记录</a></li>
+                    <li><a href="audit_log.php" target="main" title="操作审计日志"><i class="glyphicon glyphicon-file"></i>操作审计日志</a></li>
                     <li><a href="source_give.php" target="main" title="<?php echo $MSG_HELP_GIVESOURCE?>"><i class="glyphicon glyphicon-random"></i><?php echo $MSG_SYSTEM."-".$MSG_GIVESOURCE?></a></li>
                     <li><a href="../online.php" target="main"><i class="glyphicon glyphicon-globe"></i><?php echo $MSG_SYSTEM."-".$MSG_HELP_ONLINE?></a></li>
                     <li><a href="update_db.php" target="main" title="<?php echo $MSG_HELP_UPDATE_DATABASE?>"><i class="glyphicon glyphicon-hdd"></i><?php echo $MSG_SYSTEM."-".$MSG_UPDATE_DATABASE?></a></li>

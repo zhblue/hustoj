@@ -2,6 +2,8 @@
 require_once("./include/db_info.inc.php");
 require_once("./include/my_func.inc.php");
 require_once('./include/setlang.php');
+require_once('./include/login_guard.inc.php');
+require_once('./include/audit_log.inc.php');
 if (isset($OJ_CSRF) && $OJ_CSRF) require_once("./include/csrf_check.php");
 $use_cookie = false;
 $login = false;
@@ -37,7 +39,7 @@ $C_len = strlen($C_info[1]);
 $vcode = "";
 if (!$use_cookie) {
     if (isset($_POST['vcode'])) $vcode = trim($_POST['vcode']);
-    if ($OJ_VCODE && ($vcode != ($_SESSION[$skpre . '_' . "vcode"] ?? null) || $vcode == "" || $vcode == null)) {
+    if (($OJ_VCODE || login_guard_captcha_required_for_ip()) && ($vcode != ($_SESSION[$skpre . '_' . "vcode"] ?? null) || $vcode == "" || $vcode == null)) {
         $_SESSION[$skpre . '_' . "vfail"] = true;
         echo "<script language='javascript'>\n";
         echo "alert('Verify Code Wrong!');\n";
@@ -49,12 +51,9 @@ if (!$use_cookie) {
     require_once("./include/login-" . $OJ_LOGIN_MOD . ".php");
     $user_id = $_POST['user_id'];
     $password = $_POST['password'];
-    $fiveMinutesAgo = date('Y-m-d H:i:s', strtotime("-5 minutes"));
-    $failed = pdo_query("SELECT
-                        (SELECT COUNT(1) FROM loginlog WHERE user_id=? AND password='login fail' AND time>=?) as user_fail,
-                        (SELECT COUNT(1) FROM loginlog WHERE ip=? AND password='login fail' AND time>=?) as ip_fail;", $user_id, $fiveMinutesAgo, $ip, $fiveMinutesAgo);
-    if (isset($OJ_LOGIN_FAIL_LIMIT) && ($OJ_LOGIN_FAIL_LIMIT > 0) && ($failed[0][0] > $OJ_LOGIN_FAIL_LIMIT || $failed[0][1] > $OJ_LOGIN_FAIL_LIMIT * 4)) {
-        $view_errors = "Failed login too frequently!";
+    $lock_remaining = login_guard_lock_remaining($user_id, $ip);
+    if ($lock_remaining > 0) {
+        $view_errors = "Failed login too frequently! 请在 " . intval($lock_remaining) . " 秒后重试。";
         require("template/" . $OJ_TEMPLATE . "/error.php");
         exit(0);
     }
@@ -96,6 +95,7 @@ if ($login) {
 
     $sql = "update users set accesstime=now() where user_id=?";
     $result = pdo_query($sql, $login);
+    audit_log('user.login', $login, array('via' => $use_cookie ? 'cookie' : 'password'));
 
     if ($OJ_LONG_LOGIN) {
         $C_info = pdo_query("SELECT `password` , `accesstime` FROM`users` WHERE`user_id`=? and defunct='N'", $login)[0];

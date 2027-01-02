@@ -68,7 +68,9 @@
 | `$OJ_EXPIRY_DAYS` | `365` | 手工/批量创建账号的默认有效期天数 |
 | `$OJ_NEED_LOGIN` | `false` | 全站访问需先登录 |
 | `$OJ_LIMIT_TO_1_IP` | `true` | 同一账号同一时刻只允许一个 IP 登录 |
-| `$OJ_LOGIN_FAIL_LIMIT` | `5` | 5 分钟内最大登录失败次数 |
+| `$OJ_LOGIN_FAIL_LIMIT` | `5` | 统计窗口内最大登录失败次数（用户名达到该值或 IP 达到其 4 倍时短暂锁定，0 表示关闭） |
+| `$OJ_LOGIN_FAIL_WINDOW` | `5` | 登录失败统计窗口（分钟） |
+| `$OJ_LOGIN_FAIL_CAPTCHA_AFTER` | `3` | 同一 IP 在窗口内登录失败达到此次数后，登录表单要求输入验证码 |
 | `$OJ_LONG_LOGIN` | `false` | 启用长时间登录 Cookie |
 | `$OJ_KEEP_TIME` | `"30"` | 长登录 Cookie 有效天数（仅 `$OJ_LONG_LOGIN=true` 时生效） |
 | `$OJ_REG_SPEED` | `60` | 每小时同一 IP 最多注册账号数，0 为不限制 |
@@ -191,6 +193,7 @@
 | `$OJ_LOG_URL_HOST_ENABLED` | `false` | 记录 URL Host |
 | `$OJ_LOG_URL_PARAM_ENABLED` | `false` | 记录 URL 参数 |
 | `$OJ_LOG_TRACE_ENABLED` | `false` | 记录调用栈 |
+| `$OJ_AUDIT_LOG_DIR` | `"/var/log/hustoj"` | 后台操作审计日志目录（文件为 `audit_YYYYMMDD.log`，后台“操作审计日志”页查看；目录不可写时回退系统临时目录 `hustoj_audit`） |
 
 ## 10. 安全相关默认值速查
 

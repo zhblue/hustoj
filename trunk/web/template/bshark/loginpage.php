@@ -104,7 +104,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
                     <input placeholder="<?php echo $MSG_PASSWORD; ?>" autocomplete="new-password" type="password"
                         name="password">
                 </div>
-                <?php if ($OJ_VCODE) { ?>
+                <?php if (($OJ_VCODE || login_guard_captcha_required_for_ip())) { ?>
                     <div class="input-o" style="position: relative;">
                         <i class="iconfont icon-ecurityCode"></i>
                         <input name="vcode" placeholder="<?php echo $MSG_VCODE; ?>" type="text" autocomplete=off >
@@ -137,7 +137,7 @@ if (__FILE__ === $_SERVER['SCRIPT_FILENAME']) {
         </div>
     </center>
     <?php require("./template/bshark/footer-files.php"); ?>
-    <?php if ($OJ_VCODE) { ?>
+    <?php if (($OJ_VCODE || login_guard_captcha_required_for_ip())) { ?>
         <!--script>
                                 $(document).ready(function () {
                                     $("#vcode-img").attr("src", "vcode.php?" + Math.random());

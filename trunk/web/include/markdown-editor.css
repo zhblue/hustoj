@@ -1,0 +1,39 @@
+/* Markdown editor with live preview (admin & problem solution editor) */
+.md-editor-wrap { margin-top: 6px; }
+.md-editor-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.md-editor-toolbar button {
+  border: 1px solid #d1d5db; background: #f8fafc; color: #1f2937;
+  border-radius: 6px; padding: 4px 10px; font-size: 13px; line-height: 1.5; cursor: pointer;
+}
+.md-editor-toolbar button:hover { background: #eef2ff; border-color: #93c5fd; }
+.md-editor-toolbar button:active { background: #e0e7ff; }
+.md-editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
+.md-editor-pane { min-width: 0; display: flex; flex-direction: column; }
+.md-editor-pane-label { font-size: 12px; color: #6b7280; margin-bottom: 4px; }
+.md-editor-grid textarea {
+  width: 100%; box-sizing: border-box; min-height: 420px; resize: vertical;
+  font-family: Consolas, Monaco, monospace; line-height: 1.6;
+  border: 1px solid #d1d5db; border-radius: 6px; padding: 10px 12px; background: #fff;
+}
+.md-editor-preview {
+  min-height: 420px; max-height: 720px; overflow: auto; box-sizing: border-box;
+  border: 1px solid #e5e7eb; border-radius: 6px; padding: 10px 12px;
+  background: #fff; color: #1f2937; line-height: 1.75; font-size: 14px; word-break: break-word;
+}
+.md-editor-preview:empty::before { content: "预览区（输入内容后实时显示 Markdown / LaTeX 效果）"; color: #9ca3af; }
+.md-editor-preview h1, .md-editor-preview h2, .md-editor-preview h3, .md-editor-preview h4 { margin: 0.9em 0 0.4em; line-height: 1.4; }
+.md-editor-preview h2 { font-size: 20px; border-bottom: 1px solid #eef0f3; padding-bottom: 4px; }
+.md-editor-preview h3 { font-size: 17px; }
+.md-editor-preview p { margin: 0.6em 0; }
+.md-editor-preview ul, .md-editor-preview ol { padding-left: 1.5em; margin: 0.5em 0; }
+.md-editor-preview pre { background: #111827; color: #f3f4f6; padding: 10px 12px; border-radius: 6px; overflow-x: auto; font-size: 13px; line-height: 1.55; }
+.md-editor-preview code { font-family: Consolas, Monaco, monospace; }
+.md-editor-preview :not(pre) > code { background: #eef0f3; padding: 1px 5px; border-radius: 4px; }
+.md-editor-preview blockquote { border-left: 4px solid #cbd5e1; margin: 0.7em 0; padding: 4px 12px; color: #4b5563; background: #f8fafc; }
+.md-editor-preview table { border-collapse: collapse; margin: 8px 0; }
+.md-editor-preview th, .md-editor-preview td { border: 1px solid #d1d5db; padding: 5px 9px; }
+.md-editor-preview img { max-width: 100%; }
+@media (max-width: 900px) {
+  .md-editor-grid { grid-template-columns: 1fr; }
+  .md-editor-grid textarea, .md-editor-preview { min-height: 260px; max-height: none; }
+}

@@ -44,6 +44,7 @@ $show_title="Contest".$view_cid." - ".$view_title." - $OJ_NAME"; ?>
             <div class="column">
                 <div class="ui buttons">
                     <a class="ui small primary button" href="contestrank.php?cid=<?php echo $view_cid?>">ACM<?php echo $MSG_STANDING?></a>
+                    <a class="ui small teal button" href="contest_clarification.php?cid=<?php echo $view_cid?>">提问</a>
                     <a class="ui small button" href="contestrank-oi.php?cid=<?php echo $view_cid?>">OI<?php echo $MSG_STANDING?></a>
                     <a class="ui small button" href="status.php?cid=<?php echo $view_cid?>"><?php echo $MSG_STATUS?></a>
                     <!-- <a class="ui small pink button" href="conteststatistics.php?cid=<?php echo $view_cid?>"><?php echo $MSG_STATISTICS?></a> -->
