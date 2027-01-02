@@ -70,7 +70,6 @@ docker logs hustoj | grep "Generated initial admin password"
   - `hustoj-judge`（4 副本，连接 `hustoj-mysql`，共享数据目录）；
   - Service：`hustoj-web`（NodePort `30080` → 80）、`hustoj-mysql`（3306）。
 - `namespace.yaml`、`persistent-volume-claim.yaml`、`service.yaml`、`deployment.yaml`：单服务拆分示例。
-  - 注意 `deployment.yaml` 的 `apiVersion: app/v1` 拼写有误，实际应为 `apps/v1`，使用前请修正。
 
 ```bash
 kubectl apply -f kubernetes/hustoj.yaml
